@@ -1,0 +1,2 @@
+# Add third-party dependencies here as the project starts using them.
+# The initial setup only needs Python's standard library.
