@@ -8,7 +8,35 @@ Keep original downloads in `raw/` and generated datasets in `processed/`. Git tr
 - Historical redlining map boundaries for a later comparison.
 - Census data for neighborhood context.
 
-No datasets have been downloaded yet. The first data task is to choose one year of HMDA data and a small sample that includes Milwaukee County.
+## First download: 2024 Milwaukee County HMDA data
+
+- Publisher: CFPB / FFIEC HMDA Data Browser.
+- Data year: 2024.
+- Download date: December 19, 2026.
+- Local filename: `raw/hmda_2024_milwaukee.csv`.
+- Records: 31,163, plus a header with 99 columns.
+- File size: 11,808,982 bytes.
+- Geography: Milwaukee County, Wisconsin; county FIPS code `55079`.
+- API filters: `years=2024`, `counties=55079`, and `loan_types=1,2,3,4` (all four supported loan types).
+- Other filters: none. Application outcomes, loan purposes, and other fields have not been narrowed for analysis.
+- Documentation: [HMDA Data Browser API](https://ffiec.cfpb.gov/documentation/api/data-browser/).
+- County identifier reference: [Census Bureau QuickFacts](https://www.census.gov/quickfacts/fact/table/milwaukeecountywisconsin/POP010220).
+- Download URL: <https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2024&counties=55079&loan_types=1,2,3,4>.
+- SHA-256: `964d27189a271ee4668f95dbe6fd0331423affe0958cf07e6706dc3b0ae4f0bb`.
+
+The downloaded file is unchanged. Every record has `activity_year=2024` and `county_code=55079`. Eleven records have `state_code=NA`; the remaining 31,152 have `state_code=WI`. Keep these missing values visible when exploring the data rather than silently discarding the records.
+
+This is a county-filtered set of loan/application records, not a finalized set of applications for calculating denial rates. It includes all eight `action_taken` codes. Decide which outcomes belong in the analysis before calculating a rate.
+
+To download the same query again from the project folder:
+
+```sh
+curl --fail --location \
+  'https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2024&counties=55079&loan_types=1,2,3,4' \
+  --output data/raw/hmda_2024_milwaukee.csv
+```
+
+Future downloads may differ if the published source changes; the date and checksum identify this local copy.
 
 ## Record each download
 
