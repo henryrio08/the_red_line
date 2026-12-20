@@ -1,0 +1,120 @@
+# The Red Line project plan
+
+December 20, 2026.
+
+Build a clear, reproducible Milwaukee County lending map, add historical and neighborhood context, then evaluate what a small ML model can learn from those data. Keep the implementation in small steps so the user writes and understands the code.
+
+**Next session: resume the exact [CSV-loading exercise](docs/next-session.md).** Planning has not advanced the application code past that checkpoint.
+
+## What the project will answer
+
+The first question is how 2024 mortgage denial rates vary across Milwaukee County for a consistent home-purchase application cohort. The next questions concern associations with historical HOLC map coverage and contemporary neighborhood conditions, followed by a model comparison on held-out areas.
+
+The finished project should make its data choices understandable: which applications were counted, which tracts have enough observations, what historical map coverage means, and which conclusions the analysis supports. See [the methods plan](docs/methods.md) for the proposed definitions and source references.
+
+## Releases and milestones
+
+| Step | Result | Ready to move on when |
+| --- | --- | --- |
+| 1. Read the CSV | `explore.py` prints headers and record count | It finds 99 columns and 31,163 data records. |
+| 2. Inspect the records | Year, geography, outcomes, and missing categories are summarized | Counts reconcile to the download; unfamiliar codes have definitions. |
+| 3. Define the cohort | Repeatable filters and an exclusion-count table | The scope can be explained in plain language and tested on a tiny example. |
+| 4. Summarize by tract | Counts, rates, display status, and county metadata | Tract totals plus unlocated records reconcile, and rates handle zero denominators. |
+| 5. Make the first map | A county tract map with counts and a legend | Identifier matches are audited and selected map values agree with the summary table. |
+| 6. Add Census context | A few tract measures with their period and uncertainty | Unique keys, missing values, units, and joins are checked. |
+| 7. Add historical context | HOLC overlay, tract exposure shares, and coverage measures | Source terms, mixed tracts, unmapped areas, and area denominators are clear. |
+| 8. Compare models | Baseline and logistic models evaluated on held-out areas | Splits prevent tract overlap and feature sets are evaluated on comparable data. |
+| 9. Publish the project | Map, methods, source credits, results, and reproduction instructions | A fresh checkout can reproduce the intended outputs and the public page works. |
+
+Steps 1–5 produce a useful first release. Steps 6–7 complete the historical and neighborhood comparison. Step 8 supplies the planned ML component; a more complex model is an extension after the baseline is understood. Dates can be added around the user's availability rather than guessed now.
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    A[HMDA download] --> B[Inspect and validate]
+    B --> C[Application cohort]
+    C --> D[Tract counts and rates]
+    E[Tract boundaries] --> F[First lending map]
+    D --> F
+    D --> G[Tract context table]
+    H[ACS estimates and uncertainty] --> G
+    I[HOLC polygons and coverage] --> G
+    G --> J[Historical and neighborhood comparisons]
+    C --> K[Models evaluated on held-out areas]
+    G --> K
+```
+
+Keep raw sources unchanged. Store generated tables under `data/processed/`, where they are already ignored. Keep source information, filter definitions, and important checks in the repository. The browser map should use prepared aggregate data rather than downloading and processing application records for each visitor.
+
+## Tools to introduce as needed
+
+| Stage | Tool | Purpose |
+| --- | --- | --- |
+| First exercise | Python standard library | Learn the CSV's structure with the environment already installed. |
+| Cohorts and summaries | pandas | Filter, group, and join tables. The [official introduction](https://pandas.pydata.org/docs/user_guide/10min.html) covers these operations. |
+| Boundaries and historical intersections | GeoPandas | Read geographic files, align coordinate systems, and calculate overlaps. |
+| Interactive map | Folium | Build an HTML map with GeoJSON, popups, and layers; [the official guide](https://python-visualization.github.io/folium/latest/getting_started.html) shows HTML export. |
+| ML phase | scikit-learn | Build preprocessing pipelines and compare models with grouped validation. |
+| Publishing | GitHub Pages | Host the generated static page using the existing repository; [GitHub documents static-site hosting](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). |
+
+Add dependencies when a milestone first uses them and record the versions that work in the local Python environment. A database and a web backend can wait until the project has a concrete need for them. Notebooks can support exploration; reusable transformations should eventually live in scripts.
+
+The current data task needs no `.env`. Census API credentials, if used later, belong in local configuration with an empty example entry added at that stage. Basemap choices also need current attribution and access terms checked when the map is built.
+
+## First map design
+
+The initial map will have one fixed cohort and lending year. Keep the main question visible above it, with the year and a short description of the applications included.
+
+- Color tracts by denial rate using a sequential palette and a labeled scale.
+- Show eligible decisions and denials in each tract's popup, alongside its rate when the count meets the display threshold.
+- Distinguish low counts, no eligible decisions, and join problems. None should appear as a measured zero denial rate.
+- Show county totals, records without a usable tract, and map coverage so visitors can understand what is visible.
+- Provide a small table alternative and a nearby explanation of the denominator.
+
+In the later release, add historical boundaries as a separate layer and Census context in the tract details. Keep historical grades visually distinct from modern rates. A toggle is easier to interpret than blending both color scales into one surface. Rates for mixed tracts remain tract statistics; an overlay does not locate individual applicants within historical polygons.
+
+Potential filters, extra years, lender comparisons, and richer charts should wait until the fixed-cohort map is reproducible. Each new filter requires the denominator and low-count display rule to remain correct.
+
+## Feasibility findings that affect the design
+
+The [local data audit](docs/data-audit.md) found 7,783 records in the proposed primary cohort. One lacks a tract identifier. Among the remaining records, 174 of 295 syntactically valid tract identifiers meet a proposed 20-decision threshold, before any boundary join. This makes visible sample-size and coverage information part of the first map design.
+
+Keep 2024 as the lending year while building the first version. If later maps need more observations, compare explicit alternatives: pooling additional years with a clear period label, using a broader separately named cohort, or publishing fewer rates. Do not silently change scope to fill gaps in the map.
+
+Historical exposure needs a geographic match rather than a guessed grade. Prefer a documented 2020 tract crosswalk if its fields and denominators fit the analysis; otherwise calculate and validate overlaps. The exact Milwaukee historical artifact still needs selection at that milestone.
+
+## Suggested script responsibilities
+
+These are future responsibilities, not files to generate all at once.
+
+| Script | Responsibility |
+| --- | --- |
+| `explore.py` | Inspect the local CSV and print diagnostic counts. |
+| `prepare_hmda.py` | Apply a named cohort definition and report exclusions. |
+| `summarize_tracts.py` | Produce tract counts, rates, and county metadata. |
+| `prepare_context.py` | Prepare Census context and historical exposure with audited joins. |
+| `build_map.py` | Render prepared summaries and geometry into an HTML map. |
+| `compare_models.py` | Run the recorded split and feature-set comparisons. |
+
+Add a small orchestration command only once the separate steps work. Preserve the early exploration script as a useful diagnostic rather than refactoring it before the user has learned from it.
+
+## How we will work through it
+
+For each checkpoint, explain the input and expected output, let the user write a first attempt, run it, and review the result together. Introduce helpers and tests when they protect a real rule, such as the denominator or a join. Avoid completing later source-code steps during planning.
+
+Commit coherent completed steps with casual, lowercase messages such as `load the hmda csv`, `count the application outcomes`, or `add the first tract map`. Push after every two or three commits. Keep downloaded data, real environment values, and the virtual environment out of commits.
+
+## Choices to revisit at their milestone
+
+| Choice | Working default | What could change it |
+| --- | --- | --- |
+| Geography and year | Milwaukee County, 2024 | A clearly stated research need for another scope. |
+| Primary cohort | Defined home-purchase cohort in the methods plan | Exemption sensitivity and the user's intended question. |
+| Minimum displayed tract count | 20 decisions | Coverage comparison at 10, 20, and 30, with the final choice documented. |
+| Historical exposure | Grade shares plus mapped coverage | The available crosswalk's definition and a boundary audit. |
+| Census acquisition | A few tables, downloaded or queried once | Whether repeatable API access is useful enough to add a key. |
+| ML complexity | Constant baseline and regularized logistic regression | Evidence that a carefully evaluated extra model answers a useful question. |
+| Public presentation | Static HTML map and a short methods/results page | A later interaction that cannot be supported by prepared data. |
+
+The next action remains the three-part CSV exercise in [Resume here](docs/next-session.md).

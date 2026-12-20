@@ -8,6 +8,10 @@ How do mortgage application denial rates vary across Milwaukee County?
 
 The first version will use 2024 Home Mortgage Disclosure Act (HMDA) data. Historical redlining maps and Census data will come later, followed by an interactive map and possible machine learning analysis.
 
+## Plan and next session
+
+Start with [the next coding exercise](docs/next-session.md). The [project plan](PLAN.md) lays out the milestones, [the methods plan](docs/methods.md) defines the proposed analysis, and [the data audit](docs/data-audit.md) records the initial checks and cohort counts.
+
 ## First milestone
 
 Build a small Python script that:
