@@ -135,3 +135,27 @@ The reference join matches all 295 observed tract IDs to 302 Census boundaries. 
 ## 10. [tests/test_join.py](../tests/test_join.py): verify the geographic accounting
 
 Synthetic records and polygon features check the full join. Tests cover the difference between low counts and zero eligible decisions, unmatched IDs retained in the audit, rejection of modified summary files, duplicate keys, inconsistent display thresholds, and an incorrect boundary vintage. Small counts make the expected mapped/unmatched/unlocated totals independently checkable.
+
+## 11. [src/build_map.py](../src/build_map.py): generate the browser report
+
+The map is an HTML report produced from the joined GeoJSON and its audit. It never loads application-level records in the browser. `validate_map_inputs` checks the cohort, year, geography, checksum, outcome counts, display statuses, and county reconciliation before rendering.
+
+`style_feature` uses a fixed sequential purple scale for displayed rates. Low-count tracts are gray and no-decision tracts are pale, with distinct labels. The builder uses only `display_denial_rate` for color, hover text, and the table. It removes the analytical `denial_rate` field from the browser data so a low-count rate is not accidentally exposed by a different UI component. Counts remain available; this threshold is about statistical stability, not a privacy guarantee.
+
+Folium supplies Leaflet map behavior: panning, zooming, tract highlighting, tooltips, and click popups. The map's initial bounds favor tracts with land area so the water-only geography does not dominate the view. All boundary features remain in the data. The county totals include unlocated and unmatched records; the sidebar makes their coverage separate from mapped decisions.
+
+The builder escapes names before placing them in HTML and inserts only checked numeric values into the page. `Template` fills placeholders in the separate presentation file. A deep copy keeps UI labels and display changes from modifying the audited input. The report and metadata are written through temporary files; metadata records the exact joined input and generated HTML checksum.
+
+The outputs are `reports/lending_map_2024.html` and `lending_map_2024.metadata.json`. The `reports` directory is now ignored by Git, like processed data. Run the builder on each computer to regenerate it. Open the HTML file in a browser; internet access loads the map libraries and street tiles. This step creates a local report and does not publish a website.
+
+## 12. [templates/map_panel.html](../templates/map_panel.html): explain the map on screen
+
+This file holds the sidebar's HTML, CSS, and small table-search script. Keeping presentation separate lets you change typography, spacing, colors, or explanatory text without editing the counting logic.
+
+The sidebar shows the cohort's year, county counts and rate, a map legend, display threshold, coverage, the denominator explanation, source attribution, and a tract table. The search box filters table rows by tract ID or name. HTML `details` elements keep longer explanations and the table available without crowding the opening view. Table headers and the search label provide a text-based alternative to interacting only with map polygons.
+
+CSS gives desktop users a fixed sidebar beside the map. A media query stacks the sidebar and map on narrower screens. Dollar-sign placeholders are replaced by Python's `Template`; their values come from the validated audit and generated table rows, not manual duplication of statistics.
+
+## 13. [tests/test_map.py](../tests/test_map.py): verify report rendering
+
+The rendering tests use three invented tract features: enough observations, a low count, and no decisions. They check the county and displayed rates, distinct missing-data labels and colors, table markup, escaping of HTML in source names, metadata checksums, rejection of a modified join, and rejection of a low-count feature whose display rate was incorrectly filled. These tests do not need a network connection; live browser checks complement them.

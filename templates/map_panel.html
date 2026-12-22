@@ -1,0 +1,94 @@
+<style>
+  :root { color-scheme: light; }
+  html, body { margin:0; color:#292633; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  #${map_id} { position:fixed !important; left:358px !important; top:0 !important; right:0 !important; bottom:0 !important; width:auto !important; height:auto !important; }
+  .redline-sidebar { box-sizing:border-box; position:fixed; inset:0 auto 0 0; width:358px; padding:30px 26px; overflow:auto; background:#fcfbf8; border-right:1px solid #dcd9d4; z-index:500; }
+  .redline-brand { border-left:4px solid #b4474c; padding-left:13px; margin-bottom:28px; }
+  .redline-brand h1 { margin:0; font:700 32px/1.05 Georgia,serif; letter-spacing:-1.1px; }
+  .redline-brand p { margin:7px 0 0; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#6d6263; }
+  .redline-sidebar h2 { font:400 25px/1.2 Georgia,serif; margin:0 0 10px; }
+  .redline-intro { color:#686370; font-size:13px; line-height:1.65; margin:0 0 23px; }
+  .redline-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
+  .redline-stat { padding:15px 13px; background:#f0ede8; border-radius:7px; }
+  .redline-stat strong { display:block; font-size:24px; font-weight:650; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
+  .redline-stat span { display:block; margin-top:5px; font-size:11px; color:#6b6571; }
+  .redline-rate { display:flex; align-items:baseline; justify-content:space-between; padding:10px 1px 19px; border-bottom:1px solid #ddd8d1; }
+  .redline-rate strong { font:400 36px Georgia,serif; color:#58388b; }
+  .redline-rate span { font-size:12px; color:#66616c; }
+  .redline-section { padding-top:22px; }
+  .redline-section h3 { margin:0 0 12px; font-size:12px; text-transform:uppercase; letter-spacing:1px; }
+  .redline-legend { display:grid; gap:7px; }
+  .legend-row { display:flex; gap:10px; align-items:center; font-size:12px; color:#554e5d; }
+  .legend-row i { display:inline-block; width:27px; height:13px; border:1px solid #a19aa8; border-radius:2px; }
+  .redline-note { font-size:12px; line-height:1.7; color:#686270; margin:13px 0 0; }
+  .redline-coverage { display:grid; grid-template-columns:1fr auto; gap:7px; font-size:12px; line-height:1.5; }
+  .redline-coverage strong { font-weight:600; font-variant-numeric:tabular-nums; }
+  .redline-sidebar details { border-top:1px solid #ddd8d1; margin-top:21px; padding-top:16px; }
+  .redline-sidebar summary { cursor:pointer; font-size:12px; font-weight:650; }
+  .redline-sidebar a { color:#674584; text-underline-offset:3px; }
+  .redline-sidebar input { box-sizing:border-box; width:100%; margin:13px 0; padding:9px 10px; border:1px solid #c7c0cd; border-radius:4px; background:white; font:12px system-ui; }
+  .redline-table { border-collapse:collapse; width:100%; font-size:10px; }
+  .redline-table caption { text-align:left; margin-bottom:10px; color:#686270; line-height:1.5; }
+  .redline-table th { text-align:left; font-weight:600; padding:7px 3px; border-bottom:1px solid #c8c1ce; }
+  .redline-table td { padding:9px 3px; border-bottom:1px solid #e6e1e9; font-variant-numeric:tabular-nums; vertical-align:top; }
+  .redline-table small { display:block; color:#82788b; font-size:9px; margin-top:3px; }
+  .redline-source { font-size:10px; line-height:1.7; color:#827a85; margin-top:24px; }
+  .leaflet-popup-content, .leaflet-tooltip { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  @media(max-width:760px) {
+    .redline-sidebar { position:relative; width:100%; padding:24px; border-right:0; border-bottom:1px solid #ddd8d1; }
+    #${map_id} { position:relative !important; left:0 !important; right:auto !important; top:auto !important; bottom:auto !important; width:100% !important; height:70vh !important; min-height:420px; }
+    .redline-brand { margin-bottom:22px; }
+  }
+</style>
+<aside class="redline-sidebar" aria-label="Lending data and map legend">
+  <header class="redline-brand"><h1>The Red Line</h1><p>Milwaukee County · 2024</p></header>
+  <h2>Mortgage decisions,<br>across the county.</h2>
+  <p class="redline-intro">Explore reported home-purchase lending for principal residences. Hover over a tract for a quick look, or click for its outcome counts.</p>
+  <div class="redline-stats">
+    <div class="redline-stat"><strong>$decisions</strong><span>Eligible county decisions</span></div>
+    <div class="redline-stat"><strong>$denied</strong><span>Applications denied</span></div>
+  </div>
+  <div class="redline-rate"><span>County denial rate</span><strong>$county_rate</strong></div>
+  <section class="redline-section" aria-label="Denial rate legend">
+    <h3>Denial rate by tract</h3>
+    <div class="redline-legend">$legend
+      <span class="legend-row"><i style="background:#c7cdd5;border-style:dashed"></i>Fewer than $threshold decisions</span>
+      <span class="legend-row"><i style="background:#fafaf7;border-style:dashed"></i>No eligible decisions reported</span>
+    </div>
+    <p class="redline-note">Rates are displayed for tracts with at least $threshold eligible decisions. Small counts can produce unstable percentages.</p>
+  </section>
+  <section class="redline-section" aria-label="Data coverage">
+    <h3>What the map covers</h3>
+    <div class="redline-coverage">
+      <span>Tracts with a displayed rate</span><strong>$displayed / $total</strong>
+      <span>Tracts with low counts</span><strong>$low</strong>
+      <span>Tracts with no eligible decisions</span><strong>$none</strong>
+      <span>Decisions matched to the map</span><strong>$mapped</strong>
+      <span>Decisions without a tract location</span><strong>$unlocated</strong>
+      <span>Decisions with an unmatched tract ID</span><strong>$unmatched</strong>
+    </div>
+  </section>
+  <details><summary>How the rate is calculated</summary>
+    <p class="redline-note">Denied applications ÷ (originated loans + applications approved but not accepted + denied applications).</p>
+    <p class="redline-note">The cohort includes first-lien home purchases for principal residences, site-built properties with one to four units, and all four loan types. Product flags must affirmatively indicate closed-end, non-reverse, and non-business lending. Withdrawals, incomplete files, purchases, and preapproval-only outcomes are excluded from this rate.</p>
+    <p class="redline-note">The county rate uses all eligible county decisions, including records without a usable tract. Observed differences describe lending outcomes; they do not establish the reasons for individual decisions.</p>
+  </details>
+  <details><summary>Browse the tract data</summary>
+    <label for="redline-search" class="redline-note">Search by tract ID or name</label>
+    <input id="redline-search" type="search" placeholder="For example, 1201.01" aria-controls="redline-table">
+    <table class="redline-table" id="redline-table">
+      <caption>All $total tract boundaries. Rates below the $threshold-decision minimum are not displayed.</caption>
+      <thead><tr><th scope="col">Tract</th><th scope="col">Decisions</th><th scope="col">Denied</th><th scope="col">Rate</th></tr></thead>
+      <tbody>$table_rows</tbody>
+    </table>
+  </details>
+  <footer class="redline-source">Sources: <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">2024 public HMDA records</a> and <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/6" target="_blank" rel="noopener">U.S. Census Bureau, 2020 tract boundaries</a>. Street tiles: OpenStreetMap contributors. This view covers Milwaukee County, including areas outside the city.</footer>
+</aside>
+<script>
+document.getElementById('redline-search').addEventListener('input', function () {
+  const query = this.value.toLowerCase();
+  document.querySelectorAll('#redline-table tbody tr').forEach(function (row) {
+    row.hidden = !row.textContent.toLowerCase().includes(query);
+  });
+});
+</script>

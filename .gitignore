@@ -26,6 +26,9 @@ dist/
 /data/processed/*
 !/data/processed/.gitkeep
 
+# Generated browser reports
+/reports/
+
 # Local editor and operating system files
 .vscode/
 .idea/
