@@ -4,6 +4,8 @@ December 20, 2026. This is the working design for the first analysis. The [proje
 
 Implementation update, December 21: the shared cohort definition, audited preparation script, and tract aggregation are implemented. The [file guide](file-guide.md) explains the code and commands. Geographic boundary joins, exemption sensitivity, historical/Census context, and modeling remain later work. The 20-decision display threshold remains a working choice for the first map.
 
+Implementation update, December 22: the 2020 boundary download, audited ID join, and first local interactive map are complete. All 295 observed tract IDs match the 302 Census polygons. The report keeps low counts and no eligible decisions visually distinct, while preserving one unlocated decision in county totals. Historical/Census context, exemption sensitivity, modeling, and hosted publication remain later work.
+
 ## Research questions
 
 1. How do 2024 home-purchase denial rates vary across Milwaukee County census tracts within a consistent application cohort?
@@ -23,7 +25,7 @@ The first two questions describe associations. A model comparison answers a pred
 | [2020–2024 ACS five-year data](https://www.census.gov/data/developers/data-sets/acs-5year.html) | Neighborhood context | Acquire a few tract-level tables with estimates, margins of error, and annotations. |
 | [Mapping Inequality downloads](https://dsl.richmond.edu/panorama/redlining/data) | Historical polygons and possible tract crosswalk | Select the Milwaukee map and confirm its year, fields, extent, and terms when downloading. |
 
-Only the HMDA source has been downloaded into this project. The historical and Census files remain acquisition tasks. Record each exact artifact and its version when acquired; a catalog page alone does not identify the file used in an analysis.
+The HMDA source and 2020 county tract polygons have been downloaded into this project. Boundaries are acquired as GeoJSON from the [Census 2020 TIGERweb tract layer](https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/6), rather than the Wisconsin-wide shapefile originally proposed. Source metadata records the vintage, query URLs, coordinate system, feature count, and checksum. Historical polygons and ACS tables remain acquisition tasks.
 
 ### Geographic and time alignment
 
@@ -81,11 +83,11 @@ A later uncertainty display can use Wilson intervals under a binomial working mo
 | `n_originated`, `n_approved_not_accepted`, `n_denied` | Eligible outcome counts |
 | `n_decisions`, `denial_rate` | Denominator and rate stored on a 0–1 scale |
 | `display_denial_rate` | Rate for display, blank below the selected minimum |
-| `display_status` | Currently `enough_data` or `low_count` for observed tract IDs |
+| `display_status` | `enough_data` or `low_count` for observed IDs; the joined map also has `no_eligible_decisions` for unmatched-to-summary boundaries |
 
 Keep county-level audit totals and unlocated counts in a separate metadata record. Do not repeat county totals on every tract and accidentally sum them later.
 
-The current summary contains only observed tract IDs with usable syntax. A later boundary join will establish coverage and distinguish zero eligible decisions from geography or join problems. Preserve `geoid` as a string when loading the summary, including if a spreadsheet application tries to infer numeric columns.
+The aggregation CSV contains only observed tract IDs with usable syntax. The joined GeoJSON starts from the full boundary set and adds `no_eligible_decisions` for boundaries absent from that complete, audited summary. Summary IDs without a boundary stay in the join audit with their counts. Preserve `geoid` as a string when loading the summary, including if a spreadsheet application tries to infer numeric columns.
 
 ## Census context
 

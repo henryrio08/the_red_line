@@ -1,10 +1,10 @@
 # The Red Line project plan
 
-Updated December 21, 2026.
+Updated December 22, 2026.
 
 Build a clear, reproducible Milwaukee County lending map, add historical and neighborhood context, then evaluate what a small ML model can learn from those data. The assistant implements files and records explanations in the [file guide](docs/file-guide.md), so the user can review how the project works at their own pace.
 
-**Current checkpoint: cohort preparation and tract aggregation are implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. Matching the summaries to tract boundaries is next.
+**Current checkpoint: the first interactive lending map is implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands to generate and open the report. Census context and historical redlining coverage are next.
 
 ## What the project will answer
 
@@ -28,7 +28,7 @@ The finished project should make its data choices understandable: which applicat
 
 Steps 1–5 produce a useful first release. Steps 6–7 complete the historical and neighborhood comparison. Step 8 supplies the planned ML component; a more complex model is an extension after the baseline is understood. Dates can be added around the user's availability rather than guessed now.
 
-Steps 1–4 are complete for the current cohort. The scripts reproduce 7,783 decisions, preserve the unlocated record in county totals, and produce 295 observed tract IDs with 174 meeting the current display threshold. These IDs still need a boundary join before they become map features. Exemption sensitivity and the final choice of display threshold remain analysis tasks before publishing findings.
+Steps 1–5 are complete for the current cohort. The scripts reproduce 7,783 decisions, preserve the unlocated record in county totals, and match all 295 observed tract IDs to 302 Census 2020 boundaries. The first map displays 174 tract rates, labels 121 low-count tracts separately, and includes 7 boundaries without eligible decisions. Exemption sensitivity and the final choice of display threshold remain analysis tasks before publishing findings.
 
 ## Pipeline
 
@@ -54,8 +54,9 @@ Keep raw sources unchanged. Store generated tables under `data/processed/`, wher
 | Stage | Tool | Purpose |
 | --- | --- | --- |
 | First exercise | Python standard library | Learn the CSV's structure with the environment already installed. |
-| Cohorts and summaries | pandas | Filter, group, and join tables. The [official introduction](https://pandas.pydata.org/docs/user_guide/10min.html) covers these operations. |
-| Boundaries and historical intersections | GeoPandas | Read geographic files, align coordinate systems, and calculate overlaps. |
+| Cohorts, summaries, and geographic ID joins | Python standard library | Implemented using CSV/JSON, dictionaries, and shared validation. |
+| Later table analysis | pandas, if needed | Its [official introduction](https://pandas.pydata.org/docs/user_guide/10min.html) covers filtering and grouping. |
+| Historical spatial intersections | GeoPandas, later | Align coordinate systems and calculate area overlaps when historical polygons are introduced. |
 | Interactive map | Folium | Build an HTML map with GeoJSON, popups, and layers; [the official guide](https://python-visualization.github.io/folium/latest/getting_started.html) shows HTML export. |
 | ML phase | scikit-learn | Build preprocessing pipelines and compare models with grouped validation. |
 | Publishing | GitHub Pages | Host the generated static page using the existing repository; [GitHub documents static-site hosting](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). |
@@ -66,7 +67,7 @@ The current data task needs no `.env`. Census API credentials, if used later, be
 
 ## First map design
 
-The initial map will have one fixed cohort and lending year. Keep the main question visible above it, with the year and a short description of the applications included.
+The initial map has one fixed cohort and lending year. The main question, year, and cohort description are visible alongside it. It is generated locally as `reports/lending_map_2024.html`; hosted publication is still a later milestone.
 
 - Color tracts by denial rate using a sequential palette and a labeled scale.
 - Show eligible decisions and denials in each tract's popup, alongside its rate when the count meets the display threshold.
@@ -88,7 +89,7 @@ Historical exposure needs a geographic match rather than a guessed grade. Prefer
 
 ## Suggested script responsibilities
 
-The first four responsibilities below are implemented. The remaining files will be introduced at their milestones.
+The exploration, preparation, summary, boundary-download, join, and map files are implemented. The context and modeling files will be introduced at their milestones.
 
 | Script | Responsibility |
 | --- | --- |
@@ -96,6 +97,8 @@ The first four responsibilities below are implemented. The remaining files will 
 | `explore.py` | Inspect the local CSV and print diagnostic counts. |
 | `prepare_hmda.py` | Apply a named cohort definition and report exclusions. |
 | `summarize_tracts.py` | Produce tract counts, rates, and county metadata. |
+| `download_boundaries.py` | Fetch and verify the Census 2020 county polygons. |
+| `join_boundaries.py` | Join summaries to boundaries and reconcile geographic coverage. |
 | `prepare_context.py` | Prepare Census context and historical exposure with audited joins. |
 | `build_map.py` | Render prepared summaries and geometry into an HTML map. |
 | `compare_models.py` | Run the recorded split and feature-set comparisons. |
@@ -120,4 +123,4 @@ Commit coherent completed steps with casual, lowercase messages such as `load th
 | ML complexity | Constant baseline and regularized logistic regression | Evidence that a carefully evaluated extra model answers a useful question. |
 | Public presentation | Static HTML map and a short methods/results page | A later interaction that cannot be supported by prepared data. |
 
-The next action is to match the prepared tract summaries to geographic boundaries, after reviewing the current [checkpoint](docs/next-session.md).
+The next action is to review the first map, then acquire a small set of Census context variables and the historical map coverage described in the [checkpoint](docs/next-session.md).
