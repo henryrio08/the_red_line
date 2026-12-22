@@ -119,3 +119,19 @@ These tests use invented polygon features and inject a fake request function, so
 ## [requirements.txt](../requirements.txt): install the map tools
 
 The map stage adds Folium 1.0.0 and certifi 2026.11.20, pinned to the versions checked in the development environment. Folium produces interactive HTML maps; certifi supplies trusted HTTPS roots. Pip installs the supporting packages required by these dependencies. The earlier CSV scripts still need no third-party imports.
+
+## 9. [src/join_boundaries.py](../src/join_boundaries.py): attach counts to polygons
+
+This file connects the lending table to geography by the 11-character tract ID. `join` first verifies the summary and boundary file checksums, cohort/year/county, boundary vintage and coordinate system, and required columns. `parse_summary_row` checks integer outcome counts, their sum, the calculated rate, and the display cutoff. A modified rate or mismatched threshold cannot quietly appear on the map. Duplicate IDs are rejected rather than multiplying records during a join.
+
+The join starts with every boundary polygon. When a matching summary exists, it attaches that tract's counts and display fields. When none exists in the complete audited table, it attaches zero eligible decisions, missing rates, and `no_eligible_decisions` status. Low-count records retain their separate status and blank display rate. Those two cases should look different on a map.
+
+Summary IDs with no matching polygon are retained in the audit with their outcome counts. The code reconciles county totals across three groups: mapped records, records with unmatched IDs, and records without usable IDs. This prevents a failed geographic join from silently changing the denominator. The outputs are `data/processed/mapped_tracts_2024.geojson` and `boundary_join_2024.json`, including a checksum tying the audit to its exact GeoJSON.
+
+`counter_from_summary` validates aggregate objects. The rates stored in those objects must agree with their counts. This consistency check is separate from verifying file identity with a checksum: both are needed to make accidental file mixups visible.
+
+The reference join matches all 295 observed tract IDs to 302 Census boundaries. Its categories are 174 `enough_data`, 121 `low_count`, and 7 `no_eligible_decisions`. It maps 7,782 decisions, with one unlocated record retained in the 7,783-decision county total.
+
+## 10. [tests/test_join.py](../tests/test_join.py): verify the geographic accounting
+
+Synthetic records and polygon features check the full join. Tests cover the difference between low counts and zero eligible decisions, unmatched IDs retained in the audit, rejection of modified summary files, duplicate keys, inconsistent display thresholds, and an incorrect boundary vintage. Small counts make the expected mapped/unmatched/unlocated totals independently checkable.
