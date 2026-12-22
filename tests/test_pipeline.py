@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from hmda import COHORT_AUDIT_NAME, COHORT_CSV_NAME, file_sha256
 from prepare_hmda import prepare
+from summarize_tracts import SUMMARY_CSV_NAME, summarize
 
 
 def application(**changes):
@@ -85,6 +86,72 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown action"):
             prepare(self.source, self.output)
         self.assertEqual([path.read_bytes() for path in paths], before)
+
+    def prepare_sample(self):
+        self.write_source(self.sample_rows())
+        prepare(self.source, self.output)
+        return self.output / COHORT_CSV_NAME, self.output / COHORT_AUDIT_NAME
+
+    def test_aggregation_keeps_unlocated_records_in_county_totals(self):
+        cohort, audit = self.prepare_sample()
+        metadata = summarize(cohort, audit, self.output, minimum=3)
+        self.assertEqual(metadata["county_summary"]["n_decisions"], 4)
+        self.assertEqual(metadata["located_summary"]["n_decisions"], 3)
+        self.assertEqual(metadata["unlocated_summary"]["n_denied"], 1)
+        self.assertEqual(metadata["displayed_tract_count"], 1)
+        self.assertFalse(metadata["boundary_joined"])
+        with (self.output / SUMMARY_CSV_NAME).open(newline="") as file:
+            rows = list(csv.DictReader(file))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["geoid"], "55079000100")
+        self.assertEqual(rows[0]["display_status"], "enough_data")
+        self.assertAlmostEqual(float(rows[0]["display_denial_rate"]), 1 / 3)
+
+    def test_low_count_rates_are_blank_for_display_but_counts_remain(self):
+        cohort, audit = self.prepare_sample()
+        summarize(cohort, audit, self.output, minimum=4)
+        with (self.output / SUMMARY_CSV_NAME).open(newline="") as file:
+            row = next(csv.DictReader(file))
+        self.assertEqual(row["display_status"], "low_count")
+        self.assertEqual(row["display_denial_rate"], "")
+        self.assertEqual(row["n_decisions"], "3")
+        self.assertAlmostEqual(float(row["denial_rate"]), 1 / 3)
+
+    def test_summary_rejects_a_mismatched_file_or_audit(self):
+        cohort, audit_path = self.prepare_sample()
+        original = cohort.read_bytes()
+        cohort.write_bytes(original + b'\n')
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            summarize(cohort, audit_path, self.output)
+        cohort.write_bytes(original)
+        audit = json.loads(audit_path.read_text())
+        audit["county_summary"]["n_denied"] = 0
+        audit_path.write_text(json.dumps(audit))
+        with self.assertRaisesRegex(ValueError, "totals disagree"):
+            summarize(cohort, audit_path, self.output)
+
+    def test_summary_rejects_nonpositive_thresholds(self):
+        cohort, audit = self.prepare_sample()
+        with self.assertRaisesRegex(ValueError, "at least 1"):
+            summarize(cohort, audit, self.output, minimum=0)
+
+    def test_empty_cohort_produces_no_observed_tracts(self):
+        self.write_source([])
+        prepare(self.source, self.output)
+        metadata = summarize(self.output / COHORT_CSV_NAME, self.output / COHORT_AUDIT_NAME, self.output)
+        self.assertEqual(metadata["observed_tract_count"], 0)
+        self.assertIsNone(metadata["county_summary"]["denial_rate"])
+
+    def test_county_rate_uses_counts_rather_than_mean_tract_rates(self):
+        self.write_source([
+            application(census_tract="55079000100"),
+            application(census_tract="55079000100"),
+            application(census_tract="55079000100"),
+            application(action_taken="3", census_tract="55079000200"),
+        ])
+        prepare(self.source, self.output)
+        metadata = summarize(self.output / COHORT_CSV_NAME, self.output / COHORT_AUDIT_NAME, self.output)
+        self.assertEqual(metadata["county_summary"]["denial_rate"], 0.25)
 
 
 if __name__ == "__main__":

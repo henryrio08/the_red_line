@@ -55,4 +55,33 @@ The reference cohort has 7,783 decisions and 712 denials (9.15%). One denied rec
 
 This test file builds small CSVs in temporary folders, runs preparation, and reads back its files. Its independent sample includes eligible records, nondecision outcomes, a different county, an investment property, an exempt product flag, and a missing tract.
 
-The checks verify exact totals and exclusion counts, unchanged source bytes, matching checksums, readable JSON, empty datasets, preservation of repeated-looking records, and preservation of previous outputs when a later source is invalid. Generated test files are removed automatically when each test finishes. No real mortgage records are committed as test fixtures.
+The checks verify exact totals and exclusion counts, unchanged source bytes, matching checksums, readable JSON, empty datasets, preservation of repeated-looking records, and preservation of previous outputs when a later source is invalid. Aggregation tests also cover threshold boundaries, missing tract IDs, mismatched audits, and calculation of county rates from counts rather than an average of tract percentages. Generated test files are removed automatically when each test finishes. No real mortgage records are committed as test fixtures.
+
+## 6. `src/summarize_tracts.py`: create tract summaries
+
+This program reads the prepared cohort and its audit, then writes `tract_summary_2024.csv` and `tract_summary_2024.json` under `data/processed`. It is the bridge between individual application records and the tract-level map.
+
+Before counting, `summarize` checks the cohort version and compares the CSV's checksum with the audit. It rechecks that each record belongs to the declared cohort, and compares its final counts with the preparation totals. This catches accidentally combining an old export with a new audit or passing an unfiltered CSV into aggregation.
+
+`defaultdict(Counter)` creates an outcome counter for each tract as needed. Records without a usable tract go into a separate counter, while all records enter the county counter. The program checks each eligible outcome: the tract sum plus the unlocated count must equal the county count. The county rate uses county counts, not the mean of tract rates.
+
+Each CSV row contains the string tract identifier, year, cohort version, three outcome counts, total decisions, observed denial rate, display rate, and display status. `denial_rate` retains the observed ratio. `display_denial_rate` is blank below the chosen minimum, and `display_status` explains why. This keeps the underlying calculation auditable while giving a later map a field that applies the display rule. A future map must use the display field.
+
+`--min-decisions` defaults to 20 and must be positive. The cutoff is inclusive: exactly 20 qualifies. Metadata records the cutoff and counts coverage at 10, 20, and 30 so its effects are visible. For the reference file, 174 of 295 observed tract IDs qualify at 20; the other 121 remain in the CSV as low-count rows.
+
+The JSON also contains county, located, and unlocated summaries. It explicitly marks `boundary_joined` as false. This script has no boundary file, so it cannot establish real map features or produce all county tracts with zero eligible decisions. An absent row is not evidence of zero applications. Boundary matching is the next project milestone.
+
+## Run the completed stage on Windows
+
+From the project folder in PowerShell, after pulling the changes and using the correctly named local raw CSV:
+
+```powershell
+.\.venv\Scripts\python.exe src\explore.py
+.\.venv\Scripts\python.exe src\prepare_hmda.py
+.\.venv\Scripts\python.exe src\summarize_tracts.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The first script is optional inspection. Preparation must run before summarization. These programs use Python's standard library; no extra packages or API keys are required. The virtual environment, raw download, and generated files remain local, so each computer regenerates its own processed outputs after pulling the code.
+
+To use another raw filename, append `--csv "path\to\your-file.csv"` to the preparation or exploration command. To change the display minimum, append `--min-decisions 30` to the summarization command. Summaries at a new minimum replace the previous summary files, and their metadata records the new value.
