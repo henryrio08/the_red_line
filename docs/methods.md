@@ -2,6 +2,8 @@
 
 December 20, 2026. This is the working design for the first analysis. The [project plan](../PLAN.md) gives the implementation order; the [data audit](data-audit.md) checks whether the proposed scope is practical.
 
+Implementation update, December 21: the shared cohort definition, audited preparation script, and tract aggregation are implemented. The [file guide](file-guide.md) explains the code and commands. Geographic boundary joins, exemption sensitivity, historical/Census context, and modeling remain later work. The 20-decision display threshold remains a working choice for the first map.
+
 ## Research questions
 
 1. How do 2024 home-purchase denial rates vary across Milwaukee County census tracts within a consistent application cohort?
@@ -70,7 +72,7 @@ Propose 20 eligible decisions as the initial minimum for displaying a tract rate
 
 A later uncertainty display can use Wilson intervals under a binomial working model. Such intervals would describe rate stability under that model, not all uncertainty from reporting coverage, repeat applicants, geographic aggregation, or selection into applying. Always show counts alongside percentages.
 
-### Planned tract summary fields
+### Tract summary fields
 
 | Field | Meaning |
 | --- | --- |
@@ -78,9 +80,12 @@ A later uncertainty display can use Wilson intervals under a binomial working mo
 | `year`, `cohort_id` | Lending year and versioned cohort definition |
 | `n_originated`, `n_approved_not_accepted`, `n_denied` | Eligible outcome counts |
 | `n_decisions`, `denial_rate` | Denominator and rate stored on a 0–1 scale |
-| `display_status` | Enough observations, low count, no eligible decisions, or join problem |
+| `display_denial_rate` | Rate for display, blank below the selected minimum |
+| `display_status` | Currently `enough_data` or `low_count` for observed tract IDs |
 
 Keep county-level audit totals and unlocated counts in a separate metadata record. Do not repeat county totals on every tract and accidentally sum them later.
+
+The current summary contains only observed tract IDs with usable syntax. A later boundary join will establish coverage and distinguish zero eligible decisions from geography or join problems. Preserve `geoid` as a string when loading the summary, including if a spreadsheet application tries to infer numeric columns.
 
 ## Census context
 

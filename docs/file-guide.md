@@ -2,7 +2,7 @@
 
 This is the reading guide for the code completed so far. It explains the purpose, main steps, and reason for each file. The assistant now implements files and saves explanations here; the user can review the changes at their own pace.
 
-## 1. `src/hmda.py`: shared lending rules
+## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
 This file holds definitions that several scripts need. It does not read the dataset merely because another file imports it.
 
@@ -16,7 +16,7 @@ This file holds definitions that several scripts need. It does not read the data
 
 Keeping these rules together prevents the exploration, preparation, and aggregation scripts from quietly using different definitions. A `frozenset` is an unchangeable collection used for membership checks such as `action in DECISION_ACTIONS`.
 
-## 2. `src/explore.py`: inspect the original download
+## 2. [src/explore.py](../src/explore.py): inspect the original download
 
 This is the first program we worked through together. It reads the CSV and prints its columns, total records, outcome counts, and two decision summaries. It leaves the source file unchanged.
 
@@ -28,7 +28,7 @@ The `with` block closes the file automatically. `utf-8-sig` handles UTF-8 files 
 
 For our reference download, the program finds 31,163 records and 99 columns. All-purpose decisions total 24,514, including 5,943 denials (24.24%). The intermediate purchase group has 8,428 decisions and 872 denials (10.35%). Those summaries describe different application groups; they are not historical-redlining findings.
 
-## 3. `tests/test_hmda.py`: check the rules with small examples
+## 3. [tests/test_hmda.py](../tests/test_hmda.py): check the rules with small examples
 
 These tests use Python's built-in `unittest` module. Each test checks a meaningful analysis rule: all loan types are allowed, each cohort condition can exclude a record, exempt flags stay excluded, purchased and withdrawn records do not enter the denominator, empty groups have no rate, and malformed identifiers or CSV records are rejected.
 
@@ -36,7 +36,7 @@ The examples are invented and small enough to calculate by hand. This gives us a
 
 Run the checks from the project folder with `python -m unittest discover -s tests -v`, using the project's Python executable.
 
-## 4. `src/prepare_hmda.py`: build the analysis cohort
+## 4. [src/prepare_hmda.py](../src/prepare_hmda.py): build the analysis cohort
 
 Exploration helped us understand the download. Preparation produces the consistent set of records that later analysis will use. `prepare(source, output_dir)` reads the original CSV, applies the full shared cohort definition, and writes two files in the ignored `data/processed` folder:
 
@@ -51,13 +51,13 @@ The command accepts `--csv` and `--output-dir`; neither option is needed for our
 
 The reference cohort has 7,783 decisions and 712 denials (9.15%). One denied record lacks a usable tract identifier. Keeping it in the county total prevents the later map from silently changing the county's denominator.
 
-## 5. `tests/test_pipeline.py`: check exports and file handling
+## 5. [tests/test_pipeline.py](../tests/test_pipeline.py): check exports and file handling
 
 This test file builds small CSVs in temporary folders, runs preparation, and reads back its files. Its independent sample includes eligible records, nondecision outcomes, a different county, an investment property, an exempt product flag, and a missing tract.
 
 The checks verify exact totals and exclusion counts, unchanged source bytes, matching checksums, readable JSON, empty datasets, preservation of repeated-looking records, and preservation of previous outputs when a later source is invalid. Aggregation tests also cover threshold boundaries, missing tract IDs, mismatched audits, and calculation of county rates from counts rather than an average of tract percentages. Generated test files are removed automatically when each test finishes. No real mortgage records are committed as test fixtures.
 
-## 6. `src/summarize_tracts.py`: create tract summaries
+## 6. [src/summarize_tracts.py](../src/summarize_tracts.py): create tract summaries
 
 This program reads the prepared cohort and its audit, then writes `tract_summary_2024.csv` and `tract_summary_2024.json` under `data/processed`. It is the bridge between individual application records and the tract-level map.
 
@@ -85,3 +85,15 @@ From the project folder in PowerShell, after pulling the changes and using the c
 The first script is optional inspection. Preparation must run before summarization. These programs use Python's standard library; no extra packages or API keys are required. The virtual environment, raw download, and generated files remain local, so each computer regenerates its own processed outputs after pulling the code.
 
 To use another raw filename, append `--csv "path\to\your-file.csv"` to the preparation or exploration command. To change the display minimum, append `--min-decisions 30` to the summarization command. Summaries at a new minimum replace the previous summary files, and their metadata records the new value.
+
+## Documentation files
+
+| File | Purpose |
+| --- | --- |
+| [README.md](../README.md) | Starting point: environment setup, Windows/macOS commands, outputs, and current status. |
+| [PLAN.md](../PLAN.md) | Milestones and decisions, now marking the preparation stage complete and boundary matching next. |
+| [docs/next-session.md](next-session.md) | Short resume checklist and the current agreement that the assistant codes and saves explanations. |
+| [docs/methods.md](methods.md) | Research definitions and limits, with the implemented summary fields aligned to the code. |
+| This file | The walkthrough to read alongside each implementation and test file. |
+
+The walkthrough and resume checklist are updated as the implementation advances. They replace the earlier checkpoint that asked the user to write the first CSV reader.
