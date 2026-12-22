@@ -6,15 +6,19 @@ A project exploring mortgage lending patterns in Milwaukee County and how they r
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The first version will use one year of Home Mortgage Disclosure Act (HMDA) data. Historical redlining maps and Census data will come later, followed by an interactive map and possible machine learning analysis.
+The first version will use 2024 Home Mortgage Disclosure Act (HMDA) data. Historical redlining maps and Census data will come later, followed by an interactive map and possible machine learning analysis.
+
+## Plan and next session
+
+Start with [the next coding exercise](docs/next-session.md). The [project plan](PLAN.md) lays out the milestones, [the methods plan](docs/methods.md) defines the proposed analysis, and [the data audit](docs/data-audit.md) records the initial checks and cohort counts.
 
 ## First milestone
 
 Build a small Python script that:
 
-1. Loads a sample of mortgage application data.
-2. Filters it to Milwaukee County.
-3. Prints the number of applications and the available columns.
+1. Loads the local 2024 Milwaukee County HMDA CSV.
+2. Checks the county codes to confirm the geographic scope.
+3. Prints the number of records and the available columns.
 
 After that, define which application outcomes belong in the denial-rate calculation, summarize applications by census tract, and map the results. Any analysis should distinguish observed lending patterns from claims about their causes.
 
@@ -66,4 +70,4 @@ The first milestone uses local data files and needs no API keys or `.env` file. 
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: initial setup. The data download and application code are the next steps.
+Project status: initial setup is complete and the first local HMDA dataset is ready. See the data notes for the download command and validation details. Writing the first exploration script is the next step.
