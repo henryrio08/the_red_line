@@ -1,10 +1,10 @@
 # The Red Line project plan
 
-December 20, 2026.
+Updated December 21, 2026.
 
-Build a clear, reproducible Milwaukee County lending map, add historical and neighborhood context, then evaluate what a small ML model can learn from those data. Keep the implementation in small steps so the user writes and understands the code.
+Build a clear, reproducible Milwaukee County lending map, add historical and neighborhood context, then evaluate what a small ML model can learn from those data. The assistant implements files and records explanations in the [file guide](docs/file-guide.md), so the user can review how the project works at their own pace.
 
-**Next session: resume the exact [CSV-loading exercise](docs/next-session.md).** Planning has not advanced the application code past that checkpoint.
+**Current checkpoint: cohort preparation and tract aggregation are implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. Matching the summaries to tract boundaries is next.
 
 ## What the project will answer
 
@@ -27,6 +27,8 @@ The finished project should make its data choices understandable: which applicat
 | 9. Publish the project | Map, methods, source credits, results, and reproduction instructions | A fresh checkout can reproduce the intended outputs and the public page works. |
 
 Steps 1–5 produce a useful first release. Steps 6–7 complete the historical and neighborhood comparison. Step 8 supplies the planned ML component; a more complex model is an extension after the baseline is understood. Dates can be added around the user's availability rather than guessed now.
+
+Steps 1–4 are complete for the current cohort. The scripts reproduce 7,783 decisions, preserve the unlocated record in county totals, and produce 295 observed tract IDs with 174 meeting the current display threshold. These IDs still need a boundary join before they become map features. Exemption sensitivity and the final choice of display threshold remain analysis tasks before publishing findings.
 
 ## Pipeline
 
@@ -86,10 +88,11 @@ Historical exposure needs a geographic match rather than a guessed grade. Prefer
 
 ## Suggested script responsibilities
 
-These are future responsibilities, not files to generate all at once.
+The first four responsibilities below are implemented. The remaining files will be introduced at their milestones.
 
 | Script | Responsibility |
 | --- | --- |
+| `hmda.py` | Share cohort definitions, CSV checks, paths, and rate calculations. |
 | `explore.py` | Inspect the local CSV and print diagnostic counts. |
 | `prepare_hmda.py` | Apply a named cohort definition and report exclusions. |
 | `summarize_tracts.py` | Produce tract counts, rates, and county metadata. |
@@ -101,7 +104,7 @@ Add a small orchestration command only once the separate steps work. Preserve th
 
 ## How we will work through it
 
-For each checkpoint, explain the input and expected output, let the user write a first attempt, run it, and review the result together. Introduce helpers and tests when they protect a real rule, such as the denominator or a join. Avoid completing later source-code steps during planning.
+Implement coherent changes file by file and save a walkthrough of each file in `docs/file-guide.md`. Explain its inputs, outputs, important Python concepts, and why the project needs it. The assistant may continue across files while the user is away. Introduce tests when they protect a real rule, such as the denominator, a filter, or a join.
 
 Commit coherent completed steps with casual, lowercase messages such as `load the hmda csv`, `count the application outcomes`, or `add the first tract map`. Push after every two or three commits. Keep downloaded data, real environment values, and the virtual environment out of commits.
 
@@ -117,4 +120,4 @@ Commit coherent completed steps with casual, lowercase messages such as `load th
 | ML complexity | Constant baseline and regularized logistic regression | Evidence that a carefully evaluated extra model answers a useful question. |
 | Public presentation | Static HTML map and a short methods/results page | A later interaction that cannot be supported by prepared data. |
 
-The next action remains the three-part CSV exercise in [Resume here](docs/next-session.md).
+The next action is to match the prepared tract summaries to geographic boundaries, after reviewing the current [checkpoint](docs/next-session.md).

@@ -1,26 +1,30 @@
 # Resume here
 
-The next coding exercise is unchanged. Create `src/explore.py` and write a script that:
+The exploration, cohort preparation, and tract-summary scripts are implemented. Read the [file-by-file walkthrough](file-guide.md) for explanations before reviewing the code.
 
-1. Opens `data/raw/hmda_2024_milwaukee.csv`.
-2. Prints the column names.
-3. Counts the data rows, excluding the header.
+On Windows, run from the project folder containing `README.md`, `src`, and `data`:
 
-Use Python's built-in `csv.DictReader`. It reads each row as a dictionary, and its `.fieldnames` attribute gives the column names. There are no additional packages to install for this step.
-
-Run it from the folder containing this project's `README.md` and `src/`. In the current workspace, that is the inner `red_line/the_red_line` checkout:
-
-```sh
-.venv/bin/python src/explore.py
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe src\prepare_hmda.py
+.\.venv\Scripts\python.exe src\summarize_tracts.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The expected result is **99 columns and 31,163 records**. Work on this reader before adding cohort filters or denial-rate calculations. Once the file is saved, review its output together and work through any errors.
+Keep the local raw file named `data/raw/hmda_2024_milwaukee.csv`. The data and virtual environment are excluded from Git, so each computer needs its own copies. The pipeline regenerates processed files locally; it needs no third-party packages or API keys.
+
+Expected reference results:
+
+- 31,163 raw records and 99 columns.
+- 7,783 decisions in the full cohort, with 712 denials (9.15%).
+- 7,782 decisions with usable tract identifiers and one unlocated decision.
+- 295 observed tract IDs, with 174 meeting the current 20-decision display threshold.
+
+The next milestone is downloading the 2020 tract boundaries, matching identifiers, and auditing unmatched records before building the first map. No boundary join, historical overlay, Census context join, or model has been implemented yet.
 
 ## How we are working
 
-- The user writes the application code. The assistant helps with explanations, hints, debugging, and review; source-code edits require an explicit request.
-- The assistant can maintain the setup and planning documents as requested.
-- Work through one small coding checkpoint at a time. The full plan is a reference, not an assignment to implement everything at once.
+- The assistant may write application code and continue across files as requested.
+- Work file by file and save explanations of what each file does, how it works, and why it is needed in `docs/file-guide.md`.
+- Keep setup instructions, the plan, and this checkpoint aligned with actual completed work.
 - Commit completed steps with short, casual, lowercase messages. Push after every two or three commits.
-
-The first exploration script has not been written as part of planning. See [the project plan](../PLAN.md) when ready for the later milestones.
