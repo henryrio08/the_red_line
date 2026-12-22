@@ -48,7 +48,7 @@ source .venv/bin/activate
 
 Use `.venv/bin/python` as the interpreter in VS Code. Run `deactivate` to leave the environment.
 
-There are no third-party dependencies yet. Add them to `requirements.txt` as the project starts using them.
+CSV processing uses the standard library. Boundary downloads and the map stage add the tested versions in `requirements.txt`. On Windows, install them with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`; on macOS/Linux, use `.venv/bin/python -m pip install -r requirements.txt`.
 
 ## Run the pipeline
 

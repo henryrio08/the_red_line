@@ -84,7 +84,7 @@ From the project folder in PowerShell, after pulling the changes and using the c
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The first script is optional inspection. Preparation must run before summarization. These programs use Python's standard library; no extra packages or API keys are required. The virtual environment, raw download, and generated files remain local, so each computer regenerates its own processed outputs after pulling the code.
+The first script is optional inspection. Preparation must run before summarization. Core CSV processing uses Python's standard library. Install the additional boundary/map requirements with the environment's `python -m pip install -r requirements.txt` before running the full test suite or map tooling. No API keys are needed for this stage. The virtual environment, raw download, and generated files remain local, so each computer regenerates its own processed outputs after pulling the code.
 
 To use another raw filename, append `--csv "path\to\your-file.csv"` to the preparation or exploration command. To change the display minimum, append `--min-decisions 30` to the summarization command. Summaries at a new minimum replace the previous summary files, and their metadata records the new value.
 
@@ -99,3 +99,23 @@ To use another raw filename, append `--csv "path\to\your-file.csv"` to the prepa
 | This file | The walkthrough to read alongside each implementation and test file. |
 
 The walkthrough and resume checklist are updated as the implementation advances. They replace the earlier checkpoint that asked the user to write the first CSV reader.
+
+## 7. [src/download_boundaries.py](../src/download_boundaries.py): get real tract shapes
+
+The CSV identifies tracts but contains no polygon coordinates. This file obtains the matching 2020 geography from the Census Bureau's [TIGERweb Census 2020 tract layer](https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/6). It queries Milwaukee's GEOID prefix and requests longitude/latitude geometry (`outSR=4326`) as GeoJSON. Using a direct county GeoJSON response avoids a large shapefile/geospatial-library installation for this identifier-based join.
+
+`request_json` uses verified HTTPS with the certificate roots provided by `certifi`. That keeps the downloader independent of differences in operating-system certificate setup. The two requests obtain the county's object-ID list and its polygons. The program checks their counts agree, rejecting truncated responses. The object-ID request was chosen because the service's count-only query returned inconsistent results during development.
+
+`index_boundaries` verifies every feature: a unique 11-character Milwaukee tract ID, matching state and county attributes, polygon geometry, closed rings, and finite longitude/latitude coordinates. It checks structure and coordinate ranges, not all geometric topology. No area or historical-exposure calculation is performed here.
+
+The saved files are `data/raw/milwaukee_tracts_2020.geojson` and `milwaukee_tracts_2020.metadata.json`. Metadata records the exact service and query URLs, source vintage, retrieval time, coordinate system, feature count, and file checksum. Cached files are reused after validation. `--refresh` obtains a new verified copy; temporary files prevent an incomplete response from replacing a previous good download.
+
+The verified reference download contains 302 polygons. These raw geographic files stay out of Git. Run `python src/download_boundaries.py` using the project's Python executable after installing requirements.
+
+## 8. [tests/test_boundaries.py](../tests/test_boundaries.py): check geographic inputs
+
+These tests use invented polygon features and inject a fake request function, so they require no live Census connection. They reject duplicate/wrong-county IDs, nonpolygon or missing geometry, and invalid coordinate ranges. They also verify caching, refusal to save an incomplete county response, and rejection of a modified file whose checksum no longer matches its metadata.
+
+## [requirements.txt](../requirements.txt): install the map tools
+
+The map stage adds Folium 1.0.0 and certifi 2026.11.20, pinned to the versions checked in the development environment. Folium produces interactive HTML maps; certifi supplies trusted HTTPS roots. Pip installs the supporting packages required by these dependencies. The earlier CSV scripts still need no third-party imports.

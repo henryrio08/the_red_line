@@ -40,6 +40,22 @@ Future downloads may differ if the published source changes; the date and checks
 
 ## Record each download
 
+### Census 2020 Milwaukee tract boundaries
+
+- Publisher and attribution: U.S. Census Bureau.
+- Source: [TIGERweb Census 2020, Census Tracts layer 6](https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/6).
+- Vintage: January 1, 2020, as documented by the source layer.
+- Local file: `raw/milwaukee_tracts_2020.geojson`.
+- Local provenance: `raw/milwaukee_tracts_2020.metadata.json` contains exact queries, retrieval time, and checksum.
+- Scope: GEOID prefix `55079`; state/county attributes are also checked.
+- Coordinate system: longitude/latitude, requested as EPSG:4326.
+- Verified features: 302 unique county tract polygons; no local geometry simplification.
+- Reproduce with `python src/download_boundaries.py` from the project folder after installing requirements. Cached files are verified and reused; `--refresh` requests a new copy.
+
+This uses the Census 2020 GeoJSON service instead of the Wisconsin-wide shapefile originally listed in the plan. It supplies the geometry needed for a tract-ID join without requiring a local shapefile reader. Historical area-overlap work remains a separate later stage.
+
+### Download record template
+
 Add an entry here when a source is selected:
 
 - Dataset name and publisher:
