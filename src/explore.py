@@ -83,6 +83,9 @@ def main():
         print(f"{action} — {label}: {count:,}")
 
     print_decision_summary("All loan purposes: recorded decisions", action_counts)
+    print_decision_summary(
+        "Principal-residence home purchases: recorded decisions", purchase_counts
+    )
 
 
 if __name__ == "__main__":
