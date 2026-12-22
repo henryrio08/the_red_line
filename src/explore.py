@@ -5,33 +5,27 @@ import csv
 from collections import Counter
 from pathlib import Path
 
+from hmda import (
+    ACTION_LABELS,
+    DECISION_ACTIONS,
+    DEFAULT_CSV,
+    check_columns,
+    check_row,
+    decision_summary,
+)
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CSV = PROJECT_ROOT / "data" / "raw" / "hmda_2024_milwaukee.csv"
 REQUIRED_COLUMNS = {"action_taken", "loan_purpose", "occupancy_type"}
-DECISION_ACTIONS = {"1", "2", "3"}
-ACTION_LABELS = {
-    "1": "Originated",
-    "2": "Approved, not accepted",
-    "3": "Denied",
-    "4": "Withdrawn",
-    "5": "Closed as incomplete",
-    "6": "Purchased",
-    "7": "Preapproval denied",
-    "8": "Preapproval approved, not accepted",
-}
 
 
 def print_decision_summary(title, counts):
     """Show the same denominator and rate calculation for a set of records."""
-    decisions = sum(counts[action] for action in DECISION_ACTIONS)
-    denied = counts["3"]
+    summary = decision_summary(counts)
 
     print(f"\n{title}")
-    print(f"Decisions: {decisions:,}")
-    print(f"Denied: {denied:,}")
-    if decisions > 0:
-        print(f"Denial rate: {denied / decisions:.2%}")
+    print(f"Decisions: {summary['n_decisions']:,}")
+    print(f"Denied: {summary['n_denied']:,}")
+    if summary["denial_rate"] is not None:
+        print(f"Denial rate: {summary['denial_rate']:.2%}")
     else:
         print("Denial rate: N/A (no eligible decisions)")
 
@@ -54,13 +48,10 @@ def main():
         with args.csv.open(newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file)
             columns = reader.fieldnames or []
-            missing = REQUIRED_COLUMNS - set(columns)
-            if missing:
-                raise ValueError(f"Missing required columns: {', '.join(sorted(missing))}")
+            check_columns(columns, REQUIRED_COLUMNS)
 
             for row in reader:
-                if None in row or any(value is None for value in row.values()):
-                    raise ValueError(f"Unexpected number of CSV fields near line {reader.line_num}")
+                check_row(row, reader.line_num)
 
                 row_count += 1
                 action = row["action_taken"]
