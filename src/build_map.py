@@ -109,6 +109,11 @@ def build(joined_path, audit_path, output_dir):
                           f'<td>{properties["n_decisions"]:,}</td><td>{properties["n_denied"]:,}</td><td>{table_rate}</td></tr>')
 
     map_view = folium.Map(location=[43.03, -87.97], zoom_start=11, tiles="OpenStreetMap", control_scale=True)
+    map_view.get_root().header.add_child(folium.Element("<title>The Red Line | Milwaukee lending, 2024</title>"))
+    map_view.get_root().script.add_child(folium.Element(
+        f"document.getElementById('{map_view.get_name()}').setAttribute('role', 'region');"
+        f"document.getElementById('{map_view.get_name()}').setAttribute('aria-label', 'Interactive map of Milwaukee County mortgage denial rates');"
+    ))
     folium.GeoJson(
         display, name="2024 lending outcomes", style_function=style_feature,
         highlight_function=lambda _: {"weight": 2.5, "color": "#291a37", "fillOpacity": 0.95},

@@ -144,6 +144,8 @@ The map is an HTML report produced from the joined GeoJSON and its audit. It nev
 
 Folium supplies Leaflet map behavior: panning, zooming, tract highlighting, tooltips, and click popups. The map's initial bounds favor tracts with land area so the water-only geography does not dominate the view. All boundary features remain in the data. The county totals include unlocated and unmatched records; the sidebar makes their coverage separate from mapped decisions.
 
+The generated page has a descriptive browser-tab title, and the map container has a named region for assistive technology. Browser checks verified a tract popup (22 decisions, 3 denials, 13.64%), table filtering by ID, and a 390-pixel-wide layout without horizontal overflow. A mobile popup for an 18-decision tract correctly showed no displayed rate. No browser console errors were reported in those checks.
+
 The builder escapes names before placing them in HTML and inserts only checked numeric values into the page. `Template` fills placeholders in the separate presentation file. A deep copy keeps UI labels and display changes from modifying the audited input. The report and metadata are written through temporary files; metadata records the exact joined input and generated HTML checksum.
 
 The outputs are `reports/lending_map_2024.html` and `lending_map_2024.metadata.json`. The `reports` directory is now ignored by Git, like processed data. Run the builder on each computer to regenerate it. Open the HTML file in a browser; internet access loads the map libraries and street tiles. This step creates a local report and does not publish a website.
