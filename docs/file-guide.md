@@ -35,3 +35,24 @@ These tests use Python's built-in `unittest` module. Each test checks a meaningf
 The examples are invented and small enough to calculate by hand. This gives us a check independent of the real dataset's totals. `eligible_row()` supplies a valid starting record; tests change one field at a time. The path setup lets the test runner import our scripts from the repository's `src` folder.
 
 Run the checks from the project folder with `python -m unittest discover -s tests -v`, using the project's Python executable.
+
+## 4. `src/prepare_hmda.py`: build the analysis cohort
+
+Exploration helped us understand the download. Preparation produces the consistent set of records that later analysis will use. `prepare(source, output_dir)` reads the original CSV, applies the full shared cohort definition, and writes two files in the ignored `data/processed` folder:
+
+- `hmda_2024_milwaukee_cohort.csv` preserves every original column for selected records, including records whose tract identifier is missing.
+- `hmda_2024_milwaukee_audit.json` records source and output checksums, the cohort version, row counts, every filter's input and output counts, excluded values, and county/unlocated summaries.
+
+The inner loop checks filters in order. `break` stops at the first failed condition, attributing an exclusion once. Python's `for/else` runs its `else` block only when the loop finishes without `break`; that is where accepted records are written. This makes each step's removals reconcile with the preceding step. Exempt values appear explicitly in the audit rather than becoming silent missing data.
+
+`tempfile.TemporaryDirectory` holds incomplete outputs while the program validates the entire source. The script checks that the source did not change during reading, then replaces the final files only after processing succeeds. This preserves prior exports when a bad source fails partway through. The two final replacements are separate filesystem operations; downstream checksum checks will detect an interrupted or mismatched CSV/audit pair.
+
+The command accepts `--csv` and `--output-dir`; neither option is needed for our usual folder layout. Errors return a nonzero exit status with a readable message. The CLI prints filter counts so a person can follow the narrowing process before trusting the output.
+
+The reference cohort has 7,783 decisions and 712 denials (9.15%). One denied record lacks a usable tract identifier. Keeping it in the county total prevents the later map from silently changing the county's denominator.
+
+## 5. `tests/test_pipeline.py`: check exports and file handling
+
+This test file builds small CSVs in temporary folders, runs preparation, and reads back its files. Its independent sample includes eligible records, nondecision outcomes, a different county, an investment property, an exempt product flag, and a missing tract.
+
+The checks verify exact totals and exclusion counts, unchanged source bytes, matching checksums, readable JSON, empty datasets, preservation of repeated-looking records, and preservation of previous outputs when a later source is invalid. Generated test files are removed automatically when each test finishes. No real mortgage records are committed as test fixtures.
