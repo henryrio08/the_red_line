@@ -105,6 +105,7 @@ def summarize(source, audit_path, output_dir, minimum=20):
             writer = csv.DictWriter(file, fieldnames=SUMMARY_COLUMNS, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+        metadata["summary_csv_sha256"] = file_sha256(temporary / SUMMARY_CSV_NAME)
         write_json(temporary / SUMMARY_JSON_NAME, metadata)
         (temporary / SUMMARY_CSV_NAME).replace(csv_path)
         (temporary / SUMMARY_JSON_NAME).replace(json_path)

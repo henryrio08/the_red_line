@@ -71,6 +71,8 @@ Each CSV row contains the string tract identifier, year, cohort version, three o
 
 The JSON also contains county, located, and unlocated summaries. It explicitly marks `boundary_joined` as false. This script has no boundary file, so it cannot establish real map features or produce all county tracts with zero eligible decisions. An absent row is not evidence of zero applications. Boundary matching is the next project milestone.
 
+The metadata now includes `summary_csv_sha256`, identifying the exact tract-summary CSV. The mapping step checks it before joining geometry, so an old summary file cannot silently accompany new metadata or a different display threshold. Rerun summarization after pulling this addition to generate the checksum.
+
 ## Run the completed stage on Windows
 
 From the project folder in PowerShell, after pulling the changes and using the correctly named local raw CSV:

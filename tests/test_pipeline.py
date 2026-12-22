@@ -100,6 +100,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(metadata["unlocated_summary"]["n_denied"], 1)
         self.assertEqual(metadata["displayed_tract_count"], 1)
         self.assertFalse(metadata["boundary_joined"])
+        self.assertEqual(metadata["summary_csv_sha256"], file_sha256(self.output / SUMMARY_CSV_NAME))
         with (self.output / SUMMARY_CSV_NAME).open(newline="") as file:
             rows = list(csv.DictReader(file))
         self.assertEqual(len(rows), 1)
