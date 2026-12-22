@@ -73,20 +73,25 @@ The JSON also contains county, located, and unlocated summaries. It explicitly m
 
 The metadata now includes `summary_csv_sha256`, identifying the exact tract-summary CSV. The mapping step checks it before joining geometry, so an old summary file cannot silently accompany new metadata or a different display threshold. Rerun summarization after pulling this addition to generate the checksum.
 
-## Run the completed stage on Windows
+## Run the first map on Windows
 
 From the project folder in PowerShell, after pulling the changes and using the correctly named local raw CSV:
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe src\explore.py
 .\.venv\Scripts\python.exe src\prepare_hmda.py
 .\.venv\Scripts\python.exe src\summarize_tracts.py
+.\.venv\Scripts\python.exe src\download_boundaries.py
+.\.venv\Scripts\python.exe src\join_boundaries.py
+.\.venv\Scripts\python.exe src\build_map.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+Start-Process .\reports\lending_map_2024.html
 ```
 
-The first script is optional inspection. Preparation must run before summarization. Core CSV processing uses Python's standard library. Install the additional boundary/map requirements with the environment's `python -m pip install -r requirements.txt` before running the full test suite or map tooling. No API keys are needed for this stage. The virtual environment, raw download, and generated files remain local, so each computer regenerates its own processed outputs after pulling the code.
+Exploration is optional inspection. The remaining scripts run in order: preparation, aggregation, boundary acquisition, ID join, and HTML rendering. No API keys are needed for this stage. The virtual environment, raw download, geographic files, and generated reports remain local, so each computer installs requirements and regenerates its own outputs after pulling the code. The source download is cached after verification.
 
-To use another raw filename, append `--csv "path\to\your-file.csv"` to the preparation or exploration command. To change the display minimum, append `--min-decisions 30` to the summarization command. Summaries at a new minimum replace the previous summary files, and their metadata records the new value.
+To use another raw filename, append `--csv "path\to\your-file.csv"` to the preparation or exploration command. To change the display minimum, append `--min-decisions 30` to the summarization command, then rerun the join and map builder. Their input checksums and threshold validations prevent mixing outputs from different runs.
 
 ## Documentation files
 

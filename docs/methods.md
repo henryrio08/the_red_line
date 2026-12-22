@@ -83,7 +83,7 @@ A later uncertainty display can use Wilson intervals under a binomial working mo
 | `n_originated`, `n_approved_not_accepted`, `n_denied` | Eligible outcome counts |
 | `n_decisions`, `denial_rate` | Denominator and rate stored on a 0–1 scale |
 | `display_denial_rate` | Rate for display, blank below the selected minimum |
-| `display_status` | `enough_data` or `low_count` for observed IDs; the joined map also has `no_eligible_decisions` for unmatched-to-summary boundaries |
+| `display_status` | `enough_data` or `low_count` for observed IDs; the joined map also has `no_eligible_decisions` for boundaries without eligible records in the summary |
 
 Keep county-level audit totals and unlocated counts in a separate metadata record. Do not repeat county totals on every tract and accidentally sum them later.
 
