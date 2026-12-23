@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "rule_id": "milwaukee_citywide_one_unit_2026_v1",
+  "sales_year": 2026,
+  "assessment_class": "1",
+  "units": 1,
+  "sale_property_type": "Residential",
+  "sale_vacant_flag": "N",
+  "building_area_tolerance": 0.25,
+  "year_built_tolerance": 20,
+  "bedroom_tolerance": 1,
+  "full_bath_tolerance": 0,
+  "half_bath_tolerance": 1,
+  "lot_area_tolerance": 0.5,
+  "display_limit": 6,
+  "scope": "City-wide physical matches; no distance or neighborhood restriction",
+  "ranking": [
+    "building_area_relative_difference",
+    "year_built_absolute_difference",
+    "bedroom_absolute_difference",
+    "full_bath_absolute_difference",
+    "half_bath_absolute_difference",
+    "lot_area_relative_difference",
+    "taxkey"
+  ],
+  "sale_per_parcel": "Latest eligible 2026 sale; same-date ties use the highest API row ID"
+}

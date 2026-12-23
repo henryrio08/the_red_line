@@ -8,7 +8,7 @@ from property_sources import site_address
 OUTCOME_LABELS = {
     "subject_parcel": "Subject property's own sales", "sale_property_type": "Other sale property type",
     "vacant_or_unknown": "Sold as vacant land or flag unresolved", "sale_unit_count": "Not one recorded unit at sale",
-    "sale_date_or_year": "Invalid date or outside 2024", "sale_price": "Missing, nonfinite, or nonpositive price",
+    "sale_date_or_year": "Invalid date or outside selected year", "future_sale_date": "Sale date after snapshot retrieval", "sale_price": "Missing, nonfinite, or nonpositive price",
     "unmatched_parcel": "No current parcel match", "ambiguous_parcel": "Multiple current parcel matches",
     "current_property_type": "Other current assessment class", "current_unit_count": "Other current unit count",
     "incomplete_physical_fields": "Incomplete physical matching inputs", "assessment_year_mismatch": "Different assessment year",
@@ -69,7 +69,7 @@ def render_candidate(candidate, number_label):
         f'<p>Sale-file finished area: {html.escape(number_label(sale["FinishedSqft"], " sq ft", zero_missing=True))}.'
         ' This is a separate recorded measure from the MPROP building area used above.</p>'
         f'<p>Sale-file year built: {html.escape(sale["Year_Built"] or "Not recorded")}. '
-        'Physical characteristics may have changed between the sale and the later property snapshot.</p>'
+        'Physical characteristics may have changed between the sale and the property snapshot.</p>'
         f'<p>{len(candidate["eligible_sales"])} eligible sale row(s) for this parcel; the latest eligible date is displayed. '
         'Same-date ties use the highest source row ID.</p>'
         f'<ul>{sale_rows}</ul></details></article>'
@@ -87,7 +87,7 @@ def render_comparisons(result, number_label):
         "no_matches": ("No homes meet these physical windows",
                        "The declared search returned no eligible other parcels. The rules were not widened automatically."),
         "matches": (f'{result["displayed_count"]} homes from {result["eligible_parcels"]:,} eligible parcels',
-                    "These city-wide candidates are ordered by recorded physical differences. Their 2024 sale prices are shown as historical examples."),
+                    f"These city-wide candidates are ordered by recorded physical differences. Their {rules['sales_year']} sale prices are shown as recorded examples."),
     }
     title, body = messages[status]
     state = f'<div class="comparison-state"><h3>{html.escape(title)}</h3><p>{html.escape(body)}</p></div>'
@@ -111,12 +111,12 @@ def render_comparisons(result, number_label):
         '<details class="comparison-rules"><summary>Selection rules and source-row accounting</summary>'
         f'<p><strong>{html.escape(rules["scope"])}</strong>. Distance and neighborhood are not used in this ranking.</p>'
         '<p>Subject and candidates must have one recorded unit, residential assessment class 1, matching assessment years, '
-        'and usable physical fields. Selected sale rows must record a one-unit residential sale in 2024, a positive price, '
-        'and no vacant-land flag. Known construction after the sale is excluded.</p>'
+        f'and usable physical fields. Selected sale rows must record a one-unit residential sale in {rules["sales_year"]}, a positive price, '
+        'and no vacant-land flag. Future dates and known construction after the sale are excluded.</p>'
         f'<p>{html.escape(windows)}</p>'
         '<p>Smaller building-area differences rank first, then construction year, bedrooms, full baths, half baths, '
         'and lot area. Parcel IDs break exact ties. Sale-price magnitude and assessment amounts do not determine this order.</p>'
-        f'<p>One parcel appears once, using its latest eligible 2024 sale. Up to {rules["display_limit"]} parcels are displayed. '
+        f'<p>One parcel appears once, using its latest eligible {rules["sales_year"]} sale. Up to {rules["display_limit"]} parcels are displayed. '
         'All ranked candidates and eligible alternative sale rows remain in the JSON export.</p>'
         f'<p>Source rows: {result["source_sale_rows"]:,}; eligible sale rows: {result["eligible_sale_rows"]:,}; '
         f'eligible parcels: {result["eligible_parcels"]:,}. Each row receives its first exclusion reason or an eligible outcome.</p>'

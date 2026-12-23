@@ -9,7 +9,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from comparison_homes import DEFAULT_RULES, build_comparisons, load_rules
+from comparison_homes import DEFAULT_RULES, build_comparisons, default_rules, load_rules
+from datetime import date
+from sales_periods import sales_definition
+from comparison_view import render_comparisons
+from property_lookup import number_label
 from property_sources import PROPERTY_FIELDS, SALES_FIELDS
 from test_property_lookup import property_row, sale_row, write_csv
 
@@ -144,6 +148,42 @@ class ComparisonHomeTests(unittest.TestCase):
         with self.assertRaises(ValueError): load_rules(path)
         rules = load_rules(); rules["assessment_class"] = "5"; path.write_text(json.dumps(rules))
         with self.assertRaises(ValueError): load_rules(path)
+
+    def test_each_new_period_uses_its_raw_schema_and_explicit_rules(self):
+        for year in (2025,2026):
+            with self.subTest(year=year):
+                write_csv(self.properties,PROPERTY_FIELDS,[home(),home("0012345679")])
+                row=sale(Sale_date=f"01/02/{year}")
+                row['SoldasVacantFlag']='0';row.pop('SoldAsVacantLand')
+                write_csv(self.sales,sales_definition(year)['fields'],[row])
+                result=build_comparisons(self.properties,self.sales,SUBJECT,sales_year=year,as_of=date(2026,12,23))
+                self.assertEqual(result['eligible_parcels'],1)
+                self.assertEqual(result['rules']['sales_year'],year)
+                self.assertEqual(result['candidate_pool'][0]['sale']['SoldasVacantFlag'],'0')
+                self.assertNotIn('SoldAsVacantLand',result['candidate_pool'][0]['sale'])
+                markup=render_comparisons(result,number_label)
+                self.assertIn(f'latest eligible {year} sale',markup)
+                self.assertNotIn('2024',markup)
+                with self.assertRaisesRegex(ValueError,'selected sales year'):
+                    build_comparisons(self.properties,self.sales,SUBJECT,DEFAULT_RULES,sales_year=year)
+                self.assertEqual(load_rules(default_rules(year))['sales_year'],year)
+
+    def test_new_period_rejects_unknown_vacancy_future_and_wrong_year_events(self):
+        write_csv(self.properties,PROPERTY_FIELDS,[home(),home("0012345679")])
+        cases=[('0','12/30/2026','future_sale_date'),('0','01/01/2025','sale_date_or_year'),
+               ('1','01/02/2026','vacant_or_unknown'),('NULL','01/02/2026','vacant_or_unknown')]
+        for flag,sold,outcome in cases:
+            row=sale(Sale_date=sold);row.pop('SoldAsVacantLand');row['SoldasVacantFlag']=flag
+            write_csv(self.sales,sales_definition(2026)['fields'],[row])
+            result=build_comparisons(self.properties,self.sales,SUBJECT,sales_year=2026,as_of=date(2026,12,23))
+            self.assertEqual(result['row_outcomes'][outcome],1)
+            self.assertEqual(result['eligible_parcels'],0)
+
+    def test_new_period_does_not_silently_read_legacy_schema(self):
+        write_csv(self.properties,PROPERTY_FIELDS,[home(),home("0012345679")])
+        write_csv(self.sales,SALES_FIELDS,[sale()])
+        with self.assertRaises(ValueError):
+            build_comparisons(self.properties,self.sales,SUBJECT,sales_year=2026)
 
 
 if __name__ == "__main__":

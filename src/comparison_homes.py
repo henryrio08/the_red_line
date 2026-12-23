@@ -1,14 +1,15 @@
-"""Select auditable city-wide physical matches from the recorded 2024 sales cohort."""
+"""Select auditable city-wide physical matches from the selected annual recorded sales cohort."""
 
 import csv
 import json
 import math
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 
 from hmda import PROJECT_ROOT, check_columns, file_sha256
-from property_sources import PROPERTY_FIELDS, SALES_FIELDS, normalize_taxkey
+from property_sources import PROPERTY_FIELDS, normalize_taxkey
+from sales_periods import sales_definition, vacant_status
 
 
 DEFAULT_RULES = PROJECT_ROOT / "content/comparison_rules.json"
@@ -16,7 +17,7 @@ RANKING = ["building_area_relative_difference", "year_built_absolute_difference"
            "full_bath_absolute_difference", "half_bath_absolute_difference", "lot_area_relative_difference", "taxkey"]
 OUTCOMES = (
     "subject_parcel", "sale_property_type", "vacant_or_unknown", "sale_unit_count", "sale_date_or_year",
-    "sale_price", "unmatched_parcel", "ambiguous_parcel", "current_property_type", "current_unit_count",
+    "future_sale_date", "sale_price", "unmatched_parcel", "ambiguous_parcel", "current_property_type", "current_unit_count",
     "incomplete_physical_fields", "assessment_year_mismatch", "construction_after_sale",
     "building_area_window", "year_built_window", "bedroom_window", "full_bath_window", "half_bath_window",
     "lot_area_window", "eligible", "not_evaluated",
@@ -37,13 +38,22 @@ def numeric_value(raw, minimum=0, maximum=None, whole=False):
     return int(value) if whole else value
 
 
+def default_rules(year=2024):
+    """Select the pinned settings for an explicitly supported annual sales resource."""
+    sales_definition(year)
+    return DEFAULT_RULES if year == 2024 else PROJECT_ROOT / f"content/comparison_rules_{year}.json"
+
+
 def load_rules(path=DEFAULT_RULES):
     """Validate supported scope and editable windows; ranking is a fixed declared method."""
     rules = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(rules, dict) or (
+    if not isinstance(rules, dict):
+        raise ValueError("Comparison rules must be a JSON object")
+    sales_definition(rules.get("sales_year"))
+    if (
         rules.get("format_version"), rules.get("sales_year"), rules.get("assessment_class"),
         rules.get("units"), rules.get("sale_property_type"), rules.get("sale_vacant_flag"), rules.get("ranking")
-    ) != (1, 2024, "1", 1, "Residential", "N", RANKING):
+    ) != (1, rules["sales_year"], "1", 1, "Residential", "N", RANKING):
         raise ValueError("Unsupported comparison scope or ranking; review the method before changing it")
     if not isinstance(rules.get("rule_id"), str) or not rules["rule_id"].strip():
         raise ValueError("Comparison rules require a method version")
@@ -54,7 +64,7 @@ def load_rules(path=DEFAULT_RULES):
                                 ("full_bath_tolerance", 0, 3), ("half_bath_tolerance", 0, 3), ("display_limit", 1, 12)):
         if type(rules.get(field)) is not int or not lower <= rules[field] <= upper:
             raise ValueError(f"Comparison {field} is outside the supported range")
-    if rules.get("sale_per_parcel") != "Latest eligible 2024 sale; same-date ties use the highest API row ID":
+    if rules.get("sale_per_parcel") != f"Latest eligible {rules['sales_year']} sale; same-date ties use the highest API row ID":
         raise ValueError("Unsupported repeated-sale selection rule")
     if rules.get("scope") != "City-wide physical matches; no distance or neighborhood restriction":
         raise ValueError("The comparison scope label does not describe this method")
@@ -108,14 +118,14 @@ def physical_differences(subject, candidate):
     }
 
 
-def evaluate_sale(row, subject_key, subject, properties, rules):
+def evaluate_sale(row, subject_key, subject, properties, rules, as_of=None):
     """Attribute each source row to its first failed eligibility rule or to the matching pool."""
     key = row["taxkey"]
     if key == subject_key:
         return "subject_parcel", None
     if row["PropType"] != rules["sale_property_type"]:
         return "sale_property_type", None
-    if row["SoldAsVacantLand"] != rules["sale_vacant_flag"]:
+    if vacant_status(row, rules["sales_year"]) != rules["sale_vacant_flag"]:
         return "vacant_or_unknown", None
     if numeric_value(row["Units"], 1, whole=True) != rules["units"]:
         return "sale_unit_count", None
@@ -125,6 +135,8 @@ def evaluate_sale(row, subject_key, subject, properties, rules):
         return "sale_date_or_year", None
     if date.year != rules["sales_year"]:
         return "sale_date_or_year", None
+    if date > (as_of or datetime.now(timezone.utc).date()):
+        return "future_sale_date", None
     price = numeric_value(row["Sale_price"])
     if price is None or price <= 0:
         return "sale_price", None
@@ -164,13 +176,20 @@ def evaluate_sale(row, subject_key, subject, properties, rules):
                         "differences": json_numbers(differences), "sale": row, "sale_date": date.isoformat(), "order": order}
 
 
-def build_comparisons(property_csv, sales_csv, taxkey, rules_path=DEFAULT_RULES):
+def build_comparisons(property_csv, sales_csv, taxkey, rules_path=None, sales_year=2024, as_of=None):
     """Keep the full ranked pool and row accounting; a short displayed list never hides its selection."""
+    definition = sales_definition(sales_year)
+    rules_path = rules_path or default_rules(sales_year)
+    as_of = as_of or datetime.now(timezone.utc).date()
+    if type(as_of) is not date:
+        raise ValueError("Comparison cutoff must be a calendar date")
     taxkey = normalize_taxkey(taxkey)
     hashes = {"mprop_csv_sha256": file_sha256(property_csv), "sales_csv_sha256": file_sha256(sales_csv),
               "rules_sha256": file_sha256(rules_path)}
     rules = load_rules(rules_path)
-    sales = list(csv_rows(sales_csv, SALES_FIELDS))
+    if rules["sales_year"] != sales_year:
+        raise ValueError("Comparison rules do not match the selected sales year")
+    sales = list(csv_rows(sales_csv, definition["fields"]))
     seen = set()
     for row in sales:
         normalize_taxkey(row["taxkey"])
@@ -192,7 +211,7 @@ def build_comparisons(property_csv, sales_csv, taxkey, rules_path=DEFAULT_RULES)
     status = "subject_unsupported" if unsupported else "subject_incomplete" if missing else "no_matches"
     groups, counts, audit = defaultdict(list), Counter(), []
     for row in sorted(sales, key=lambda row: int(row["_id"])):
-        outcome, candidate = ("not_evaluated", None) if unsupported or missing else evaluate_sale(row, taxkey, subject, properties, rules)
+        outcome, candidate = ("not_evaluated", None) if unsupported or missing else evaluate_sale(row, taxkey, subject, properties, rules, as_of)
         counts[outcome] += 1
         audit.append({"api_row_id": row["_id"], "taxkey": row["taxkey"], "outcome": outcome})
         if candidate:
@@ -216,11 +235,11 @@ def build_comparisons(property_csv, sales_csv, taxkey, rules_path=DEFAULT_RULES)
     if hashes != final_hashes:
         raise ValueError("Comparison source or rule file changed during processing")
     return {
-        "format_version": 1, "status": status, "subject_taxkey": taxkey, "subject_features": json_numbers(subject),
+        "format_version": 1, "sales_year": sales_year, "as_of_date": as_of.isoformat(), "status": status, "subject_taxkey": taxkey, "subject_features": json_numbers(subject),
         "subject_missing_fields": missing, "rules": rules, "inputs": hashes,
         "source_sale_rows": len(sales), "row_outcomes": {reason: counts[reason] for reason in OUTCOMES},
         "eligible_sale_rows": counts["eligible"], "eligible_parcels": len(pool),
         "displayed_count": min(len(pool), rules["display_limit"]), "candidate_pool": pool, "sale_audit": audit,
-        "timing_note": "2024 sale prices; matching uses the later recorded MPROP physical characteristics, not verified sale-date condition.",
+        "timing_note": f"{sales_year} sale prices; matching uses the recorded MPROP snapshot characteristics, not verified sale-date condition.",
         "interpretation": "City-wide physical research matches; no inferred fair value, price adjustment, or finding of discrimination.",
     }
