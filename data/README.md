@@ -82,3 +82,11 @@ Catalogs identify Creative Commons Attribution with no version specified. Report
 Run `src/download_history.py --taxkey TEN_DIGIT_ID` using the project interpreter to obtain the Milwaukee 1937 archival areas and that parcel's city geometry. Sources and matching rules are recorded in [the history notes](../docs/history-data.md). The archive has 114 features, including two nonresidential categories. Geometry snapshots are versioned under ignored `data/raw/history_snapshots/` with provenance and checksum audits. `--refresh` retains prior versions.
 
 Mapping Inequality's digitized polygons use CC BY-NC 2.5, separate from the public-domain archival scans. Preserve that credit and noncommercial license. Parcel geometry is credited to Milwaukee DOA.ITMD.GIS. Curated prose and citations in tracked `content/history_context.json` are reviewed source notes, not downloaded application data. Property-report JSON records their checksum and the geographic source versions used.
+
+## Newer sales snapshots
+
+`download_properties.py sales_2025` and `download_properties.py sales_2026` acquire separate pinned annual resources with their actual selected fields. Use `property_lookup.py --taxkey TEN_DIGIT_ID --sales-year 2026` (or 2025) to build that year's report. Default 2024 remains separate. See [newer-sales notes](../docs/newer-sales.md) for Windows commands and the observed coverage audit.
+
+Newer CSVs retain `SoldasVacantFlag` with raw `0`/`1`; 2024 retains `SoldAsVacantLand` with `N`/`Y`. Literal `NULL` text stays text rather than becoming zero. Source date profiles retain monthly counts and future anomalies. Future dates are excluded from event displays and comparison eligibility using the snapshot retrieval cutoff; they remain in the original CSV. The 2026 December 23 acquisition has 3,870 rows, but nonfuture records extend only through October 25. Do not label the download date as complete sales coverage.
+
+Regenerated property JSON uses format version 2 with `sales`, `sales_period`, and the selected annual source key. Newer filenames append `_sales_YEAR`; baseline 2024 filenames remain unchanged. Raw files and generated reports are still ignored by Git.

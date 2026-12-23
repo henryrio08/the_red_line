@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with selected 2024 sales. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
+Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with explicitly selected 2024, 2025, or 2026 sales. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -33,6 +33,8 @@ The property branch is independent of the HMDA branch:
 flowchart LR
     A[City public catalog and data API] --> B[download_properties.py]
     C[property_sources.py: fields and ID rules] --> B
+    Q[sales_periods.py: raw flags and date coverage] --> B
+    Q --> E
     B --> D[Versioned local CSV snapshots and audits]
     D --> E[property_lookup.py: search and select parcel]
     F[templates/property_report.html] --> E
@@ -43,7 +45,7 @@ flowchart LR
     L[content/history_context.json: reviewed prose and citations] --> K
     K --> E
     D --> M[comparison_homes.py: select and rank physical matches]
-    N[content/comparison_rules.json] --> M
+    N[Annual comparison rule JSON] --> M
     M --> P[comparison_view.py: facts and signed differences]
     P --> E
 ```
@@ -104,9 +106,12 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `download_properties.py` | `load_snapshot` | Resolve and verify the latest completed local property/sales snapshot. |
 | `download_properties.py` | `download` | Save a checked immutable snapshot and advance its latest pointer only on success. |
 | `download_properties.py` | `main` | Select a source, refresh options, and progress output. |
+| `sales_periods.py` | `sales_definition` | Require an explicitly supported integer sales year and return its source contract. |
+| `sales_periods.py` | `vacant_status` | Interpret that year's declared raw flags while retaining unknowns. |
+| `sales_periods.py` | `profile_sales` | Check dates and IDs, count observed coverage/missing values, and retain future anomalies. |
 | `property_lookup.py` | `search_properties` | Return address candidates and their total count without silently selecting a parcel. |
 | `property_lookup.py` | `find_property` | Require exactly one property record for a parcel ID. |
-| `property_lookup.py` | `recorded_sales` | Keep matching sales rows, validate their year, and sort by date/API row ID. |
+| `property_lookup.py` | `recorded_sales` | Keep nonfuture matching events in the selected year and sort by date/API row ID. |
 | `property_lookup.py` | `number_label` | Format recorded numbers and label missing or unestablished values. |
 | `property_lookup.py` | `build_report` | Verify snapshots and produce one escaped HTML report plus source-facts JSON. |
 | `property_lookup.py` | `main` | Run address search or parcel report mode from CLI options. |
@@ -127,6 +132,7 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `neighborhood_history.py` | `build_history` | Combine prepared local geography and scoped, deterministic narratives with provenance. |
 | `neighborhood_history.py` | `render_cards` | Escape historical text and citations for the property report. |
 | `comparison_homes.py` | `numeric_value` | Parse finite numbers and integer counts without replacing unknown values with zero. |
+| `comparison_homes.py` | `default_rules` | Select the tracked settings for the chosen supported sales year. |
 | `comparison_homes.py` | `load_rules` | Validate the supported cohort, declared ordering, and editable physical windows. |
 | `comparison_homes.py` | `csv_rows` | Stream rows while checking headers and CSV structure. |
 | `comparison_homes.py` | `physical_features` | Read consistent subject/candidate MPROP characteristics and identify unresolved fields. |
@@ -135,10 +141,10 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `comparison_homes.py` | `evaluate_sale` | Attribute a sale to its first exclusion or its physical matching pool. |
 | `comparison_homes.py` | `build_comparisons` | Reconcile every sale, choose one eligible sale per parcel, and retain the full ranked pool and rule/input identities. |
 | `comparison_view.py` | `difference_label` | Show signed physical differences, with zero represented as an exact recorded match. |
-| `comparison_view.py` | `render_candidate` | Present one home's facts, 2024 sale, differences, and eligible repeat-sale details. |
+| `comparison_view.py` | `render_candidate` | Present one home's facts, selected-year sale, differences, and eligible repeat-sale details. |
 | `comparison_view.py` | `render_comparisons` | Render the subject state, bounded display, and complete selection-rule explanation. |
 
-Each file has its own `main`. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
+Executable scripts have a `main`; shared helper modules do not. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
 ## Python concepts used here
 
@@ -181,7 +187,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 70 tests across twelve modules:
+The current suite has 81 tests across thirteen modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -190,7 +196,8 @@ The current suite has 70 tests across twelve modules:
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
 - `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
-- `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, and report provenance.
+- `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, report provenance, annual isolation, and missing-period failure.
+- `test_sales_periods.py`: raw flag adapters, dates, monthly coverage, future anomalies, and failed-refresh preservation.
 - `test_history_sources.py`: geographic source identity, coordinate systems, cache integrity, incomplete replies, and ambiguous parcels.
 - `test_neighborhood_history.py`: complete/partial/mixed coverage, overlapping sources, nonresidential areas, boundary flags, scoped excerpts, and citations.
 - `test_comparison_homes.py`: physical windows, first-exclusion accounting, subject states, historical timing, repeated sales, and ordering independent of valid price magnitudes/assessments/input order.
@@ -258,7 +265,7 @@ For a small edit, change a card title in the curated JSON and rebuild a parcel r
 
 ## Learn the comparison homes
 
-Read [the comparison method](comparison-method.md), its small JSON rule file, the selection module, and the presentation module in that order. This feature uses two source snapshots with different periods: MPROP characteristics match homes physically, and the 2024 file supplies recorded sale events. It does not establish what those homes were like when sold or what the subject is worth now. Building area and sale-file finished area remain separate.
+Read [the comparison method](comparison-method.md), its small JSON rule file, the selection module, and the presentation module in that order. This feature uses two source snapshots with different periods: MPROP characteristics match homes physically, and the explicitly selected annual file supplies recorded sale events. It does not establish what those homes were like when sold or what the subject is worth now. Building area and sale-file finished area remain separate.
 
 `Decimal` preserves boundary checks such as exactly 25% larger. A generator streams the large property table while retaining only keys needed by the sales cohort. A dictionary of lists groups eligible sales by parcel, preserving alternatives. Sorting tuples is lexicographic: compare the first component, then the next only when tied. That makes the ranking deterministic without a learned score or a dollar adjustment.
 
@@ -271,3 +278,15 @@ To experiment, copy `content/comparison_rules.json` to a separate local file. Ch
 Presentation accepts the existing `number_label` function as an argument. Python functions can be passed like other values; this reuses formatting without the presentation module importing the report builder and creating a circular dependency. Text is escaped before HTML insertion, and the complete audit remains in JSON rather than embedding hundreds of candidate records into the visible page.
 
 Use a small experiment branch, for example `git switch -c codex/try-map-colors`. Review `git diff` and `git status`, commit understood changes with short lowercase messages, and push after two or three commits. You can make useful changes before learning every dependency's internals.
+
+## Learn the newer sales layer
+
+Read [newer-sales notes](newer-sales.md), `property_sources.py`, and `sales_periods.py` first. The source contract changes by year: 2024 uses `SoldAsVacantLand` (`N`/`Y`), while 2025/2026 use `SoldasVacantFlag` (`0`/`1`). Python treats the nonempty string `"0"` as true, so ordinary truthiness would interpret this incorrectly. An explicit dictionary maps codes to a common meaning, preserving raw columns and treating unrecognized codes as unknown.
+
+Then trace `--sales-year` through `property_lookup.main`, `build_report`, the exact snapshot name, annual rule file, `build_comparisons`, the template, and output filename. There is no pooling or cached-year fallback. The 2024 report keeps its original filename; newer reports append `_sales_2025` or `_sales_2026`. Custom comparison rules must declare the selected year.
+
+`profile_sales` describes the entire raw file rather than only the subject or eligible comparisons. Its monthly counts include future anomalies, while `latest_nonfuture_sale_date` distinguishes usable chronology from the raw maximum. In the reference 2026 file, December 30 is future relative to December 23 retrieval; October 25 is the latest nonfuture date. The raw row and anomaly identity remain auditable. Reported events and eligible comparisons use the frozen retrieval cutoff. This does not infer another date or promise completeness through October 25.
+
+Try a synthetic future event in the tests and confirm it remains in the profile but disappears from accepted events/eligible comparisons. Then select 2025 and verify the source key, rules, headings, and filename all change together. The reference subject has 755 eligible other parcels in 2025 and 575 in 2026, with six displayed per period; the original 2024 result remains 759.
+
+Report JSON now declares `format_version: 2`, uses a generic `sales` event list plus `sales_period`, and retains the actual annual key under `sources`. When writing a consumer, check the version and reporting year first. `sales_period.future_dated_rows` is source-wide, so an entry there need not be a candidate or belong to the subject. Each comparison row still receives only its first outcome; another earlier exclusion can explain a future row's comparison outcome.

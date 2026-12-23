@@ -1,6 +1,6 @@
 # Resume here
 
-The lending map, property snapshots, address lookup, history cards, and first physical comparison homes are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
+The lending map, property snapshots, address lookup, history cards, and physical comparison homes with separate 2024/2025/2026 periods are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
 
 On Windows, run from the project folder containing `README.md`, `src`, and `data`:
 
@@ -38,7 +38,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 70 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 81 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -70,7 +70,24 @@ To experiment, copy `content/comparison_rules.json` to a separate local file, ch
 
 The resolved settings and rule-file checksum accompany that report. A display-limit change should leave the full eligible pool unchanged; a window change should alter eligibility and its recorded exclusions. Location/condition, renovations, style, and the gap between later physical records and historical sale dates remain explicit review limits. Prices are not adjusted into an estimate of current or fair value.
 
-Next: validate newer sales resources and improve location/condition review, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
+Next: improve location/condition review, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
+
+## Select newer sales
+
+Keep the original 2024 baseline available. Run either newer year explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_properties.py sales_2025
+.\.venv\Scripts\python.exe src\download_properties.py sales_2026
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --sales-year 2026
+Start-Process .\reports\property_0730430000_sales_2026.html
+```
+
+For 2025, change both the selected year and output filename. On the December 23 reference snapshots, the subject has six displayed candidates from 755 eligible parcels in 2025 (773 sale rows) and 575 in 2026 (585 sale rows). Its own matching sales are absent from these selected files; that does not establish no transfer occurred.
+
+2026 is partial: latest nonfuture date October 25, no November rows, and one future-dated December 30 entry. The original date remains in the raw CSV and coverage audit, but does not become an accepted event or eligible comparison. The cutoff is the snapshot's retrieval date. `--refresh` downloads another immutable snapshot; a normal rerun reuses its checked cache. Read [the newer-sales audit](newer-sales.md) for schema changes and date rules.
+
+JSON format version 2 uses `sales` and `sales_period` instead of the old fixed `sales_2024` event array. Annual source keys match the selected year; all comparison settings, input hashes, row outcomes, and full candidate pools remain available. Browser checks verified separate period labels, coverage text, rule details, and a 390-pixel layout without page overflow. Code, tests, and documentation are pushed; Windows downloads and execution still happen on your computer.
 
 ## How we are working
 

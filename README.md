@@ -6,7 +6,7 @@ A project to help Milwaukee residents examine housing valuations, understand his
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download city property records and 2024 sales, search addresses, and generate reports with sourced history and transparent physical comparison homes. Historical cards preserve mixed/unmapped coverage and include one reviewed D5 excerpt. Comparison cards expose recorded features, differences, sale dates/prices, and selection rules. Automatic sale updates, current mortgage-rate context, and valuation modeling remain later features. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
+The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download city property records and explicitly selected 2024, 2025, or 2026 sales, search addresses, and generate reports with sourced history and transparent physical comparison homes. Historical cards preserve mixed/unmapped coverage and include one reviewed D5 excerpt. Comparison cards expose recorded features, differences, sale dates/prices, and selection rules. Automatic sale updates, current mortgage-rate context, and valuation modeling remain later features. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
 
 ## Plan and next session
 
@@ -118,7 +118,7 @@ Search returns up to 20 candidates and the full match count. Use the source's st
 Start-Process .\reports\property_0730430000.html
 ```
 
-On macOS/Linux, use `.venv/bin/python` and forward slashes with the same script names and arguments, then open the generated HTML. Reports include recorded assessments with their own year, physical fields, matching 2024 sales, attribution, and source/retrieval dates. The accompanying JSON preserves selected facts and audits; the browser's Print command can print or save the report.
+On macOS/Linux, use `.venv/bin/python` and forward slashes with the same script names and arguments, then open the generated HTML. Reports include recorded assessments with their own year, physical fields, matching selected-year sales, attribution, and source/retrieval dates. The accompanying JSON preserves selected facts and audits; the browser's Print command can print or save the report.
 
 Downloads save immutable selected-field snapshots under ignored `data/raw/property_snapshots/`. A normal rerun verifies and reuses the latest completed snapshot. Add `--refresh` to a download command to acquire another snapshot while keeping earlier ones. Refresh is manual and follows the publisher's data; it is not an automatic live-sale service. Owner names and mailing addresses are omitted.
 
@@ -153,7 +153,22 @@ The first cohort supports one-unit residential parcels with usable physical inpu
 
 Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
 
-Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 70 tests.
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 81 tests.
+
+## Newer sales periods
+
+Select one year explicitly; the default remains 2024. On Windows:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_properties.py sales_2025
+.\.venv\Scripts\python.exe src\download_properties.py sales_2026
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --sales-year 2026
+Start-Process .\reports\property_0730430000_sales_2026.html
+```
+
+The 2025 snapshot contains 5,577 rows spanning January–December. The 2026 snapshot contains 3,870 rows, with nonfuture dates through October 25 and one future-dated December entry retained in its audit and excluded from events/comparison eligibility. Reports show partial coverage, observed dates, and source modification/retrieval times separately. This is a manually refreshed published file, not a live feed. See [newer-sales notes](docs/newer-sales.md).
+
+2025 and 2026 reports use separate `_sales_YEAR` filenames and matching annual rules. No years are pooled and missing selected data never falls back. JSON format version 2 uses `sales` and `sales_period`, replacing the old fixed `sales_2024` event-array key. Each computer downloads its own ignored snapshots and generates its reports locally.
 
 ## Project layout
 
@@ -186,4 +201,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. Next: verify newer sales resources and review location/condition gaps before advancing valuation research.
+Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. The newer sales periods are verified and available separately. Next: review location/condition gaps before advancing valuation research.

@@ -50,3 +50,7 @@ The acquisition saved all 159,950 selected MPROP records and 5,690 selected sale
 - MPROP has 398 missing lot areas and 394 missing assessment classes. Many structural fields contain zeroes despite having no blank cells; nonblank is not proof of a measured value.
 
 The source catalog marked the property resource modified December 22, 2026; the 2024 sales resource was modified September 17, 2025. Retrieval dates are recorded independently. Full acquisition, cache verification, exact parcel lookup, and a real two-sale report were exercised on the development Mac. Windows commands are documented; execution on the user's other computer remains their local step.
+
+## Newer annual resources
+
+The original table and matching counts above document the 2024 baseline. Pinned 2025 and 2026 sources are now supported separately; see [newer-sales notes](newer-sales.md) for IDs, verified totals, schema changes and date coverage. The 2025 snapshot contains 5,577 rows and the 2026 snapshot 3,870. Newer vacancy flags use a different raw field and binary codes; raw values stay unchanged. The 2026 file is partial and includes one future-dated source entry, retained in its audit but excluded from events/comparison eligibility using the frozen retrieval date. There is no automatic refresh service.

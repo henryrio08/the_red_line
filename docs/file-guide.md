@@ -20,11 +20,11 @@ Eligible rows are grouped by parcel. The latest eligible sale is retained for di
 
 ## Comparison checks: [tests/test_comparison_homes.py](../tests/test_comparison_homes.py)
 
-Nine tests use invented homes and sales. They protect inclusive window boundaries, signed differences, subject exclusion, unsupported/incomplete states, source/physical exclusions, repeated-sale selection, same-date ties, price/assessment/input-order independence, separate building/finished area measures, a display limit that preserves the full pool, exact row accounting, and rejection of duplicate source IDs or unsupported settings.
+Twelve tests use invented homes and sales. They protect inclusive window boundaries, signed differences, subject exclusion, unsupported/incomplete states, source/physical exclusions, repeated-sale selection, same-date ties, price/assessment/input-order independence, separate building/finished area measures, a display limit that preserves the full pool, exact row accounting, and rejection of duplicate source IDs or unsupported settings.
 
 ## Comparison presentation: [src/comparison_view.py](../src/comparison_view.py)
 
-This file turns the checked comparison result into HTML without selecting homes or estimating a price. `difference_label` displays signed differences and preserves exact matches as `same`. `render_candidate` shows one ranked home's recorded address, selected 2024 price/date, parcel identity, physical inputs, and candidate-minus-subject differences. Expandable details retain eligible repeated sales and distinguish sale-file finished area from the current MPROP building-area measure.
+This file turns the checked comparison result into HTML without selecting homes or estimating a price. `difference_label` displays signed differences and preserves exact matches as `same`. `render_candidate` shows one ranked home's recorded address, selected-year price/date, parcel identity, physical inputs, and candidate-minus-subject differences. Expandable details retain eligible repeated sales and distinguish sale-file finished area from the current MPROP building-area measure.
 
 `render_comparisons` adds the subject's matching inputs, an explicit state message, the bounded set of candidate cards, and an expandable rule/accounting table. Unsupported property types, missing subject fields, and no eligible matches remain different messages. Rules and rank precedence stay visible; the full pool remains in the JSON export. A number-formatting function is passed in by the report builder so existing missing-value/currency formatting can be reused without a circular import. Text and HTML attributes are escaped before rendering.
 
@@ -68,7 +68,7 @@ Eight tests use small invented rectangles to check complete/outside coverage, a 
 
 ## Property foundation: [src/property_sources.py](../src/property_sources.py)
 
-This module records the exact public resources and selected fields for city property facts and 2024 valid sales. The source IDs are pinned so the app cannot silently switch reporting years. The field lists intentionally omit owner names and mailing addresses. Current API field names, source limitations, and the dictionary findings are recorded in [the property-source audit](property-data.md).
+This module records the exact public resources and selected fields for city property facts and separate 2024, 2025, and 2026 valid-sales files. The source IDs are pinned so the app cannot silently switch reporting years. The field lists intentionally omit owner names and mailing addresses. Current API field names, source limitations, and the dictionary findings are recorded in [the property-source audit](property-data.md).
 
 `fetch_action` reads the public CKAN catalog or datastore using verified HTTPS and rejects failed API envelopes. `read_resource` checks the pinned catalog entry, complete-copy flag, and stated reuse terms, returning attribution and source dates. `normalize_taxkey` preserves ten-digit parcel identifiers as strings and accepts their grouped display format. `site_address` assembles address components while preserving a low/high number range and suffix.
 
@@ -76,11 +76,11 @@ Keeping this contract separate makes downloads and later lookup agree on identif
 
 ## Property foundation checks: [tests/test_property_sources.py](../tests/test_property_sources.py)
 
-Four tests use invented catalog records and addresses. They protect leading zeroes, reject malformed IDs, preserve address ranges, check that selected fields omit owner information, and stop acquisition if catalog terms or completeness change. No real records or network calls are needed.
+Five tests use invented catalog records and addresses. They protect leading zeroes, reject malformed IDs, preserve address ranges, check that selected fields omit owner information, and stop acquisition if catalog terms or completeness change. No real records or network calls are needed.
 
 ## Property snapshots: [src/download_properties.py](../src/download_properties.py)
 
-This CLI downloads either `mprop` or `sales_2024` through the public datastore, selecting only the agreed fields. `validate_page` checks field names and types, exact totals, page shape, and strictly increasing API row IDs. Every page must contain the expected number of records. Parcel IDs must retain their verified source format. The API row ID orders acquisition; the parcel taxkey connects property and sales records. Several sales may legitimately share one taxkey.
+This CLI downloads `mprop`, `sales_2024`, `sales_2025`, or `sales_2026` through the public datastore, selecting only the agreed fields. `validate_page` checks field names and types, exact totals, page shape, and strictly increasing API row IDs. Every page must contain the expected number of records. Parcel IDs must retain their verified source format. The API row ID orders acquisition; the parcel taxkey connects property and sales records. Several sales may legitimately share one taxkey.
 
 `download` streams pages into a temporary CSV, counts missing entries and repeated parcel keys, and records assessment-year coverage. It checks the total again and rereads catalog metadata at the end. A source change or incomplete response stops publication. Null and empty API text both become empty CSV cells; other text is preserved without guessing numeric meanings.
 
@@ -96,7 +96,7 @@ Four tests use an invented three-row API split across pages. They check complete
 
 This file provides a local address search and builds one parcel's facts report. `search_properties` performs a case-insensitive substring search on site addresses, returns at most 20 candidates, and also returns the full match count. It normalizes whitespace, not street abbreviations or unit identities. The user chooses a ten-digit taxkey; shared addresses never automatically choose a parcel.
 
-`find_property` requires exactly one property record with that key. `recorded_sales` keeps every matching 2024 source row and sorts by parsed date and API row ID. Repeated `PropertyID` values are not collapsed into one sale: that field must not be mistaken for a unique transaction identifier. Missing sales do not establish that the property never transferred. Matching uses current parcel IDs, so splits or renumbering need later historical crosswalk work.
+`find_property` requires exactly one property record with that key. `recorded_sales` keeps every nonfuture matching source row from the selected year and sorts by parsed date and API row ID. Repeated `PropertyID` values are not collapsed into one sale: that field must not be mistaken for a unique transaction identifier. Missing sales do not establish that the property never transferred. Matching uses current parcel IDs, so splits or renumbering need later historical crosswalk work.
 
 `number_label` uses `Decimal` to format source numbers without binary floating-point rounding. Missing text, invalid values, and zero area/year entries receive explicit labels. Other zero counts remain recorded zeroes with a nearby explanation that source defaults can occur. The report preserves raw selected values in its JSON alongside the presentation.
 
@@ -104,7 +104,7 @@ This file provides a local address search and builds one parcel's facts report. 
 
 ## Property presentation: [templates/property_report.html](../templates/property_report.html)
 
-The template presents the address, recorded assessment and its own year, structural fields, 2024 sales, source attribution, and distinct source/retrieval dates. A JSON download keeps the exact selected facts and provenance available beside the report. Print CSS supports the browser's Print command. It is not a separately generated PDF feature.
+The template presents the address, recorded assessment and its own year, structural fields, selected-year sales, source attribution, and distinct source/retrieval dates. A JSON download keeps the exact selected facts and provenance available beside the report. Print CSS supports the browser's Print command. It is not a separately generated PDF feature.
 
 The Neighborhood history section now adds a full-width geographic-match card followed by scoped historical cards. Desktop cards use two columns; mobile uses one, and print styles let the section span pages while keeping individual cards together. The D5 report showed four cards with working source targets and its reviewed excerpt; the outside-coverage report showed three cards and no D5 excerpt. Browser checks found no page overflow at 390 pixels and no console errors or warnings in the checked reports. Individual historical area links, city-wide sources, and license attribution remain visible.
 
@@ -114,7 +114,7 @@ CSS uses four highlight cards on a wide screen, two on a narrow screen, and stac
 
 ## Lookup checks: [tests/test_property_lookup.py](../tests/test_property_lookup.py)
 
-Six tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 81 tests.
+Eight tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 81 tests.
 
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
@@ -302,3 +302,9 @@ The downloader stores this profile before publishing a completed snapshot. `load
 The template now labels the selected year throughout and adds a coverage section showing the published row count, raw observed date endpoints, latest nonfuture date, and excluded future-row count. Source modification and retrieval dates remain separately labeled. Newer reports use `property_TAXKEY_sales_YEAR.html/.json`; 2024 retains `property_TAXKEY.html/.json`. This allows multiple periods to coexist without overwriting the baseline.
 
 JSON format version 2 replaces the old fixed `sales_2024` array with `sales`, adds `sales_period`, and names the actual annual source inside `sources`. The `sales` array excludes future entries; their identities remain in the coverage audit and original source CSV. Consumers must check `format_version` and `sales_period.reporting_year`. Two additional report tests protect selected-source isolation, filenames, raw flags, anomaly exclusion, coverage text, source/checksum identity, and preservation of existing reports when the chosen year is absent. The full suite passes 81 tests across thirteen modules.
+
+## Final newer-sales verification
+
+All 81 tests pass. Real report generation preserves the original 777 eligible 2024 sale rows / 759 other parcels and produces 773 / 755 for 2025 and 585 / 575 for 2026, with six displayed in each period. The 2026 commercial report retains its unsupported comparison state and history. Browser checks verified separate 2024/2025/2026 labels and counts, visible 2026 coverage/anomaly notes, expanded rules/accounting, and the year-specific JSON target. The 2026 report had no horizontal page overflow at 390 pixels and no captured console warnings/errors. The viewport was restored afterward.
+
+The downloader's terminal summary also distinguishes the raw maximum date from the latest nonfuture date and prints the future-row count. This keeps the command-line freshness summary consistent with the report. The learning guide inventories all 72 top-level source functions. README, plan, source/method notes, data notes, and Windows checkpoint now describe the same annual workflow and JSON version.

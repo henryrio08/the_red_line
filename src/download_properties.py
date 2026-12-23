@@ -166,6 +166,7 @@ def main():
     if metadata.get("sales_period_profile"):
         period = metadata["sales_period_profile"]
         print(f"Observed sale dates: {period['earliest_sale_date']} through {period['latest_sale_date']}; published coverage may be partial or revised")
+        print(f"Latest nonfuture date: {period['latest_nonfuture_sale_date']}; future-dated rows excluded downstream: {len(period['future_dated_rows'])}")
 
 
 if __name__ == "__main__":
