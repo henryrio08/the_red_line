@@ -3,6 +3,7 @@
 import html
 
 from property_sources import site_address
+from review_view import render_candidate_review
 
 
 OUTCOME_LABELS = {
@@ -33,7 +34,7 @@ def difference_label(value, suffix=""):
     return amount + suffix
 
 
-def render_candidate(candidate, number_label):
+def render_candidate(candidate, number_label, review_item=None, subject_location=None):
     """Format one selected home's source facts; never calculate a price adjustment."""
     features, differences, sale = candidate["features"], candidate["differences"], candidate["sale"]
     address = site_address(candidate["property"]) or "Site address not recorded"
@@ -53,6 +54,7 @@ def render_candidate(candidate, number_label):
                          f'<td>{html.escape(delta)}</td></tr>' for label, value, delta in rows)
     sale_rows = "".join(f'<li>{html.escape(row["Sale_date"])} · {html.escape(number_label(row["Sale_price"], money=True))}'
                          f' · source row {html.escape(row["_id"])}</li>' for row in candidate["eligible_sales"])
+    review_markup = render_candidate_review(review_item, subject_location) if review_item is not None else ""
     title_id = f'comparison-home-{candidate["rank"]}'
     return (
         f'<article class="comparison-card" aria-labelledby="{title_id}">'
@@ -61,6 +63,7 @@ def render_candidate(candidate, number_label):
         f'<p class="comparison-price">{html.escape(number_label(sale["Sale_price"], money=True))}'
         f'<span>Recorded sale · {html.escape(candidate["sale_date"])}</span></p>'
         f'<p class="note">Parcel {html.escape(candidate["taxkey"])} · MPROP assessment year {features["assessment_year"]}</p>'
+        f'{review_markup}'
         '<div class="table-scroll"><table><caption>Recorded facts and differences from the subject</caption>'
         '<thead><tr><th scope="col">Feature</th><th scope="col">This home</th><th scope="col">Difference</th></tr></thead>'
         f'<tbody>{table_rows}</tbody></table></div>'
@@ -76,7 +79,7 @@ def render_candidate(candidate, number_label):
     )
 
 
-def render_comparisons(result, number_label):
+def render_comparisons(result, number_label, review=None):
     """Render explicit scope and state, a bounded list, and auditable selection rules."""
     rules, features, status = result["rules"], result["subject_features"], result["status"]
     messages = {
@@ -101,7 +104,10 @@ def render_comparisons(result, number_label):
                      else number_label(str(value), " sq ft" if field.endswith("sqft") else ""))
         subject_rows.append(f'<div><dt>{FEATURE_LABELS[field]}</dt><dd>{html.escape(formatted)}</dd></div>')
     subject_markup = '<div class="comparison-subject"><h3>Subject matching inputs</h3><dl>' + "".join(subject_rows) + '</dl></div>'
-    cards = "".join(render_candidate(candidate, number_label) for candidate in result["candidate_pool"] if candidate["displayed"])
+    review_items = {item["taxkey"]: item for item in review["candidates"]} if review is not None else {}
+    cards = "".join(render_candidate(candidate, number_label, review_items.get(candidate["taxkey"]),
+                                    review["subject_location"] if review is not None else None)
+                    for candidate in result["candidate_pool"] if candidate["displayed"])
     windows = (f'Building area ±{rules["building_area_tolerance"] * 100:g}%; construction year ±{rules["year_built_tolerance"]} years; '
                f'bedrooms ±{rules["bedroom_tolerance"]}; full baths ±{rules["full_bath_tolerance"]}; '
                f'half baths ±{rules["half_bath_tolerance"]}; lot area ±{rules["lot_area_tolerance"] * 100:g}%. Bounds are inclusive.')

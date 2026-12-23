@@ -48,6 +48,10 @@
     .history-matches li { margin-bottom:9px; }
     .history-citations { list-style:none; padding:14px 0 0; margin:20px 0 0; border-top:1px solid var(--line); font-size:13px; }
     .history-citations li { margin:8px 0; }
+    .candidate-review { border-block:1px solid var(--line); padding:12px 0; margin:16px 0; font-size:14px; }
+    .review-details { margin:12px 0; overflow-wrap:anywhere; }
+    .review-questions { padding-left:24px; }
+    .review-questions li { margin:12px 0; }
     .comparison-state h3,.comparison-subject h3 { font-size:17px; margin:18px 0 8px; }
     .comparison-subject { background:#eaece4; padding:16px 20px; margin:20px 0; }
     .comparison-subject dl { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; margin:0; font-size:14px; }
@@ -131,6 +135,10 @@
       <p class="note">Prices are recorded $sales_year sales. Matching uses the MPROP snapshot for both homes, so it does not verify their condition when sold. Location, renovations, construction style, and amenities require separate review. This list supplies research examples without estimating this property's current or fair value.</p>
       $comparison_section
       <p class="note">Source: City of Milwaukee property and valid-sales records. Full source dates and the complete comparison audit accompany this report.</p>
+    </section>
+    <section aria-labelledby="review-title">
+      <h2 id="review-title">Location and condition review</h2>
+      $review_section
     </section>
     <section aria-labelledby="history-title">
       <h2 id="history-title">Neighborhood history</h2>

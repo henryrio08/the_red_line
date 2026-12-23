@@ -162,6 +162,8 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertIn('sales_2026',data['sources']);self.assertNotIn('sales_2024',data['sources'])
             self.assertNotIn('2024',markup)
             self.assertIn('Current-year published file; coverage may be partial.',markup)
+            self.assertEqual(data['comparison_review']['sales_year'],2026)
+            self.assertEqual(data['comparison_review']['inputs'],data['comparison_homes']['inputs'])
             self.assertIn('Future-dated source rows: 1',markup)
             self.assertIn('Comparison homes · 2026 sales',markup)
             self.assertEqual(data['report_sha256'],file_sha256(report))
@@ -180,6 +182,32 @@ class PropertyLookupTests(unittest.TestCase):
                     build_report('0012345678',root,output,root/'history',sales_year=2025)
                 self.assertEqual([call.args[0] for call in loader.call_args_list],['mprop','sales_2025'])
             self.assertEqual(existing.read_text(),'previous report')
+
+    def test_review_keeps_geometry_provenance_and_corrupt_cache_preserves_report(self):
+        from history_sources import download_parcel
+        from test_history_sources import collection, parcel_feature
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);properties=root/'properties.csv';sales=root/'sales.csv';history=root/'history'
+            write_csv(properties,PROPERTY_FIELDS,[property_row()]);write_csv(sales,SALES_FIELDS,[])
+            def snapshot(name,unused):
+                path=properties if name=='mprop' else sales
+                return path,{'snapshot_id':name,'resource_last_modified':'2026-12-01',
+                             'retrieved_at_utc':'2026-12-23T10:00:00+00:00','csv_sha256':file_sha256(path)}
+            _, geometry_meta=download_parcel('0012345678',history,fetch=lambda url:
+                {'objectIds':[10]} if 'returnIdsOnly' in url else collection(parcel_feature()))
+            with patch('property_lookup.load_snapshot',side_effect=snapshot):
+                report,audit=build_report('0012345678',root,root/'reports',history)
+                data=json.loads(audit.read_text());review=data['comparison_review']
+                self.assertEqual(review['subject_location']['source']['sha256'],geometry_meta['sha256'])
+                self.assertEqual(review['subject_condition_status'],'not_established')
+                self.assertEqual(review['candidates'],[])
+                self.assertIn('Location and condition review',report.read_text())
+                before=(report.read_bytes(),audit.read_bytes())
+                geometry=history/'parcels'/'0012345678'/geometry_meta['snapshot_id']/'geometry.geojson'
+                geometry.write_text('{}')
+                with self.assertRaises(ValueError):
+                    build_report('0012345678',root,root/'reports',history)
+                self.assertEqual((report.read_bytes(),audit.read_bytes()),before)
 
 
 if __name__ == "__main__":

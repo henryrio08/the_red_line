@@ -12,6 +12,8 @@ from string import Template
 from download_properties import DEFAULT_SNAPSHOTS, load_snapshot
 from comparison_homes import build_comparisons, default_rules
 from comparison_view import render_comparisons
+from comparison_review import build_review
+from review_view import render_review_overview
 from hmda import PROJECT_ROOT, check_output_paths, file_sha256, write_json
 from history_sources import DEFAULT_HISTORY
 from neighborhood_history import build_history, render_cards
@@ -98,6 +100,7 @@ def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPO
     if (comparisons["inputs"]["mprop_csv_sha256"] != property_meta["csv_sha256"]
             or comparisons["inputs"]["sales_csv_sha256"] != sales_meta["csv_sha256"]):
         raise ValueError("Comparison inputs do not match the verified property/sales snapshots")
+    review = build_review(comparisons, property_meta, sales_meta, history_dir)
     history = build_history(taxkey, history_dir)
     address = site_address(property_row) or "Site address not recorded"
     name = f"property_{taxkey}" + (f"_sales_{sales_year}" if sales_year != 2024 else "")
@@ -147,7 +150,8 @@ def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPO
     markup = Template(template_path.read_text(encoding="utf-8")).substitute(
         **{key: html.escape(value, quote=True) for key, value in values.items()},
         facts=facts_html, sales_rows="".join(sales_html), history_cards=render_cards(history),
-        comparison_section=render_comparisons(comparisons, number_label),
+        comparison_section=render_comparisons(comparisons, number_label, review),
+        review_section=render_review_overview(review),
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".property-report-", dir=output_dir) as directory:
@@ -158,7 +162,7 @@ def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPO
             "report_sha256": file_sha256(temporary / "report.html"), "published": False,
             "property": property_row, "sales": sales, "sales_period": period,
             "neighborhood_history": history,
-            "comparison_homes": comparisons,
+            "comparison_homes": comparisons, "comparison_review": review,
             "sources": {"mprop": property_meta, f"sales_{sales_year}": sales_meta},
             "interpretation": "Recorded city property facts and selected historical sales; no estimated fair value or causal finding.",
         })
