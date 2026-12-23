@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 from collections import Counter, defaultdict
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -87,7 +88,10 @@ def physical_features(row):
 
 
 def json_numbers(values):
-    return {key: float(value) if isinstance(value, Decimal) else value for key, value in values.items()}
+    converted = {key: float(value) if isinstance(value, Decimal) else value for key, value in values.items()}
+    if any(isinstance(value, float) and not math.isfinite(value) for value in converted.values()):
+        raise ValueError("A comparison measurement is outside the supported numeric range")
+    return converted
 
 
 def physical_differences(subject, candidate):

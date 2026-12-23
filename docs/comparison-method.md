@@ -30,3 +30,13 @@ Show the subject's matching inputs and each candidate's recorded address, taxkey
 The JSON export retains exact input checksums and snapshot IDs, the rule-file checksum and resolved values, every sale row's first exclusion or inclusion outcome, all eligible alternative rows, and the complete ranked candidate pool. First-failed exclusions must reconcile to the source-row total. Reordering input rows or changing sale prices alone must not change the physical ranking or chosen same-date tie.
 
 No sale-price range is labeled as the subject's fair value. Avoid claims that omitting race or neighborhood information makes the underlying data unbiased. This first release supplies examples and exposes assumptions; evaluation of a valuation model remains separate work.
+
+## Checked reference results
+
+For parcel `0730430000`, the 5,690-row sales snapshot produces 777 eligible sale rows and 759 other eligible parcels. The first six have their exact prices, dates, physical differences, and full raw selected records retained. Two subject-sale rows are excluded. The first-failed outcome counts reconcile to all 5,690 source rows; first-failed matching exclusions are not a count of every possible issue in each record.
+
+Parcel `3610133100` has commercial assessment class `2`, so the comparison state is unsupported and all 5,690 sales remain not evaluated for that subject. Its property facts and history cards remain available. The first release does not reuse the residential cohort for commercial, condominium, or multi-unit subjects.
+
+Half-bath zero is permitted as a recorded count; the app cannot establish that every zero is a measured absence. Structural-field reliability and post-sale changes remain review limits. The default lexicographic hierarchy can rank an exact area match with a larger age difference ahead of a nearly equal area match with a smaller age difference. The rule is disclosed so this tradeoff can be examined.
+
+The full suite has 70 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.

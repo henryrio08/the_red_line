@@ -6,7 +6,7 @@ A project to help Milwaukee residents examine housing valuations, understand his
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download selected city property records and 2024 sales, search addresses, and generate property reports with sourced neighborhood history cards. Cards match parcel shapes to the 1937 archival map, preserve uncertain coverage, and include one reviewed local excerpt for area D5 plus broader historical context. Comparison homes, automatic sale updates, and mortgage-rate context remain later features. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
+The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download city property records and 2024 sales, search addresses, and generate reports with sourced history and transparent physical comparison homes. Historical cards preserve mixed/unmapped coverage and include one reviewed D5 excerpt. Comparison cards expose recorded features, differences, sale dates/prices, and selection rules. Automatic sale updates, current mortgage-rate context, and valuation modeling remain later features. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
 
 ## Plan and next session
 
@@ -138,7 +138,22 @@ Replace the taxkey to prepare another parcel. `download_history.py` obtains the 
 
 Cards display approximate parcel overlap, historical grades or nonresidential categories, and uncovered land. Mixed/overlapping archival areas remain separate; a boundary-review flag highlights nearby lines. D5's reviewed archival description is shown only for matching parcels. City-wide open-housing history is labeled as city-wide. These historical records do not establish the cause or size of a modern valuation disparity.
 
-Read [the source/method notes](docs/history-data.md) for dates, coverage, and attribution. Mapping Inequality's digitized spatial data use CC BY-NC 2.5; preserve that noncommercial license and credit when reusing exports. Curated text and citations live in `content/history_context.json`. The complete suite has 57 tests.
+Read [the source/method notes](docs/history-data.md) for dates, coverage, and attribution. Mapping Inequality's digitized spatial data use CC BY-NC 2.5; preserve that noncommercial license and credit when reusing exports. Curated text and citations live in `content/history_context.json`.
+
+## Comparison homes
+
+Rebuilding a property report now adds city-wide physical matches automatically using the existing verified snapshots. On Windows:
+
+```powershell
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000"
+Start-Process .\reports\property_0730430000.html
+```
+
+The first cohort supports one-unit residential parcels with usable physical inputs. It selects 2024 nonvacant residential sales, excludes the subject, keeps the latest eligible sale per parcel, and ranks using declared physical differences. The reference subject has 777 eligible sale rows across 759 other parcels; six are displayed. Expand the rules and sale details to inspect the choices. The JSON contains the full ranked pool, alternative eligible sales, row outcomes, and exact rules/input identities.
+
+Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
+
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 70 tests.
 
 ## Project layout
 
@@ -149,7 +164,7 @@ the_red_line/
 │   ├── raw/            # original downloads, kept locally
 │   └── processed/      # generated datasets, kept locally
 ├── notebooks/          # exploratory notebooks
-├── content/            # reviewed historical text and citations
+├── content/            # reviewed historical text and comparison settings
 ├── src/                # shared rules and executable Python scripts
 ├── tests/              # rules and pipeline checks using synthetic records
 ├── templates/          # map sidebar, styles, and tract-table search
@@ -171,4 +186,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the lending map, property facts reports, and first sourced history cards are implemented. Next: expand reviewed local excerpts and define transparent comparison-home eligibility.
+Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. Next: verify newer sales resources and review location/condition gaps before advancing valuation research.

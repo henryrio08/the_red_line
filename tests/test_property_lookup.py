@@ -102,6 +102,34 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertIn("Neighborhood history", markup)
             self.assertIn("City-wide Milwaukee history", markup)
             self.assertIn("uwm.edu/marchonmilwaukee/keyterms/open-housing/", markup)
+            self.assertEqual(metadata["comparison_homes"]["status"], "subject_unsupported")
+            self.assertIn("Comparison homes · 2024 sales", markup)
+
+    def test_report_includes_a_selected_comparison_and_full_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            properties, sales = root / "properties.csv", root / "sales.csv"
+            subject = property_row()
+            subject.update({"C_A_CLASS":"1","NR_UNITS":"1","YR_ASSMT":"2026","BLDG_AREA":"1000",
+                            "LOT_AREA":"5000","YR_BUILT":"1950","BEDROOMS":"3","BATHS":"1","POWDER_ROOMS":"0"})
+            candidate = {**subject,"_id":"2","TAXKEY":"0012345679","STREET":"COMPARISON","BLDG_AREA":"1100"}
+            sale = {**sale_row(),"taxkey":"0012345679","Units":"1","SoldAsVacantLand":"N"}
+            write_csv(properties,PROPERTY_FIELDS,[subject,candidate])
+            write_csv(sales,SALES_FIELDS,[sale])
+            def snapshot(name, unused):
+                path = properties if name == "mprop" else sales
+                return path,{"snapshot_id":"invented-"+name,"resource_last_modified":"2026-12-01",
+                             "retrieved_at_utc":"2026-12-23T10:00:00+00:00","csv_sha256":file_sha256(path)}
+            with patch("property_lookup.load_snapshot",side_effect=snapshot):
+                report,audit = build_report("0012345678",root,root/'reports',root/'history')
+            metadata = json.loads(audit.read_text())
+            comparison = metadata['comparison_homes']
+            self.assertEqual(comparison['status'],'matches')
+            self.assertEqual(comparison['candidate_pool'][0]['taxkey'],'0012345679')
+            self.assertIn('100-102 N COMPARISON ST',report.read_text())
+            self.assertIn('+100 sq ft',report.read_text())
+            self.assertEqual(comparison['inputs']['sales_csv_sha256'],file_sha256(sales))
+            self.assertEqual(metadata['report_sha256'],file_sha256(report))
 
 
 if __name__ == "__main__":

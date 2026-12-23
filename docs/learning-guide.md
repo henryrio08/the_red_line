@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, facts reports, and sourced neighborhood history cards. The [product vision](product-vision.md) describes the larger app. Automatic updates and valuation comparisons are still planned. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
+Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with selected 2024 sales. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -42,6 +42,10 @@ flowchart LR
     J --> K[neighborhood_history.py: polygon intersections]
     L[content/history_context.json: reviewed prose and citations] --> K
     K --> E
+    D --> M[comparison_homes.py: select and rank physical matches]
+    N[content/comparison_rules.json] --> M
+    M --> P[comparison_view.py: facts and signed differences]
+    P --> E
 ```
 
 The city property dictionary's tract field has an older geographic vintage. Property history therefore uses the exact taxkey's parcel polygon directly against the 1937 archival polygons. It is not joined to the county lending tracts. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
@@ -122,6 +126,17 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `neighborhood_history.py` | `share_label` | Format approximate shares without hiding tiny positive overlaps. |
 | `neighborhood_history.py` | `build_history` | Combine prepared local geography and scoped, deterministic narratives with provenance. |
 | `neighborhood_history.py` | `render_cards` | Escape historical text and citations for the property report. |
+| `comparison_homes.py` | `numeric_value` | Parse finite numbers and integer counts without replacing unknown values with zero. |
+| `comparison_homes.py` | `load_rules` | Validate the supported cohort, declared ordering, and editable physical windows. |
+| `comparison_homes.py` | `csv_rows` | Stream rows while checking headers and CSV structure. |
+| `comparison_homes.py` | `physical_features` | Read consistent subject/candidate MPROP characteristics and identify unresolved fields. |
+| `comparison_homes.py` | `json_numbers` | Convert internal decimals to finite JSON numbers while retaining raw source strings separately. |
+| `comparison_homes.py` | `physical_differences` | Calculate signed candidate-minus-subject differences and relative area differences. |
+| `comparison_homes.py` | `evaluate_sale` | Attribute a sale to its first exclusion or its physical matching pool. |
+| `comparison_homes.py` | `build_comparisons` | Reconcile every sale, choose one eligible sale per parcel, and retain the full ranked pool and rule/input identities. |
+| `comparison_view.py` | `difference_label` | Show signed physical differences, with zero represented as an exact recorded match. |
+| `comparison_view.py` | `render_candidate` | Present one home's facts, 2024 sale, differences, and eligible repeat-sale details. |
+| `comparison_view.py` | `render_comparisons` | Render the subject state, bounded display, and complete selection-rule explanation. |
 
 Each file has its own `main`. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -166,7 +181,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 57 tests across ten modules:
+The current suite has 70 tests across twelve modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -178,6 +193,8 @@ The current suite has 57 tests across ten modules:
 - `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, and report provenance.
 - `test_history_sources.py`: geographic source identity, coordinate systems, cache integrity, incomplete replies, and ambiguous parcels.
 - `test_neighborhood_history.py`: complete/partial/mixed coverage, overlapping sources, nonresidential areas, boundary flags, scoped excerpts, and citations.
+- `test_comparison_homes.py`: physical windows, first-exclusion accounting, subject states, historical timing, repeated sales, and ordering independent of valid price magnitudes/assessments/input order.
+- `test_comparison_view.py`: readable differences and dates, escaped addresses, distinct unavailable/no-match views, and visibility of source measures and repeated sales.
 
 On Windows:
 
@@ -238,5 +255,19 @@ Longitude/latitude coordinates are angles. An area calculation in those raw coor
 Trace three cases by hand in the tests: a completely mapped rectangle, one split across two areas, and one half outside the map. Compare the individual area shares with `covered_share` and `uncovered_share` in a generated report's JSON. A 25-metre flag asks for review near a historical line; it does not measure the archive's positional error. No grade is chosen for unresolved or outside-coverage geometry.
 
 For a small edit, change a card title in the curated JSON and rebuild a parcel report. Keep its citations and scope. To add a new area excerpt, first review the linked archival record, identify its exact area ID/label/grade, write a supported paraphrase with citations, and add it under `area_cards`. The existing D5 entry is an example. Confirm both a matching parcel and an unrelated parcel: the excerpt should appear only where the geographic match supports it. More detailed archival coverage requires curation, not automatic text generation.
+
+## Learn the comparison homes
+
+Read [the comparison method](comparison-method.md), its small JSON rule file, the selection module, and the presentation module in that order. This feature uses two source snapshots with different periods: MPROP characteristics match homes physically, and the 2024 file supplies recorded sale events. It does not establish what those homes were like when sold or what the subject is worth now. Building area and sale-file finished area remain separate.
+
+`Decimal` preserves boundary checks such as exactly 25% larger. A generator streams the large property table while retaining only keys needed by the sales cohort. A dictionary of lists groups eligible sales by parcel, preserving alternatives. Sorting tuples is lexicographic: compare the first component, then the next only when tied. That makes the ranking deterministic without a learned score or a dollar adjustment.
+
+For example, a 1,130-square-foot home built in 1957 ranks before a 1,129-square-foot home built in 1967 for the 1,130-square-foot, 1972 subject: an exact area match comes first under this declared hierarchy. This is an inspectable project choice, not proof that the first home is the better appraisal comparable. Location, condition, construction style, and renovations remain review gaps.
+
+The reference subject `0730430000` has 777 eligible 2024 sale rows across 759 other parcels; six are displayed. Open the report's selection details to reconcile the 5,690 source rows. Then inspect `comparison_homes` in JSON: every row has an outcome, every eligible parcel has a rank, and repeat sales remain attached to that parcel. The report builder verifies the comparison's source hashes against the snapshot audits.
+
+To experiment, copy `content/comparison_rules.json` to a separate local file. Change the building-area window from `0.25` to `0.10` or the display limit from `6` to `3`, give the experiment a descriptive rule ID, and pass it with `--comparison-rules PATH`. Keep the original unchanged and use `--output-dir reports/comparison-experiment` to preserve the reference report. Check that a display-only change preserves the full candidate pool, while a physical-window change changes eligibility and its recorded exclusions. The supported cohort and ordering require deliberate code/method changes rather than an unsupported settings switch.
+
+Presentation accepts the existing `number_label` function as an argument. Python functions can be passed like other values; this reuses formatting without the presentation module importing the report builder and creating a circular dependency. Text is escaped before HTML insertion, and the complete audit remains in JSON rather than embedding hundreds of candidate records into the visible page.
 
 Use a small experiment branch, for example `git switch -c codex/try-map-colors`. Review `git diff` and `git status`, commit understood changes with short lowercase messages, and push after two or three commits. You can make useful changes before learning every dependency's internals.

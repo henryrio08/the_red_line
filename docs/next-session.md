@@ -1,6 +1,6 @@
 # Resume here
 
-The lending-map pipeline, property snapshots, address lookup, facts reports, and first sourced history cards are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
+The lending map, property snapshots, address lookup, history cards, and first physical comparison homes are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
 
 On Windows, run from the project folder containing `README.md`, `src`, and `data`:
 
@@ -38,7 +38,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, all matching 2024 source sales, and source dates, plus an accompanying JSON audit. It does not estimate value. The full suite now has 57 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 70 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -56,7 +56,21 @@ This example has a complete overlap with archived D5 and shows four cards, inclu
 
 The report's JSON now includes historical source audits, curated-content identity, geographic status, all area shares, uncovered land, and method details. Read [history source/method notes](history-data.md). Match by parcel geometry; the older tract field is still not used for the 2020 lending map. Digitized historical boundaries are approximate, and source geometry timestamps can be older than retrieval.
 
-Next: expand individually reviewed local excerpts, then define a comparison-home cohort and expose selection rules and differences. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
+## Inspect comparison homes
+
+Rebuild `0730430000` using the property-lookup command above. It displays six city-wide physical matches from 759 eligible other parcels (777 eligible sale rows). The subject's own two sale rows are excluded. Expand the selection rules to inspect the 5,690-row accounting, and open a candidate's sale details to distinguish sale-file finished area from MPROP building area. The JSON contains the complete ranked pool and alternative eligible sales.
+
+`3610133100` is a commercial parcel and correctly shows an unsupported comparison state while retaining its facts/history. The current cohort supports one-unit residential subjects with complete matching fields. It does not fill gaps using condos or multi-unit properties, and it does not automatically widen empty searches. Read [the method](comparison-method.md).
+
+To experiment, copy `content/comparison_rules.json` to a separate local file, change an allowed numeric window or display limit, and run:
+
+```powershell
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --comparison-rules "path\to\your-rules.json" --output-dir reports\comparison-experiment
+```
+
+The resolved settings and rule-file checksum accompany that report. A display-limit change should leave the full eligible pool unchanged; a window change should alter eligibility and its recorded exclusions. Location/condition, renovations, style, and the gap between later physical records and historical sale dates remain explicit review limits. Prices are not adjusted into an estimate of current or fair value.
+
+Next: validate newer sales resources and improve location/condition review, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
 
 ## How we are working
 
