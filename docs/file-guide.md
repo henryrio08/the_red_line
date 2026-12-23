@@ -20,6 +20,16 @@ Eligible rows are grouped by parcel. The latest eligible sale is retained for di
 
 Nine tests use invented homes and sales. They protect inclusive window boundaries, signed differences, subject exclusion, unsupported/incomplete states, source/physical exclusions, repeated-sale selection, same-date ties, price/assessment/input-order independence, separate building/finished area measures, a display limit that preserves the full pool, exact row accounting, and rejection of duplicate source IDs or unsupported settings.
 
+## Comparison presentation: [src/comparison_view.py](../src/comparison_view.py)
+
+This file turns the checked comparison result into HTML without selecting homes or estimating a price. `difference_label` displays signed differences and preserves exact matches as `same`. `render_candidate` shows one ranked home's recorded address, selected 2024 price/date, parcel identity, physical inputs, and candidate-minus-subject differences. Expandable details retain eligible repeated sales and distinguish sale-file finished area from the current MPROP building-area measure.
+
+`render_comparisons` adds the subject's matching inputs, an explicit state message, the bounded set of candidate cards, and an expandable rule/accounting table. Unsupported property types, missing subject fields, and no eligible matches remain different messages. Rules and rank precedence stay visible; the full pool remains in the JSON export. A number-formatting function is passed in by the report builder so existing missing-value/currency formatting can be reused without a circular import. Text and HTML attributes are escaped before rendering.
+
+## Comparison presentation checks: [tests/test_comparison_view.py](../tests/test_comparison_view.py)
+
+Three tests reuse the small invented comparison fixtures to verify displayed date/area differences, source timing, escaped addresses, row accounting, distinct unavailable/no-match views, zero half-bath counts, and visibility of repeated sales. The fixture module is imported without exposing its TestCase class to this module's test loader, so the selection tests are not counted twice.
+
 ## Historical geography: [src/history_sources.py](../src/history_sources.py)
 
 This module obtains the exact selected parcel shape and the Milwaukee 1937 Mapping Inequality polygons. `request_json` uses verified HTTPS and rejects error objects or non-JSON pages. `polygon_geometry` checks polygon type, validity, positive area, finite coordinates, and a Milwaukee longitude/latitude envelope. It preserves shapes without silent repairs. `collection_features` checks complete GeoJSON and its coordinate declaration.
