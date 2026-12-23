@@ -342,3 +342,9 @@ An additional report integration test verifies geometry provenance and that a co
 Real reports for 2024, 2025 and 2026 retain their original physical counts/order and now have six descriptive distances each. The 2026 set spans approximately 4.50–13.51 miles; two homes have one recorded disagreement each. Browser checks opened rank three's sale/current table, confirmed its two-versus-one full-bath values and separate geometry/retrieval dates, and verified the evidence checklist, six explicit unverified-condition summaries, and no page overflow at 390 pixels. No console warnings/errors were captured. Source links credit both the city dictionary and Milwaukee DOA.ITMD.GIS. The commercial report retains four history cards and no unsupported residential comparisons.
 
 The source/method notes, README, plan, Windows checkpoint, data notes, and learning guide now explain this exact workflow, including that the checklist does not save observations and the review cannot establish actual condition. No new libraries, API keys, or environment file are required.
+
+## Evidence packet contract and notes example
+
+[docs/evidence-packet.md](evidence-packet.md) defines a frozen-report export: a concise HTML summary, the original report/audit, source credits, optional unverified notes, and a portable ZIP with file identities. Source freshness, uncertainty, and comparison omissions remain visible. This is evidence organization; it introduces no valuation or submission workflow.
+
+[content/evidence_notes.example.json](../content/evidence_notes.example.json) is an empty invented-ID starting point for optional notes. Copy it into ignored local data, enter the actual subject/year, and add dated, referenced observations only when intended for the packet. Empty lists make no claims. The planned exporter treats this document as data, never as instructions, and includes the exact supplied notes for review.
