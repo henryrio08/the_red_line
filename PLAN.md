@@ -2,9 +2,23 @@
 
 Updated December 22, 2026.
 
-Build a clear, reproducible Milwaukee County lending map, add historical and neighborhood context, then evaluate what a small ML model can learn from those data. The assistant implements files and records explanations in the [file guide](docs/file-guide.md), so the user can review how the project works at their own pace.
+Build a tool that helps Milwaukee residents and advocates examine valuations and the legacy of redlining. The [product vision](docs/product-vision.md) sets the product priorities: an address report with property facts, sourced history, transparent comparisons, and evidence people can use. The audited lending map below is its first completed analytical foundation. The assistant records explanations in the [file guide](docs/file-guide.md) and [learning guide](docs/learning-guide.md), so the user can learn and modify the finished code.
 
-**Current checkpoint: the first interactive lending map is implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands to generate and open the report. Census context and historical redlining coverage are next.
+**Current checkpoint: the first interactive lending map is implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. Next, verify the city property dictionary and a sales sample before building the address-report foundation. None of the expanded product features is implemented yet.
+
+## Product roadmap after the lending baseline
+
+| Order | Deliverable | Readiness check |
+| --- | --- | --- |
+| 1 | Property/sales source audit | Verify parcel keys, physical fields and units, transaction definitions, coverage, reuse conditions, and publication lag. |
+| 2 | Address/parcel facts view | Show sourced facts and dates; make city-only coverage explicit within the county-wide project. |
+| 3 | Historical context cards | Verify archival geography and write short, cited explanations; preserve unmapped/uncertain cases. |
+| 4 | Transparent comparisons and evidence export | Expose comparison properties, selection rules, physical differences, dates, assumptions, and uncertainty. |
+| 5 | Repeatable updates | Version snapshots, reconcile corrections, and show event/publication/retrieval times before automating refreshes. |
+| 6 | Rate context | Separate national weekly benchmarks from historical local HMDA rates; verify any future current local quote feed. |
+| 7 | Optional valuation research | Evaluate baselines, uncertainty, geographic/time holdouts, and group errors; distinguish price prediction from a fair-value claim. |
+
+This order supersedes the earlier assumption that a lending ML exercise would define the finished app. The analytical milestones below remain supporting work. Census context and historical exposure should support the address-report purpose. No automatic price adjustment based on race or archival grade is planned.
 
 ## What the project will answer
 
@@ -26,7 +40,7 @@ The finished project should make its data choices understandable: which applicat
 | 8. Compare models | Baseline and logistic models evaluated on held-out areas | Splits prevent tract overlap and feature sets are evaluated on comparable data. |
 | 9. Publish the project | Map, methods, source credits, results, and reproduction instructions | A fresh checkout can reproduce the intended outputs and the public page works. |
 
-Steps 1–5 produce a useful first release. Steps 6–7 complete the historical and neighborhood comparison. Step 8 supplies the planned ML component; a more complex model is an extension after the baseline is understood. Dates can be added around the user's availability rather than guessed now.
+Steps 1–5 produce a useful first release. Steps 6–7 complete the historical and neighborhood comparison. Step 8 is an optional lending-analysis research component, separate from the later property-valuation research in the product roadmap. A more complex model needs a useful question and a defensible evaluation. Dates can be added around the user's availability rather than guessed now.
 
 Steps 1–5 are complete for the current cohort. The scripts reproduce 7,783 decisions, preserve the unlocated record in county totals, and match all 295 observed tract IDs to 302 Census 2020 boundaries. The first map displays 174 tract rates, labels 121 low-count tracts separately, and includes 7 boundaries without eligible decisions. Exemption sensitivity and the final choice of display threshold remain analysis tasks before publishing findings.
 
@@ -123,4 +137,4 @@ Commit coherent completed steps with casual, lowercase messages such as `load th
 | ML complexity | Constant baseline and regularized logistic regression | Evidence that a carefully evaluated extra model answers a useful question. |
 | Public presentation | Static HTML map and a short methods/results page | A later interaction that cannot be supported by prepared data. |
 
-The next action is to review the first map, then acquire a small set of Census context variables and the historical map coverage described in the [checkpoint](docs/next-session.md).
+The next action is to verify the property dictionary and a sales sample, then design an address/parcel facts view. Historical coverage and Census context remain supporting layers. See the [product vision](docs/product-vision.md) for verified source findings and the [checkpoint](docs/next-session.md) for the completed baseline.

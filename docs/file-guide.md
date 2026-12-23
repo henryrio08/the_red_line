@@ -98,7 +98,9 @@ To use another raw filename, append `--csv "path\to\your-file.csv"` to the prepa
 | File | Purpose |
 | --- | --- |
 | [README.md](../README.md) | Starting point: environment setup, Windows/macOS commands, outputs, and current status. |
-| [PLAN.md](../PLAN.md) | Milestones and decisions, now marking the preparation stage complete and boundary matching next. |
+| [PLAN.md](../PLAN.md) | Completed lending-map milestones and the expanded address-report roadmap. |
+| [docs/product-vision.md](product-vision.md) | Anti-redlining purpose, proposed user journey, verified source constraints, and implementation priorities. |
+| [docs/learning-guide.md](learning-guide.md) | Architecture, every current source function, Python concepts, tests, and worked modifications. |
 | [docs/next-session.md](next-session.md) | Short resume checklist and the current agreement that the assistant codes and saves explanations. |
 | [docs/methods.md](methods.md) | Research definitions and limits, with the implemented summary fields aligned to the code. |
 | This file | The walkthrough to read alongside each implementation and test file. |

@@ -1,0 +1,176 @@
+# Learn the current code
+
+Updated December 22, 2026. This guide describes the implemented lending-map baseline. The [product vision](product-vision.md) describes the larger housing-history and valuation-review app. Address search, sales updates, historical excerpts, and valuation comparisons are planned features.
+
+Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
+
+## What actually runs
+
+This is a sequence of Python programs that produces a browser report. There is currently no application server, database, account system, or background update service. Python checks records, calculates summaries, joins geographic shapes, and writes HTML. Opening the HTML gives you the interactive map.
+
+```mermaid
+flowchart TD
+    R[Raw HMDA CSV] --> E[explore.py: optional inspection]
+    R --> P[prepare_hmda.py: apply cohort rules]
+    P --> C[Cohort CSV and exclusion audit]
+    C --> S[summarize_tracts.py: count by tract]
+    S --> T[Summary CSV and metadata]
+    B[Census public service] --> D[download_boundaries.py]
+    D --> G[Cached GeoJSON and provenance]
+    T --> J[join_boundaries.py]
+    G --> J
+    J --> M[Joined GeoJSON and audit]
+    M --> V[build_map.py]
+    H[templates/map_panel.html] --> V
+    V --> O[Local HTML report and metadata]
+```
+
+`src/hmda.py` supplies shared definitions and checks. Other scripts import them instead of maintaining separate cohort rules. The [Windows checklist](next-session.md) runs the diagram from top to bottom. Each program's `--help` describes its options. Boundaries and summaries can be prepared independently, but both must exist before the join. The builder needs the completed join. Editing source does not update an existing report: rerun the affected steps.
+
+## Trace one record
+
+Imagine a synthetic 2024 Milwaukee County home-purchase application that passes every cohort condition and has action code `3`, meaning denied.
+
+1. Preparation checks headers and row structure, then evaluates cohort conditions in order. A failure excludes the record and records the first failed filter. A pass writes it into the cohort CSV.
+2. Summarization counts it in the county and under its tract. Without a usable tract identifier, it goes into the unlocated group while staying in the county denominator.
+3. The join attaches tract counts to the matching Census polygon. Unmatched identifiers remain in the audit rather than disappearing.
+4. The builder validates totals and uses display fields to render the polygon, popup, and table.
+
+A tract with 18 originations, one approval not accepted, and three denials has `18 + 1 + 3 = 22` decisions. Its denial rate is `3 / 22`, about 13.64%. Withdrawn and incomplete applications are outside this denominator. Exactly 20 decisions meets the default display threshold.
+
+For a tract with 18 decisions, the observed rate remains in the analytical summary but its display rate is missing. A polygon with no eligible decisions also has a missing rate, with a different status. Neither case is a measured zero-percent denial rate. The threshold addresses small samples; it does not itself establish statistical reliability or privacy.
+
+## Every source function
+
+These are all top-level functions across the seven current Python source files. VS Code's Go to Definition helps follow calls into their implementations.
+
+| File | Function | Job and reason |
+| --- | --- | --- |
+| `hmda.py` | `check_columns` | Reject missing or repeated CSV headers before counting. |
+| `hmda.py` | `check_row` | Detect malformed row lengths and unknown outcome codes. |
+| `hmda.py` | `is_cohort_member` | Apply shared cohort conditions consistently. |
+| `hmda.py` | `decision_summary` | Return outcome counts and a defined-or-missing rate. |
+| `hmda.py` | `has_usable_tract` | Check ID syntax and county prefix; actual polygon matching happens later. |
+| `hmda.py` | `file_sha256` | Identify the exact bytes an audit describes. |
+| `hmda.py` | `write_json` | Write readable metadata without invalid NaN values. |
+| `hmda.py` | `check_output_paths` | Prevent outputs from overwriting inputs or each other. |
+| `explore.py` | `print_decision_summary` | Print outcomes and their denominator for inspection. |
+| `explore.py` | `main` | Parse options, inspect the CSV, and print diagnostic summaries. |
+| `prepare_hmda.py` | `prepare` | Validate and filter records; save the cohort and exclusion audit. |
+| `prepare_hmda.py` | `main` | Connect CLI paths to preparation and report failures. |
+| `summarize_tracts.py` | `summarize` | Verify the input pair, aggregate outcomes, apply the display cutoff, and reconcile totals. |
+| `summarize_tracts.py` | `main` | Parse paths and the minimum-decision option. |
+| `download_boundaries.py` | `index_boundaries` | Validate and index unique county polygons by tract ID. |
+| `download_boundaries.py` | `request_json` | Fetch JSON over HTTPS with certificate verification. |
+| `download_boundaries.py` | `download` | Reuse a verified cache or fetch and save a validated snapshot. |
+| `download_boundaries.py` | `main` | Parse the output path and refresh option. |
+| `join_boundaries.py` | `counter_from_summary` | Validate aggregate counts/rates and return counters for reconciliation. |
+| `join_boundaries.py` | `parse_summary_row` | Validate one tract's counts, rate, and display status. |
+| `join_boundaries.py` | `join` | Attach summaries to polygons; audit mapped, unmatched, and unlocated counts. |
+| `join_boundaries.py` | `main` | Parse the join's input/output paths and invoke it. |
+| `build_map.py` | `validate_map_inputs` | Reject inconsistent versions, geography, counts, and display fields. |
+| `build_map.py` | `style_feature` | Choose polygon colors and line styles from display status and rate. |
+| `build_map.py` | `geometry_points` | Walk nested coordinates to supply points for initial map bounds. |
+| `build_map.py` | `build` | Validate the join, fill the template, and save HTML and report metadata. |
+| `build_map.py` | `main` | Parse report paths and invoke the builder. |
+
+Each file has its own `main`. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
+
+## Python concepts used here
+
+**Strings and codes.** CSV values begin as strings. Compare action codes to `"3"`, not `3`. Geographic IDs stay strings to preserve leading zeroes. Convert actual numeric quantities, such as counts, when calculation requires it.
+
+**Dictionaries, counters, and sets.** A CSV row maps headers to values; `row["action_taken"]` reads one. `Counter` groups outcomes and supplies zero for an absent key. `defaultdict(Counter)` creates a counter for each new tract. Sets and `frozenset` express allowed values. A frozen set cannot change in place.
+
+**Functions and constants.** Parameters name inputs; arguments are the values passed in a call. A returned dictionary can become another function's input. Explicit paths let tests use temporary files. Constants such as `YEAR` and `COHORT_ID` describe the fixed analysis.
+
+**Loops and filtering.** `for` visits records or conditions. `break` stops its loop. Preparation uses `for/else`: the `else` runs only when no filter broke the loop, meaning every condition passed. Filter order determines which exclusion receives credit when multiple conditions fail.
+
+**Paths and formats.** `pathlib.Path` builds paths across Windows and macOS. CSV holds tabular records; JSON holds nested metadata. GeoJSON is JSON with standardized geographic objects. Python's `None` becomes JSON `null`, distinct from zero.
+
+**Errors and temporary files.** A raised `ValueError` stops invalid work. The CLI presents a readable error and nonzero exit status. Temporary files hold incomplete exports before final replacement. Output pairs are separate replacements, so downstream checks also verify they belong together.
+
+**Checksums and provenance.** SHA-256 identifies changed bytes or mismatched file/audit pairs. It does not establish that published data are accurate or a research conclusion is valid. Metadata also records sources, retrieval times, versions, and counts.
+
+## Where the web code lives
+
+Folium converts Python map instructions into HTML and JavaScript using Leaflet. The browser receives aggregate tract data, not application-level records. Map libraries and street tiles still need internet access.
+
+`templates/map_panel.html` contains HTML for the sidebar/table, CSS for appearance and responsive layout, and a small JavaScript search handler. HTML describes elements, CSS styles them, and JavaScript reacts to typing. Python's `string.Template` replaces dollar-sign placeholders with validated counts and generated markup. Preserve those placeholders when editing text.
+
+Edit the template or builder rather than the generated report, because rebuilding replaces it. Escaping source labels prevents text containing HTML from becoming unintended page markup.
+
+## Files to edit versus regenerate
+
+| Kind | Location | Treatment |
+| --- | --- | --- |
+| Source/presentation | `src/`, `templates/` | Edit deliberately and commit. |
+| Checks | `tests/` | Protect meaningful rules with small invented records and polygons. |
+| Docs/configuration | `docs/`, README, plan, requirements, ignore/editor settings, `data/README.md` | Commit and keep aligned with the code. See the file walkthrough for configuration details. |
+| Original downloads | `data/raw/` | Preserve original bytes locally; document acquisition. Ignored except placeholders. |
+| Derived datasets | `data/processed/` | Regenerate after relevant changes. Ignored except placeholders. |
+| Browser outputs | `reports/` | Rebuild locally. Ignored; not automatically hosted. |
+| Python environment | `.venv/` | Install separately on each computer. Ignored. |
+| Future credentials | `.env` | Currently unnecessary; ignored if introduced. |
+
+`notebooks/` is a placeholder, not a required step. Git transfers code and docs, not ignored downloads, packages, or reports.
+
+## What the tests establish
+
+The current suite has 31 tests across five modules:
+
+- `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
+- `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
+- `test_boundaries.py`: invented polygons and an injected downloader check geometry, complete responses, and cache integrity.
+- `test_join.py`: geographic accounting, unmatched records, and rejection of modified inputs.
+- `test_map.py`: rendering, display rules, escaping, and report metadata.
+
+On Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Install requirements first: some tests import map/download code. Tests do not establish discrimination or model fairness. Browser checks separately covered popups, search, and mobile layout. The reference pipeline and browser checks ran on the development Mac; Windows commands are provided for your computer.
+
+## Three modifications to learn with
+
+### Change the display threshold
+
+```powershell
+.\.venv\Scripts\python.exe src\summarize_tracts.py --min-decisions 30
+.\.venv\Scripts\python.exe src\join_boundaries.py
+.\.venv\Scripts\python.exe src\build_map.py
+```
+
+Reopen/reload the report. More tracts should become low count, while county totals remain unchanged. A display rule changes visibility, not cohort membership. Repeat with `20` to restore the default.
+
+### Change text or appearance
+
+Edit a sentence or CSS value in `templates/map_panel.html`, preserve placeholders, and rerun the builder. Check the browser at wide and narrow sizes. This is a useful first edit because it does not alter the denominator.
+
+For polygon colors, read `COLORS` and `style_feature` in `build_map.py`. Keep template legend colors and breakpoints consistent. Rates are proportions: `0.10` means 10%.
+
+### Change which applications count
+
+Read `COHORT_FILTERS`, `COHORT_ID`, and the methods document first. Give a changed cohort its own version, explain the purpose, and update focused tests to express the intended rule. Do not remove checks just to make results pass.
+
+Rerun preparation, summarization, join, and builder. Review exclusions and reconciliation. Preserve the original outputs separately for sensitivity comparisons: a version label alone does not prevent overwriting the default output paths.
+
+## When something fails
+
+| Symptom | First check |
+| --- | --- |
+| Windows cannot find Python | Use `.\.venv\Scripts\python.exe`, not `.venv/bin/python`. Create the environment with `py -m venv .venv` if absent. |
+| Missing CSV | Downloads are ignored. Save the expected raw CSV on this computer using the data notes. |
+| Missing dependency | Install requirements with this project's interpreter. |
+| Missing header/malformed row | Confirm the expected HMDA download; preserve it and inspect the reported header/line. |
+| Audit/checksum mismatch | Rerun the upstream producing step and downstream consumers. Do not edit checksums to bypass validation. |
+| Source edit absent from map | Rebuild HTML and reload the correct report. |
+| Tiles/libraries missing | Check connectivity and browser errors; the report loads internet resources. |
+
+## Reading and experimenting
+
+Run the unchanged pipeline and find its outputs. Read `hmda.py` and calculate the 22-decision example by hand. Read preparation and aggregation alongside their tests. Learn the ID join before geographic rendering. Then edit a template sentence and rebuild.
+
+Use a small experiment branch, for example `git switch -c codex/try-map-colors`. Review `git diff` and `git status`, commit understood changes with short lowercase messages, and push after two or three commits. You can make useful changes before learning every dependency's internals.

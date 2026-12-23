@@ -1,16 +1,16 @@
 # The Red Line
 
-A project exploring mortgage lending patterns in Milwaukee County and how they relate to historical redlining and neighborhood conditions.
+A project to help Milwaukee residents examine housing valuations, understand historical redlining, and gather evidence for informed review. The first implemented foundation is an audited map of mortgage lending patterns in Milwaukee County.
 
 ## Starting question
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The first version will use 2024 Home Mortgage Disclosure Act (HMDA) data. Historical redlining maps and Census data will come later, followed by an interactive map and possible machine learning analysis.
+The current map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Next comes an address-report foundation: property facts, sourced area histories, transparent home comparisons, and an exportable evidence report. Sales updates and mortgage-rate context require separate verified sources; these features are not implemented yet. Read the [product vision](docs/product-vision.md) for the purpose, source findings, and implementation order.
 
 ## Plan and next session
 
-Read the [file-by-file walkthrough](docs/file-guide.md) for explanations of the implemented code and why each file is needed. The [current checkpoint](docs/next-session.md) gives the next steps, the [project plan](PLAN.md) lays out the milestones, [the methods plan](docs/methods.md) defines the analysis, and [the data audit](docs/data-audit.md) records the initial checks and cohort counts.
+Start with the [code-learning guide](docs/learning-guide.md) for architecture, every source function, Python concepts, and worked changes. Read the [file-by-file walkthrough](docs/file-guide.md) beside the code for detailed explanations. The [current checkpoint](docs/next-session.md) gives the next steps, the [project plan](PLAN.md) lays out the milestones, [the methods plan](docs/methods.md) defines the lending analysis, and [the data audit](docs/data-audit.md) records the initial checks and cohort counts.
 
 ## First map
 
@@ -129,4 +129,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the first audited interactive lending map is complete. Neighborhood Census context and historical redlining coverage are the next stages.
+Project status: the first audited interactive lending map is complete. Next: verify the city property dictionary and sales records, then build the address-report foundation described in the product vision.
