@@ -6,7 +6,7 @@ A project to help Milwaukee residents examine housing valuations, understand his
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools now also download selected city property records and 2024 sales, search site addresses, and generate a sourced property facts report. Historical excerpts, comparison homes, automatic sale updates, and mortgage-rate context remain later features. Read the [product vision](docs/product-vision.md) for the purpose, source constraints, and implementation order.
+The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download selected city property records and 2024 sales, search addresses, and generate property reports with sourced neighborhood history cards. Cards match parcel shapes to the 1937 archival map, preserve uncertain coverage, and include one reviewed local excerpt for area D5 plus broader historical context. Comparison homes, automatic sale updates, and mortgage-rate context remain later features. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
 
 ## Plan and next session
 
@@ -22,7 +22,7 @@ The scripts now:
 4. Download and verify Census 2020 tract polygons, then join them to the summaries.
 5. Generate an interactive HTML map with a legend, tract details, coverage counts, and a searchable table.
 
-The first map is implemented. All 295 observed tract IDs match the 302 Census boundaries. Any analysis should distinguish observed lending patterns from claims about their causes; historical redlining and Census context are later layers.
+The first map is implemented. All 295 observed tract IDs match the 302 Census boundaries. Any analysis should distinguish observed lending patterns from claims about their causes. Parcel history cards are now available in the separate property reports; a county-map historical overlay and Census context remain later layers.
 
 ## Local setup
 
@@ -50,7 +50,7 @@ source .venv/bin/activate
 
 Use `.venv/bin/python` as the interpreter in VS Code. Run `deactivate` to leave the environment.
 
-CSV processing uses the standard library. Boundary downloads and the map stage add the tested versions in `requirements.txt`. On Windows, install them with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`; on macOS/Linux, use `.venv/bin/python -m pip install -r requirements.txt`.
+CSV processing uses the standard library. Map generation, verified downloads, and historical geometry add the tested versions in `requirements.txt`, including Shapely and pyproj. On Windows, install them with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`; on macOS/Linux, use `.venv/bin/python -m pip install -r requirements.txt`.
 
 ## Run the pipeline
 
@@ -124,6 +124,22 @@ Downloads save immutable selected-field snapshots under ignored `data/raw/proper
 
 The reference acquisition verifies 159,950 property records and 5,690 sales rows. It preserves repeated sales and five unmatched sale rows. The facts report provides no estimated fair price or causal conclusion. Property lookup and lending geography are not yet joined.
 
+## Neighborhood history cards
+
+After downloading the property/sales snapshots above, prepare historical geography for a selected parcel and rebuild its report. This checked example falls within archived area D5:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_history.py --taxkey "3610133100"
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "3610133100"
+Start-Process .\reports\property_3610133100.html
+```
+
+Replace the taxkey to prepare another parcel. `download_history.py` obtains the 114 Milwaukee 1937 historical polygons once, then the selected parcel shape. `--refresh` saves new versions while retaining earlier ones. Geometry is cached under ignored `data/raw/history_snapshots/`; report generation itself stays local. Without prepared geography, a report labels the match unavailable and shows only its sourced broader context.
+
+Cards display approximate parcel overlap, historical grades or nonresidential categories, and uncovered land. Mixed/overlapping archival areas remain separate; a boundary-review flag highlights nearby lines. D5's reviewed archival description is shown only for matching parcels. City-wide open-housing history is labeled as city-wide. These historical records do not establish the cause or size of a modern valuation disparity.
+
+Read [the source/method notes](docs/history-data.md) for dates, coverage, and attribution. Mapping Inequality's digitized spatial data use CC BY-NC 2.5; preserve that noncommercial license and credit when reusing exports. Curated text and citations live in `content/history_context.json`. The complete suite has 57 tests.
+
 ## Project layout
 
 ```text
@@ -133,6 +149,7 @@ the_red_line/
 │   ├── raw/            # original downloads, kept locally
 │   └── processed/      # generated datasets, kept locally
 ├── notebooks/          # exploratory notebooks
+├── content/            # reviewed historical text and citations
 ├── src/                # shared rules and executable Python scripts
 ├── tests/              # rules and pipeline checks using synthetic records
 ├── templates/          # map sidebar, styles, and tract-table search
@@ -154,4 +171,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the lending map and local property facts report are implemented. Next: verify parcel geometry and historical map coverage to add sourced area-history cards.
+Project status: the lending map, property facts reports, and first sourced history cards are implemented. Next: expand reviewed local excerpts and define transparent comparison-home eligibility.

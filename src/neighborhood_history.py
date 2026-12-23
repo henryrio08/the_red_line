@@ -2,7 +2,6 @@
 
 import html
 import json
-from pathlib import Path
 from urllib.parse import quote, urlparse
 
 import pyproj
@@ -127,6 +126,10 @@ def build_history(taxkey, root=DEFAULT_HISTORY, context_path=DEFAULT_CONTEXT):
     match_card = {"scope": "Parcel geography · Milwaukee 1937", "title": titles[status], "body": body, "items": items,
                   "sources": [{"title": "Mapping Inequality, Milwaukee source map and data", "url": ARCHIVE_PAGE},
                               {"title": "Spatial data: CC BY-NC 2.5", "url": ARCHIVE_LICENSE}]}
+    for area in result["areas"]:
+        if area["grade"] is not None:
+            match_card["sources"].append({"title": f'{area["label"]} archival area record',
+                "url": "https://dsl.richmond.edu/panorama/redlining/map/WI/MilwaukeeCo/area_descriptions/" + quote(area["label"], safe="")})
     cards = [match_card]
     for area in result["areas"]:
         curated = context["area_cards"].get(str(area["area_id"]))

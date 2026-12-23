@@ -76,3 +76,9 @@ The separate city-property workflow uses the public CKAN datastore and selected 
 Each completed selected-field export is stored under ignored `data/raw/property_snapshots/DATASET/TIMESTAMP/` with `records.csv` and `metadata.json`. A `latest.json` pointer identifies the last completed snapshot. A default rerun verifies the cache; `--refresh` saves another snapshot without removing earlier copies. Null and empty API text become empty CSV cells. These exports omit owner names and mailing addresses and are not byte-identical copies of the full publisher CSVs.
 
 Catalogs identify Creative Commons Attribution with no version specified. Reports retain city attribution, source URLs, modification/retrieval dates, selected columns, row counts, and checksums. Source data, snapshots, and generated property reports stay local and out of Git. See [the README](../README.md) for address-search and report commands.
+
+## Historical geometry and curated text
+
+Run `src/download_history.py --taxkey TEN_DIGIT_ID` using the project interpreter to obtain the Milwaukee 1937 archival areas and that parcel's city geometry. Sources and matching rules are recorded in [the history notes](../docs/history-data.md). The archive has 114 features, including two nonresidential categories. Geometry snapshots are versioned under ignored `data/raw/history_snapshots/` with provenance and checksum audits. `--refresh` retains prior versions.
+
+Mapping Inequality's digitized polygons use CC BY-NC 2.5, separate from the public-domain archival scans. Preserve that credit and noncommercial license. Parcel geometry is credited to Milwaukee DOA.ITMD.GIS. Curated prose and citations in tracked `content/history_context.json` are reviewed source notes, not downloaded application data. Property-report JSON records their checksum and the geographic source versions used.

@@ -39,17 +39,28 @@
     .source h3 { margin:0 0 12px; font-size:16px; }
     .source p { margin-bottom:10px; }
     .download { display:inline-block; padding:10px 16px; border:1px solid var(--red); border-radius:3px; text-decoration:none; font-weight:600; }
+    .history-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:22px 0; }
+    .history-card { background:#fffef9; padding:24px; border:1px solid var(--line); border-top:3px solid #6b7062; overflow-wrap:anywhere; }
+    .history-card:first-child { grid-column:1/-1; border-top-color:var(--red); }
+    .history-card h3 { font:500 24px/1.25 Georgia,serif; margin:12px 0 18px; }
+    .history-card .eyebrow { margin-top:0; }
+    .history-matches { padding-left:20px; font-size:14px; }
+    .history-matches li { margin-bottom:9px; }
+    .history-citations { list-style:none; padding:14px 0 0; margin:20px 0 0; border-top:1px solid var(--line); font-size:13px; }
+    .history-citations li { margin:8px 0; }
     footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-bottom:40px; overflow-wrap:anywhere; }
     @media(max-width:700px) {
       header,main,footer { padding:20px; } header { flex-direction:column; gap:2px; }
       .hero { padding:26px 0; } .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .card { padding:15px; } .value { font-size:21px; } dl,.sources { grid-template-columns:1fr; }
+      .card { padding:15px; } .value { font-size:21px; } dl,.sources,.history-cards { grid-template-columns:1fr; }
       th,td { padding:10px 8px; }
     }
     @media print {
       body { background:white; font-size:11pt; } header,main,footer { max-width:none; padding:12px 0; }
       .hero { padding:14px 0; } h1 { font-size:30pt; } .cards { gap:8px; margin-bottom:20px; }
       section { break-inside:avoid; padding:16px 0; } .download { display:none; }
+      .history-cards { display:block; } .history-card { break-inside:avoid; margin:14px 0; }
+      section[aria-labelledby="history-title"] { break-inside:auto; }
       .table-scroll { overflow:visible; } a { color:inherit; }
     }
   </style>
@@ -85,6 +96,13 @@
         </table>
       </div>
       <p class="note">Multiple source rows are retained separately. Missing matches can reflect the selected year, transaction screening, or changed parcel identifiers. Prices alone do not establish a property's present value.</p>
+    </section>
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">Neighborhood history</h2>
+      <p>Read the map alongside the history behind it. Each card identifies whether it concerns this parcel's geographic match, an archival area, or Milwaukee as a whole.</p>
+      <div class="history-cards">$history_cards</div>
+      <p class="note">Historical lines are approximate and modern parcel boundaries can change. Archival grades describe discriminatory historical evaluations; they do not rate today's neighborhood, its residents, or this home's value.</p>
+      <p class="note">Historical spatial data: Mapping Inequality, Robert K. Nelson, LaDale Winling, et al., University of Richmond Digital Scholarship Lab, CC BY-NC 2.5. Parcel geometry: Milwaukee DOA.ITMD.GIS. The accompanying JSON records prepared source versions, coverage, and the matching method when available.</p>
     </section>
     <section aria-labelledby="sources-title">
       <h2 id="sources-title">Sources and dates</h2>

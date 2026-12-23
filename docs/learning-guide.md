@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending-map baseline and the new local property-snapshot, address-search, and facts-report tools. The [product vision](product-vision.md) describes the larger app. Automatic updates, historical excerpts, and valuation comparisons are still planned.
+Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, facts reports, and sourced neighborhood history cards. The [product vision](product-vision.md) describes the larger app. Automatic updates and valuation comparisons are still planned. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -37,9 +37,14 @@ flowchart LR
     D --> E[property_lookup.py: search and select parcel]
     F[templates/property_report.html] --> E
     E --> G[Property HTML and source-facts JSON]
+    H[City parcel geometry and Mapping Inequality areas] --> I[download_history.py]
+    I --> J[Versioned geographic snapshots]
+    J --> K[neighborhood_history.py: polygon intersections]
+    L[content/history_context.json: reviewed prose and citations] --> K
+    K --> E
 ```
 
-The city property dictionary's tract field has an older geographic vintage. The two branches are not yet joined. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
+The city property dictionary's tract field has an older geographic vintage. Property history therefore uses the exact taxkey's parcel polygon directly against the 1937 archival polygons. It is not joined to the county lending tracts. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
 
 ## Trace one record
 
@@ -101,6 +106,22 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `property_lookup.py` | `number_label` | Format recorded numbers and label missing or unestablished values. |
 | `property_lookup.py` | `build_report` | Verify snapshots and produce one escaped HTML report plus source-facts JSON. |
 | `property_lookup.py` | `main` | Run address search or parcel report mode from CLI options. |
+| `history_sources.py` | `request_json` | Fetch public geometry JSON using verified HTTPS and reject source error objects. |
+| `history_sources.py` | `polygon_geometry` | Validate Milwaukee longitude/latitude polygon geometry without silently repairing it. |
+| `history_sources.py` | `collection_features` | Require complete GeoJSON features and a compatible coordinate declaration. |
+| `history_sources.py` | `index_archive` | Verify unique historical areas, city identity, grades, categories, and shapes. |
+| `history_sources.py` | `validate_parcels` | Verify exact parcel IDs while preserving zero/multiple matches as distinct states. |
+| `history_sources.py` | `snapshot_directory` | Locate the archive or selected parcel's versioned cache. |
+| `history_sources.py` | `save_snapshot` | Save geometry and metadata before advancing the latest pointer. |
+| `history_sources.py` | `load_snapshot` | Verify cached geometry, source identity, vintage, and checksum. |
+| `history_sources.py` | `download_archive` | Acquire and validate the pinned Milwaukee 1937 archive. |
+| `history_sources.py` | `download_parcel` | Check queried object IDs against returned parcel polygons and retain geometry timestamps. |
+| `download_history.py` | `main` | Prepare the archive and optional selected parcel from CLI arguments. |
+| `neighborhood_history.py` | `load_context` | Check reviewed narrative content, map vintage, and citations. |
+| `neighborhood_history.py` | `intersect_areas` | Compute all historical area shares, union coverage, and boundary-review information. |
+| `neighborhood_history.py` | `share_label` | Format approximate shares without hiding tiny positive overlaps. |
+| `neighborhood_history.py` | `build_history` | Combine prepared local geography and scoped, deterministic narratives with provenance. |
+| `neighborhood_history.py` | `render_cards` | Escape historical text and citations for the property report. |
 
 Each file has its own `main`. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -145,7 +166,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 44 tests across eight modules:
+The current suite has 57 tests across ten modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -155,6 +176,8 @@ The current suite has 44 tests across eight modules:
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
 - `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
 - `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, and report provenance.
+- `test_history_sources.py`: geographic source identity, coordinate systems, cache integrity, incomplete replies, and ambiguous parcels.
+- `test_neighborhood_history.py`: complete/partial/mixed coverage, overlapping sources, nonresidential areas, boundary flags, scoped excerpts, and citations.
 
 On Windows:
 
@@ -205,5 +228,15 @@ Rerun preparation, summarization, join, and builder. Review exclusions and recon
 Run the unchanged pipeline and find its outputs. Read `hmda.py` and calculate the 22-decision example by hand. Read preparation and aggregation alongside their tests. Learn the ID join before geographic rendering. Then edit a template sentence and rebuild.
 
 For the new property feature, read the field contracts in `property_sources.py`, follow ordered pages through `download_properties.py`, and inspect a local snapshot's audit. Compare its source modification date, retrieval date, and assessment-year counts. Then trace address search to a chosen taxkey in `property_lookup.py` and compare the HTML with its accompanying raw-facts JSON. The [source audit](property-data.md) explains incomplete fields and unmatched sales. To practice a presentation-only change, edit `templates/property_report.html` and rerun lookup for the same parcel.
+
+## Learn the history cards
+
+Start with [the source and method notes](history-data.md), then read `history_sources.py`, `content/history_context.json`, and `neighborhood_history.py` in that order. Geometry answers where a modern parcel overlaps the archived map. Reviewed prose explains what that historical record can support. Each paragraph declares whether its scope is a parcel match, a particular archival area, or Milwaukee as a whole.
+
+Longitude/latitude coordinates are angles. An area calculation in those raw coordinates is not square metres. Pyproj transforms them to local projected coordinates, and Shapely performs established polygon operations there. `always_xy=True` preserves longitude-first input order. An intersection is the shared footprint of two shapes; a union combines overlaps without counting the same land twice. The denominator is the modern parcel's area, not population, loan applications, or the historical area's total size.
+
+Trace three cases by hand in the tests: a completely mapped rectangle, one split across two areas, and one half outside the map. Compare the individual area shares with `covered_share` and `uncovered_share` in a generated report's JSON. A 25-metre flag asks for review near a historical line; it does not measure the archive's positional error. No grade is chosen for unresolved or outside-coverage geometry.
+
+For a small edit, change a card title in the curated JSON and rebuild a parcel report. Keep its citations and scope. To add a new area excerpt, first review the linked archival record, identify its exact area ID/label/grade, write a supported paraphrase with citations, and add it under `area_cards`. The existing D5 entry is an example. Confirm both a matching parcel and an unrelated parcel: the excerpt should appear only where the geographic match supports it. More detailed archival coverage requires curation, not automatic text generation.
 
 Use a small experiment branch, for example `git switch -c codex/try-map-colors`. Review `git diff` and `git status`, commit understood changes with short lowercase messages, and push after two or three commits. You can make useful changes before learning every dependency's internals.

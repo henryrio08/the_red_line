@@ -70,17 +70,19 @@ This file provides a local address search and builds one parcel's facts report. 
 
 `number_label` uses `Decimal` to format source numbers without binary floating-point rounding. Missing text, invalid values, and zero area/year entries receive explicit labels. Other zero counts remain recorded zeroes with a nearby explanation that source defaults can occur. The report preserves raw selected values in its JSON alongside the presentation.
 
-`build_report` verifies both snapshots before reading facts, escapes source text, fills the report template, and writes an HTML/JSON pair under ignored `reports/`. JSON includes the chosen property, its sales rows, both source audits, generation time, and HTML checksum. No owner fields, inferred fair price, historical narrative, or lending-tract assignment are added. `main` supports mutually exclusive address search and parcel-report modes. These are local CLI actions; there is no browser search service yet.
+`build_report` verifies both property/sales snapshots before reading facts, asks `build_history` for prepared geographic context, escapes source text, fills the template, and writes an HTML/JSON pair under ignored `reports/`. JSON includes the chosen property, sales, source audits, historical matches and cards, generation time, and HTML checksum. The report adds sourced history without estimating a fair price or assigning a lending tract. `main` supports address search and parcel-report modes; `--history-dir` can select another local geography cache. There is no browser search service yet.
 
 ## Property presentation: [templates/property_report.html](../templates/property_report.html)
 
 The template presents the address, recorded assessment and its own year, structural fields, 2024 sales, source attribution, and distinct source/retrieval dates. A JSON download keeps the exact selected facts and provenance available beside the report. Print CSS supports the browser's Print command. It is not a separately generated PDF feature.
 
+The Neighborhood history section now adds a full-width geographic-match card followed by scoped historical cards. Desktop cards use two columns; mobile uses one, and print styles let the section span pages while keeping individual cards together. The D5 report showed four cards with working source targets and its reviewed excerpt; the outside-coverage report showed three cards and no D5 excerpt. Browser checks found no page overflow at 390 pixels and no console errors or warnings in the checked reports. Individual historical area links, city-wide sources, and license attribution remain visible.
+
 CSS uses four highlight cards on a wide screen, two on a narrow screen, and stacks detailed facts and source panels on mobile. A real two-sale property was checked at desktop width and 390 pixels: both source sales appeared, the assessment year remained separate from the sales year, the JSON link targeted the generated file, and the page had no horizontal overflow. The browser reported no warning/error console entries. Source text is escaped before substitution; only builder-generated table and definition markup is inserted as HTML.
 
 ## Lookup checks: [tests/test_property_lookup.py](../tests/test_property_lookup.py)
 
-Five tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, and report checksum provenance. They use invented property facts and a mocked snapshot loader; the loader itself has separate integrity tests. The full project suite now contains 44 tests.
+Five tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical section/citation integration, and report checksum provenance. They use invented property facts and a mocked property snapshot loader, with an isolated history-cache path; the loaders have separate integrity tests. The full project suite now contains 57 tests.
 
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
@@ -149,7 +151,7 @@ Each CSV row contains the string tract identifier, year, cohort version, three o
 
 `--min-decisions` defaults to 20 and must be positive. The cutoff is inclusive: exactly 20 qualifies. Metadata records the cutoff and counts coverage at 10, 20, and 30 so its effects are visible. For the reference file, 174 of 295 observed tract IDs qualify at 20; the other 121 remain in the CSV as low-count rows.
 
-The JSON also contains county, located, and unlocated summaries. It explicitly marks `boundary_joined` as false. This script has no boundary file, so it cannot establish real map features or produce all county tracts with zero eligible decisions. An absent row is not evidence of zero applications. Boundary matching is the next project milestone.
+The JSON also contains county, located, and unlocated summaries. It explicitly marks `boundary_joined` as false. This script has no boundary file, so it cannot establish real map features or produce all county tracts with zero eligible decisions. An absent row is not evidence of zero applications. The separate join script establishes boundary coverage.
 
 The metadata now includes `summary_csv_sha256`, identifying the exact tract-summary CSV. The mapping step checks it before joining geometry, so an old summary file cannot silently accompany new metadata or a different display threshold. Rerun summarization after pulling this addition to generate the checksum.
 

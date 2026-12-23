@@ -74,6 +74,6 @@ Genuinely current, comparable neighborhood mortgage quotes remain a separate dat
 
 ## Baseline and learning deliverables
 
-The existing lending report remains the analytical baseline. As of December 23, the separate local property workflow downloads selected MPROP and 2024 sales fields, searches site addresses, and generates a sourced parcel facts report with JSON provenance. See [the property audit](property-data.md). Historical cards, comparison valuations, and automatic updates remain future work.
+The existing lending report remains the analytical baseline. As of December 23, the local property workflow downloads selected MPROP and 2024 sales fields, searches addresses, and generates parcel reports with JSON provenance. Historical cards now use verified parcel/1937 map intersections, broader sourced context, and a reviewed D5 excerpt. See [the property audit](property-data.md) and [history notes](history-data.md). Comparison valuations and automatic updates remain future work.
 
 Keep the [file walkthrough](file-guide.md) current after every file. The [code-learning guide](learning-guide.md) should provide architecture, execution order, a complete function inventory, key Python concepts, reproducible Windows commands, and worked modification examples. At completion of the expanded baseline, update those guides to describe the exact finished code and limitations, not an earlier prototype.

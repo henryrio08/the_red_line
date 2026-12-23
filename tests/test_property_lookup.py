@@ -88,7 +88,7 @@ class PropertyLookupTests(unittest.TestCase):
                     "retrieved_at_utc": "2026-12-23T10:00:00+00:00", "csv_sha256": file_sha256(properties if name == "mprop" else sales),
                 }
             with patch("property_lookup.load_snapshot", side_effect=snapshot):
-                report, audit = build_report("0012345678", root, root / "reports")
+                report, audit = build_report("0012345678", root, root / "reports", root / "history")
             markup = report.read_text()
             metadata = json.loads(audit.read_text())
             self.assertNotIn('<script>alert("x")</script>', markup)
@@ -98,6 +98,10 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertEqual(metadata["report_sha256"], file_sha256(report))
             self.assertEqual(metadata["property"]["TAXKEY"], "0012345678")
             self.assertEqual(metadata["sales_2024"], [])
+            self.assertEqual(metadata["neighborhood_history"]["status"], "not_prepared")
+            self.assertIn("Neighborhood history", markup)
+            self.assertIn("City-wide Milwaukee history", markup)
+            self.assertIn("uwm.edu/marchonmilwaukee/keyterms/open-housing/", markup)
 
 
 if __name__ == "__main__":

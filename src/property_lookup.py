@@ -11,6 +11,8 @@ from string import Template
 
 from download_properties import DEFAULT_SNAPSHOTS, load_snapshot
 from hmda import PROJECT_ROOT, check_output_paths, file_sha256, write_json
+from history_sources import DEFAULT_HISTORY
+from neighborhood_history import build_history, render_cards
 from property_sources import normalize_taxkey, site_address
 
 
@@ -72,13 +74,14 @@ def number_label(value, suffix="", zero_missing=False, money=False):
     return ("$" if money else "") + formatted + suffix
 
 
-def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPORTS):
-    """Render one property's recorded facts; no inferred valuation or geographic join."""
+def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPORTS, history_dir=DEFAULT_HISTORY):
+    """Render one property's facts and explicitly scoped historical context."""
     taxkey = normalize_taxkey(taxkey)
     property_csv, property_meta = load_snapshot("mprop", snapshot_dir)
     sales_csv, sales_meta = load_snapshot("sales_2024", snapshot_dir)
     property_row = find_property(property_csv, taxkey)
     sales = recorded_sales(sales_csv, taxkey)
+    history = build_history(taxkey, history_dir)
     address = site_address(property_row) or "Site address not recorded"
     name = f"property_{taxkey}"
     report_path, metadata_path = output_dir / f"{name}.html", output_dir / f"{name}.json"
@@ -119,7 +122,7 @@ def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPO
     }
     markup = Template(template_path.read_text(encoding="utf-8")).substitute(
         **{key: html.escape(value, quote=True) for key, value in values.items()},
-        facts=facts_html, sales_rows="".join(sales_html),
+        facts=facts_html, sales_rows="".join(sales_html), history_cards=render_cards(history),
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".property-report-", dir=output_dir) as directory:
@@ -129,6 +132,7 @@ def build_report(taxkey, snapshot_dir=DEFAULT_SNAPSHOTS, output_dir=DEFAULT_REPO
             "format_version": 1, "taxkey": taxkey, "generated_at_utc": generated,
             "report_sha256": file_sha256(temporary / "report.html"), "published": False,
             "property": property_row, "sales_2024": sales,
+            "neighborhood_history": history,
             "sources": {"mprop": property_meta, "sales_2024": sales_meta},
             "interpretation": "Recorded city property facts and selected historical sales; no estimated fair value or causal finding.",
         })
@@ -144,6 +148,7 @@ def main():
     selection.add_argument("--taxkey", help="Build a report for one ten-digit parcel ID")
     parser.add_argument("--snapshot-dir", type=Path, default=DEFAULT_SNAPSHOTS)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_REPORTS)
+    parser.add_argument("--history-dir", type=Path, default=DEFAULT_HISTORY, help="Prepared local historical geography")
     args = parser.parse_args()
     try:
         if args.address is not None:
@@ -153,7 +158,7 @@ def main():
             for match in matches:
                 print(f"{match['taxkey']} | {match['address']} | assessment year {match['assessment_year']}")
         else:
-            report, data = build_report(args.taxkey, args.snapshot_dir, args.output_dir)
+            report, data = build_report(args.taxkey, args.snapshot_dir, args.output_dir, args.history_dir)
             print(f"Property report: {report}\nSource facts and audit: {data}")
     except (OSError, ValueError) as error:
         parser.exit(1, f"Could not look up property: {error}\nRun download_properties.py for mprop and sales_2024 if snapshots are missing.\n")

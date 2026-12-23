@@ -1,6 +1,6 @@
 # Resume here
 
-The lending-map pipeline and local property snapshots, address lookup, and facts reports are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
+The lending-map pipeline, property snapshots, address lookup, facts reports, and first sourced history cards are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
 
 On Windows, run from the project folder containing `README.md`, `src`, and `data`:
 
@@ -38,11 +38,25 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, all matching 2024 source sales, and source dates, plus an accompanying JSON audit. It does not estimate value. The full suite now has 44 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, all matching 2024 source sales, and source dates, plus an accompanying JSON audit. It does not estimate value. The full suite now has 57 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
-Next: verify city parcel geometry and archival map coverage before assigning sourced history cards to a property. Do not directly reuse the dictionary's older tract codes for the 2020 map. Then add transparent comparisons and richer evidence exports. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
+## Prepare neighborhood history
+
+Install the updated requirements first; they now include Shapely and pyproj. With the property/sales snapshots available, run:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_history.py --taxkey "3610133100"
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "3610133100"
+Start-Process .\reports\property_3610133100.html
+```
+
+This example has a complete overlap with archived D5 and shows four cards, including its reviewed local excerpt. Repeat both commands with `0730430000` to check the outside-coverage case: three cards, with no assigned grade or D5 excerpt. Prepared geometry is local and ignored, so each computer obtains its own snapshots. Default runs reuse verified caches; `--refresh` retains previous versions. Unprepared geography is clearly labeled in the report instead of being treated as outside the map.
+
+The report's JSON now includes historical source audits, curated-content identity, geographic status, all area shares, uncovered land, and method details. Read [history source/method notes](history-data.md). Match by parcel geometry; the older tract field is still not used for the 2020 lending map. Digitized historical boundaries are approximate, and source geometry timestamps can be older than retrieval.
+
+Next: expand individually reviewed local excerpts, then define a comparison-home cohort and expose selection rules and differences. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
 
 ## How we are working
 

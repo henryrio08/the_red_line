@@ -4,7 +4,7 @@ Updated December 23, 2026.
 
 Build a tool that helps Milwaukee residents and advocates examine valuations and the legacy of redlining. The [product vision](docs/product-vision.md) sets the product priorities: an address report with property facts, sourced history, transparent comparisons, and evidence people can use. The audited lending map below is its first completed analytical foundation. The assistant records explanations in the [file guide](docs/file-guide.md) and [learning guide](docs/learning-guide.md), so the user can learn and modify the finished code.
 
-**Current checkpoint: the lending map and local property facts report are implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. Property acquisition verifies 159,950 records and 5,690 sales rows, with versioned snapshots and provenance. Address search lists candidates; a selected parcel produces HTML and source-facts JSON. Next, verify parcel geometry and archival map coverage for sourced history cards. Comparisons and automatic updates remain later work.
+**Current checkpoint: the lending map, property reports, and first sourced history cards are implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. Property acquisition verifies 159,950 records and 5,690 sales rows. History acquisition verifies 114 Milwaukee 1937 polygons and exact-taxkey parcel geometry. Reports retain mixed/unmapped coverage, citations, and one reviewed D5 excerpt. The suite has 57 tests. Comparison homes and automatic updates remain later work.
 
 ## Product roadmap after the lending baseline
 
@@ -20,7 +20,7 @@ Build a tool that helps Milwaukee residents and advocates examine valuations and
 
 This order supersedes the earlier assumption that a lending ML exercise would define the finished app. The analytical milestones below remain supporting work. Census context and historical exposure should support the address-report purpose. No automatic price adjustment based on race or archival grade is planned.
 
-Steps 1–2 are implemented as a local CLI/report workflow, with full reference-source checks in [the property audit](docs/property-data.md). There is no browser search backend or automatic sale feed. The first report export contains facts and provenance; step 4's comparison evidence is still future work.
+Steps 1–3 have an initial local CLI/report implementation, with checks in [the property audit](docs/property-data.md) and [history notes](docs/history-data.md). Detailed local prose is individually curated: D5 is the first reviewed archival description, with broader context clearly scoped for other parcels. There is no browser search backend or automatic sale feed. Exports contain facts, historical matches, and provenance; step 4's comparison evidence is still future work.
 
 ## What the project will answer
 
@@ -139,4 +139,4 @@ Commit coherent completed steps with casual, lowercase messages such as `load th
 | ML complexity | Constant baseline and regularized logistic regression | Evidence that a carefully evaluated extra model answers a useful question. |
 | Public presentation | Static HTML map and a short methods/results page | A later interaction that cannot be supported by prepared data. |
 
-The next action is to verify parcel geometry and historical-map coverage before adding sourced area-history cards. Census context remains a supporting layer. See the [product vision](docs/product-vision.md) for the purpose and the [checkpoint](docs/next-session.md) for the implemented baseline.
+The next action is to expand reviewed area histories and define an explicit comparison-home cohort. Census context remains a supporting layer. See the [product vision](docs/product-vision.md) for the purpose and the [checkpoint](docs/next-session.md) for the implemented baseline.
