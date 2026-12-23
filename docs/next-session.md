@@ -1,6 +1,6 @@
 # Resume here
 
-The exploration, cohort preparation, tract summaries, boundary join, and first map are implemented. Read the [learning guide](learning-guide.md) for the architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the expanded anti-redlining purpose and source research.
+The lending-map pipeline and local property snapshots, address lookup, and facts reports are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
 
 On Windows, run from the project folder containing `README.md`, `src`, and `data`:
 
@@ -26,9 +26,23 @@ Expected reference results:
 - All 295 observed tract IDs match among 302 Census 2020 polygons; none are unmatched.
 - The map displays 174 tract rates and separately labels 121 low-count tracts and 7 without eligible decisions reported.
 
-The next milestone is to inspect the official city property dictionary and a sales sample: parcel identifiers, physical fields and units, dates, transaction types, coverage, and permitted refresh route. Then build an address/parcel facts view, followed by sourced historical cards and transparent comparisons with an evidence export. City records need explicit city-only coverage within the county-wide project. The research so far verified catalog descriptions, not the property-record schema or a working sale feed.
+## Run the new property workflow
 
-The current map describes 2024 lending outcomes only. It has no address search, sales watch, historical overlay, current local rate feed, or valuation model yet. The generated HTML opens locally; hosting remains a later step. The broader plan distinguishes daily property-file updates, recorded-sale publication timing, weekly national mortgage benchmarks, and historical HMDA rates.
+After pulling and installing requirements on Windows:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_properties.py mprop
+.\.venv\Scripts\python.exe src\download_properties.py sales_2024
+.\.venv\Scripts\python.exe src\property_lookup.py --address "W VILLA AV"
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000"
+Start-Process .\reports\property_0730430000.html
+```
+
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, all matching 2024 source sales, and source dates, plus an accompanying JSON audit. It does not estimate value. The full suite now has 44 tests.
+
+Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
+
+Next: verify city parcel geometry and archival map coverage before assigning sourced history cards to a property. Do not directly reuse the dictionary's older tract codes for the 2020 map. Then add transparent comparisons and richer evidence exports. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
 
 ## How we are working
 

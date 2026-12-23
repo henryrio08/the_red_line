@@ -28,6 +28,26 @@ Completed snapshots live under `data/raw/property_snapshots/DATASET/TIMESTAMP/`,
 
 Four tests use an invented three-row API split across pages. They check complete acquisition, attribution, missing counts, leading zeroes, cache reuse without network, preservation of older snapshots, and rejection of modified CSVs. Failure cases include repeated/out-of-order row IDs, short pages, changed totals/schema/catalog metadata, estimated totals, and malformed parcel IDs. A failed refresh must leave the prior pointer and snapshot usable.
 
+## Address lookup: [src/property_lookup.py](../src/property_lookup.py)
+
+This file provides a local address search and builds one parcel's facts report. `search_properties` performs a case-insensitive substring search on site addresses, returns at most 20 candidates, and also returns the full match count. It normalizes whitespace, not street abbreviations or unit identities. The user chooses a ten-digit taxkey; shared addresses never automatically choose a parcel.
+
+`find_property` requires exactly one property record with that key. `recorded_sales` keeps every matching 2024 source row and sorts by parsed date and API row ID. Repeated `PropertyID` values are not collapsed into one sale: that field must not be mistaken for a unique transaction identifier. Missing sales do not establish that the property never transferred. Matching uses current parcel IDs, so splits or renumbering need later historical crosswalk work.
+
+`number_label` uses `Decimal` to format source numbers without binary floating-point rounding. Missing text, invalid values, and zero area/year entries receive explicit labels. Other zero counts remain recorded zeroes with a nearby explanation that source defaults can occur. The report preserves raw selected values in its JSON alongside the presentation.
+
+`build_report` verifies both snapshots before reading facts, escapes source text, fills the report template, and writes an HTML/JSON pair under ignored `reports/`. JSON includes the chosen property, its sales rows, both source audits, generation time, and HTML checksum. No owner fields, inferred fair price, historical narrative, or lending-tract assignment are added. `main` supports mutually exclusive address search and parcel-report modes. These are local CLI actions; there is no browser search service yet.
+
+## Property presentation: [templates/property_report.html](../templates/property_report.html)
+
+The template presents the address, recorded assessment and its own year, structural fields, 2024 sales, source attribution, and distinct source/retrieval dates. A JSON download keeps the exact selected facts and provenance available beside the report. Print CSS supports the browser's Print command. It is not a separately generated PDF feature.
+
+CSS uses four highlight cards on a wide screen, two on a narrow screen, and stacks detailed facts and source panels on mobile. A real two-sale property was checked at desktop width and 390 pixels: both source sales appeared, the assessment year remained separate from the sales year, the JSON link targeted the generated file, and the page had no horizontal overflow. The browser reported no warning/error console entries. Source text is escaped before substitution; only builder-generated table and definition markup is inserted as HTML.
+
+## Lookup checks: [tests/test_property_lookup.py](../tests/test_property_lookup.py)
+
+Five tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, and report checksum provenance. They use invented property facts and a mocked snapshot loader; the loader itself has separate integrity tests. The full project suite now contains 44 tests.
+
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
 This file holds definitions that several scripts need. It does not read the dataset merely because another file imports it.

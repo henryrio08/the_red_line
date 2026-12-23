@@ -6,7 +6,7 @@ A project to help Milwaukee residents examine housing valuations, understand his
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The current map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Next comes an address-report foundation: property facts, sourced area histories, transparent home comparisons, and an exportable evidence report. Sales updates and mortgage-rate context require separate verified sources; these features are not implemented yet. Read the [product vision](docs/product-vision.md) for the purpose, source findings, and implementation order.
+The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools now also download selected city property records and 2024 sales, search site addresses, and generate a sourced property facts report. Historical excerpts, comparison homes, automatic sale updates, and mortgage-rate context remain later features. Read the [product vision](docs/product-vision.md) for the purpose, source constraints, and implementation order.
 
 ## Plan and next session
 
@@ -99,6 +99,31 @@ The browser report and its metadata are saved in the ignored `reports` folder. T
 
 The reference download produces 7,783 eligible decisions and 712 denials, with one record lacking a usable tract ID. All 295 observed tract IDs match Census boundaries. The map shows rates for 174 tracts, labels 121 low-count tracts separately, and includes 7 polygons with no eligible decisions reported. It uses `display_denial_rate`, which is blank below the current 20-decision threshold.
 
+## Property facts and address lookup
+
+This is a separate local workflow, covering the City of Milwaukee. It does not cover every municipality in the county map. The [property-source audit](docs/property-data.md) records schema findings, reuse terms, missing values, and matching coverage.
+
+After installing requirements, run in Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_properties.py mprop
+.\.venv\Scripts\python.exe src\download_properties.py sales_2024
+.\.venv\Scripts\python.exe src\property_lookup.py --address "W VILLA AV"
+```
+
+Search returns up to 20 candidates and the full match count. Use the source's street abbreviations; this is substring matching, not fuzzy geocoding. Select a taxkey from the results. For example, this reference parcel generates a report with two recorded 2024 sales:
+
+```powershell
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000"
+Start-Process .\reports\property_0730430000.html
+```
+
+On macOS/Linux, use `.venv/bin/python` and forward slashes with the same script names and arguments, then open the generated HTML. Reports include recorded assessments with their own year, physical fields, matching 2024 sales, attribution, and source/retrieval dates. The accompanying JSON preserves selected facts and audits; the browser's Print command can print or save the report.
+
+Downloads save immutable selected-field snapshots under ignored `data/raw/property_snapshots/`. A normal rerun verifies and reuses the latest completed snapshot. Add `--refresh` to a download command to acquire another snapshot while keeping earlier ones. Refresh is manual and follows the publisher's data; it is not an automatic live-sale service. Owner names and mailing addresses are omitted.
+
+The reference acquisition verifies 159,950 property records and 5,690 sales rows. It preserves repeated sales and five unmatched sale rows. The facts report provides no estimated fair price or causal conclusion. Property lookup and lending geography are not yet joined.
+
 ## Project layout
 
 ```text
@@ -129,4 +154,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the first audited interactive lending map is complete. Next: verify the city property dictionary and sales records, then build the address-report foundation described in the product vision.
+Project status: the lending map and local property facts report are implemented. Next: verify parcel geometry and historical map coverage to add sourced area-history cards.

@@ -13,7 +13,7 @@ The bulk-download links currently redirect to storage URLs that return HTTP 403 
 | MPROP | `0a2c7f31-cd15-4151-8222-09dd57d5f16d` | 159,950 | December 22, 2026 |
 | Valid arm's-length sales, 2024 | `01651dab-2be7-40c6-a9d6-31254fe02e29` | 5,690 | September 17, 2025 |
 
-These totals were initially returned with sample queries, not a completed ingestion. The downloader audit will record the actual checked snapshot counts. Start with 2024 sales to learn the data consistently; it is a historical source, not a current sale-alert feed. The sales catalog also lists newer reporting years, whose records and schema need validation before selection.
+The totals were confirmed by complete checked acquisitions on December 23, 2026. Start with 2024 sales to learn the data consistently; it is a historical source, not a current sale-alert feed. The sales catalog also lists newer reporting years, whose records and schema need validation before selection.
 
 The catalog labels MPROP daily and sales yearly. The city's [Assessor data page](https://city.milwaukee.gov/assessor/data) describes annual sales downloads. Neither source establishes a guaranteed delay between a closing and its appearance. Catalog modification, assessment year, sale date, and our retrieval time must remain separate.
 
@@ -36,3 +36,17 @@ Acquire only property identifiers, site-address components, assessment informati
 Keep immutable local snapshots with checksums, exact resource IDs, field lists, reported row counts, source dates, and retrieval dates. Reject incomplete pages, schema changes, repeated API row IDs, and changing source metadata during acquisition. API pagination is not a transactional database snapshot; these checks reduce mixing risk but cannot prove no unannounced concurrent edit occurred.
 
 Before comparisons or automated refresh: audit full-file missing values, parcel-key uniqueness, repeated sale events, matching coverage, dates, transaction selection, and differences between physical fields. No valuation model or automated update claim follows from a successful download alone.
+
+## Full reference snapshot checks
+
+The acquisition saved all 159,950 selected MPROP records and 5,690 selected sales rows. These are selected-field API exports, not copies of every column of the bulk CSV. Audit files preserve exact checksums and source metadata locally.
+
+- MPROP has 159,950 distinct taxkeys and no repeated parcel keys. Assessment year is 2026 for 159,556 records and 2025 for 394; the report therefore displays each record's year rather than assuming it from retrieval time.
+- The sales file has 5,583 distinct parcel keys. There are 107 parcels with more than one sales row. Keep source rows separately; a property identifier is not a unique sale-event identifier.
+- 5,685 sales rows match a current MPROP taxkey; five do not. Do not drop those five from the raw sales snapshot or interpret a failed match as no sale. Parcel changes need separate investigation.
+- All observed sale dates parse as month/day/year and range from January 2 through December 31, 2024. All observed sale prices parse as positive numbers. The resource includes residential, condominium, commercial, large apartment, exempt, and manufacturing records; it is not a residential comparison cohort.
+- Eleven sales rows are flagged as sold as vacant land. Comparisons will need explicit eligibility rules rather than treating all rows as equivalent homes.
+- Ten `FinishedSqft` entries are nonnumeric and one is zero. There are 378 zero lot-size entries. Retain those as unresolved data-quality cases before computing price per square foot or matching homes.
+- MPROP has 398 missing lot areas and 394 missing assessment classes. Many structural fields contain zeroes despite having no blank cells; nonblank is not proof of a measured value.
+
+The source catalog marked the property resource modified December 22, 2026; the 2024 sales resource was modified September 17, 2025. Retrieval dates are recorded independently. Full acquisition, cache verification, exact parcel lookup, and a real two-sale report were exercised on the development Mac. Windows commands are documented; execution on the user's other computer remains their local step.

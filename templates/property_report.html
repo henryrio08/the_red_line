@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$address | The Red Line</title>
+  <style>
+    :root { color-scheme: light; --paper:#f5f3ed; --ink:#282d2c; --muted:#606962; --line:#d6d9cf; --red:#a13c35; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui,sans-serif; }
+    a { color:#85332e; text-underline-offset:3px; }
+    a:focus-visible { outline:3px solid var(--red); outline-offset:4px; }
+    header,main,footer { max-width:1100px; margin:auto; padding:24px 32px; }
+    header { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); }
+    .brand { font-weight:800; letter-spacing:-.04em; font-size:22px; }
+    .brand::before { content:""; display:inline-block; width:25px; height:4px; margin:0 10px 5px 0; background:var(--red); }
+    .scope,.eyebrow { color:var(--muted); font-size:12px; letter-spacing:.11em; text-transform:uppercase; }
+    .hero { padding:36px 0 30px; max-width:850px; }
+    h1 { font:500 clamp(32px,5vw,58px)/1.12 Georgia,serif; letter-spacing:-.035em; margin:12px 0 20px; overflow-wrap:anywhere; }
+    h2 { font:500 28px/1.25 Georgia,serif; margin:0 0 12px; }
+    p { margin:8px 0 16px; }
+    .intro { color:var(--muted); max-width:690px; font-size:18px; }
+    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:36px; }
+    .card { background:#fffef9; border:1px solid var(--line); padding:20px; border-top:3px solid var(--red); }
+    .label { display:block; font-size:12px; color:var(--muted); margin-bottom:10px; }
+    .value { font-size:24px; line-height:1.2; font-weight:650; overflow-wrap:anywhere; }
+    .note { color:var(--muted); font-size:14px; }
+    section { padding:28px 0; border-top:1px solid var(--line); }
+    dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; margin:20px 0; }
+    dl div { display:flex; justify-content:space-between; gap:20px; border-bottom:1px solid #e0e2da; padding:12px 0; }
+    dt { color:var(--muted); } dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+    .table-scroll { overflow-x:auto; }
+    table { border-collapse:collapse; width:100%; font-size:14px; }
+    caption { text-align:left; margin:10px 0; font-weight:650; }
+    th,td { text-align:left; vertical-align:top; padding:13px 12px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-size:12px; font-weight:600; }
+    .sources { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .source { background:#eaece4; padding:20px; overflow-wrap:anywhere; font-size:14px; }
+    .source h3 { margin:0 0 12px; font-size:16px; }
+    .source p { margin-bottom:10px; }
+    .download { display:inline-block; padding:10px 16px; border:1px solid var(--red); border-radius:3px; text-decoration:none; font-weight:600; }
+    footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-bottom:40px; overflow-wrap:anywhere; }
+    @media(max-width:700px) {
+      header,main,footer { padding:20px; } header { flex-direction:column; gap:2px; }
+      .hero { padding:26px 0; } .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .card { padding:15px; } .value { font-size:21px; } dl,.sources { grid-template-columns:1fr; }
+      th,td { padding:10px 8px; }
+    }
+    @media print {
+      body { background:white; font-size:11pt; } header,main,footer { max-width:none; padding:12px 0; }
+      .hero { padding:14px 0; } h1 { font-size:30pt; } .cards { gap:8px; margin-bottom:20px; }
+      section { break-inside:avoid; padding:16px 0; } .download { display:none; }
+      .table-scroll { overflow:visible; } a { color:inherit; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="brand">the red line</div><div class="scope">City of Milwaukee · Property record</div></header>
+  <main>
+    <div class="hero">
+      <div class="eyebrow">Property facts / parcel $taxkey</div>
+      <h1>$address</h1>
+      <p class="intro">A documented starting point for understanding this property, using city assessment records and selected historical sales.</p>
+      <p class="note">City of Milwaukee coverage. Source dates appear below; individual fields may refer to different periods.</p>
+    </div>
+    <div class="cards" aria-label="Recorded property highlights">
+      <div class="card"><span class="label">Recorded assessment · $assessment_year</span><span class="value">$assessment_total</span></div>
+      <div class="card"><span class="label">Recorded building area</span><span class="value">$building_area</span></div>
+      <div class="card"><span class="label">Recorded year built</span><span class="value">$year_built</span></div>
+      <div class="card"><span class="label">Matching 2024 sales rows</span><span class="value">$sale_count</span></div>
+    </div>
+    <section aria-labelledby="facts-title">
+      <h2 id="facts-title">What the city records</h2>
+      <p class="note">The assessment is a recorded tax assessment. This report does not estimate a fair value or determine what caused a valuation.</p>
+      <dl>$facts</dl>
+      <p class="note">Records can be incomplete or outdated, especially for properties outside city assessment maintenance. Zeroes can be source defaults. Structural fields have property-type limitations; recorded building area is not automatically the same measure as finished area in sales data.</p>
+    </section>
+    <section aria-labelledby="sales-title">
+      <h2 id="sales-title">Recorded sales in 2024</h2>
+      <p>Matching rows from the city's selected valid arm's-length sales file. This is a historical reporting year, not a complete transfer history or a current sale feed.</p>
+      <div class="table-scroll" role="region" aria-label="Sales table" tabindex="0">
+        <table><caption>Sales matched by the same parcel taxkey</caption>
+          <thead><tr><th scope="col">Sale date</th><th scope="col">Recorded price</th><th scope="col">Property type</th><th scope="col">Address at sale</th><th scope="col">Sold as vacant land</th></tr></thead>
+          <tbody>$sales_rows</tbody>
+        </table>
+      </div>
+      <p class="note">Multiple source rows are retained separately. Missing matches can reflect the selected year, transaction screening, or changed parcel identifiers. Prices alone do not establish a property's present value.</p>
+    </section>
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and dates</h2>
+      <div class="sources">
+        <div class="source"><h3>City property file · MPROP</h3>
+          <p><a href="https://data.milwaukee.gov/dataset/mprop">City of Milwaukee source catalog</a></p>
+          <p>Source last modified: $property_modified<br>Retrieved (UTC): $property_retrieved</p>
+          <p>Catalog cadence: daily. This does not mean each property's facts or assessment change daily.</p>
+          <p>Snapshot: $property_snapshot</p>
+        </div>
+        <div class="source"><h3>City valid sales · 2024</h3>
+          <p><a href="https://data.milwaukee.gov/dataset/property-sales-data">City of Milwaukee source catalog</a></p>
+          <p>Source last modified: $sales_modified<br>Retrieved (UTC): $sales_retrieved</p>
+          <p>Catalog cadence: yearly. The sale date describes the event; retrieval describes our copy.</p>
+          <p>Snapshot: $sales_snapshot</p>
+        </div>
+      </div>
+      <p class="note">Source: City of Milwaukee. Both catalogs identify Creative Commons Attribution; no license version is specified. Selected fields are formatted here; original selected values and source checksums accompany the report.</p>
+      <a class="download" href="$json_filename" download>Download source facts and audit (JSON)</a>
+      <p class="note">Use your browser's Print command to save or print this report. Keep its accompanying JSON file when sharing source facts.</p>
+    </section>
+  </main>
+  <footer>Report generated (UTC): $generated · The Red Line · Recorded facts for informed review</footer>
+</body>
+</html>

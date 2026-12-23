@@ -68,3 +68,11 @@ Add an entry here when a source is selected:
 - Relevant field definitions and missing-value codes:
 
 Keep raw downloads unchanged. Record transformations and output filenames when producing processed data. Confirm that geographic identifiers and boundary years match before joining datasets.
+
+## Property snapshots
+
+The separate city-property workflow uses the public CKAN datastore and selected fields, with resource IDs and source checks in [the property audit](../docs/property-data.md). Run `src/download_properties.py mprop` and `src/download_properties.py sales_2024` using the project's interpreter. These sources are City of Milwaukee only.
+
+Each completed selected-field export is stored under ignored `data/raw/property_snapshots/DATASET/TIMESTAMP/` with `records.csv` and `metadata.json`. A `latest.json` pointer identifies the last completed snapshot. A default rerun verifies the cache; `--refresh` saves another snapshot without removing earlier copies. Null and empty API text become empty CSV cells. These exports omit owner names and mailing addresses and are not byte-identical copies of the full publisher CSVs.
+
+Catalogs identify Creative Commons Attribution with no version specified. Reports retain city attribution, source URLs, modification/retrieval dates, selected columns, row counts, and checksums. Source data, snapshots, and generated property reports stay local and out of Git. See [the README](../README.md) for address-search and report commands.

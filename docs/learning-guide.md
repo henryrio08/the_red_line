@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 22, 2026. This guide describes the implemented lending-map baseline. The [product vision](product-vision.md) describes the larger housing-history and valuation-review app. Address search, sales updates, historical excerpts, and valuation comparisons are planned features.
+Updated December 23, 2026. This guide describes the lending-map baseline and the new local property-snapshot, address-search, and facts-report tools. The [product vision](product-vision.md) describes the larger app. Automatic updates, historical excerpts, and valuation comparisons are still planned.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -26,6 +26,20 @@ flowchart TD
 ```
 
 `src/hmda.py` supplies shared definitions and checks. Other scripts import them instead of maintaining separate cohort rules. The [Windows checklist](next-session.md) runs the diagram from top to bottom. Each program's `--help` describes its options. Boundaries and summaries can be prepared independently, but both must exist before the join. The builder needs the completed join. Editing source does not update an existing report: rerun the affected steps.
+
+The property branch is independent of the HMDA branch:
+
+```mermaid
+flowchart LR
+    A[City public catalog and data API] --> B[download_properties.py]
+    C[property_sources.py: fields and ID rules] --> B
+    B --> D[Versioned local CSV snapshots and audits]
+    D --> E[property_lookup.py: search and select parcel]
+    F[templates/property_report.html] --> E
+    E --> G[Property HTML and source-facts JSON]
+```
+
+The city property dictionary's tract field has an older geographic vintage. The two branches are not yet joined. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
 
 ## Trace one record
 
@@ -81,6 +95,12 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `download_properties.py` | `load_snapshot` | Resolve and verify the latest completed local property/sales snapshot. |
 | `download_properties.py` | `download` | Save a checked immutable snapshot and advance its latest pointer only on success. |
 | `download_properties.py` | `main` | Select a source, refresh options, and progress output. |
+| `property_lookup.py` | `search_properties` | Return address candidates and their total count without silently selecting a parcel. |
+| `property_lookup.py` | `find_property` | Require exactly one property record for a parcel ID. |
+| `property_lookup.py` | `recorded_sales` | Keep matching sales rows, validate their year, and sort by date/API row ID. |
+| `property_lookup.py` | `number_label` | Format recorded numbers and label missing or unestablished values. |
+| `property_lookup.py` | `build_report` | Verify snapshots and produce one escaped HTML report plus source-facts JSON. |
+| `property_lookup.py` | `main` | Run address search or parcel report mode from CLI options. |
 
 Each file has its own `main`. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -125,7 +145,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 39 tests across seven modules:
+The current suite has 44 tests across eight modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -134,6 +154,7 @@ The current suite has 39 tests across seven modules:
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
 - `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
+- `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, and report provenance.
 
 On Windows:
 
@@ -182,5 +203,7 @@ Rerun preparation, summarization, join, and builder. Review exclusions and recon
 ## Reading and experimenting
 
 Run the unchanged pipeline and find its outputs. Read `hmda.py` and calculate the 22-decision example by hand. Read preparation and aggregation alongside their tests. Learn the ID join before geographic rendering. Then edit a template sentence and rebuild.
+
+For the new property feature, read the field contracts in `property_sources.py`, follow ordered pages through `download_properties.py`, and inspect a local snapshot's audit. Compare its source modification date, retrieval date, and assessment-year counts. Then trace address search to a chosen taxkey in `property_lookup.py` and compare the HTML with its accompanying raw-facts JSON. The [source audit](property-data.md) explains incomplete fields and unmatched sales. To practice a presentation-only change, edit `templates/property_report.html` and rerun lookup for the same parcel.
 
 Use a small experiment branch, for example `git switch -c codex/try-map-colors`. Review `git diff` and `git status`, commit understood changes with short lowercase messages, and push after two or three commits. You can make useful changes before learning every dependency's internals.
