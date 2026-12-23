@@ -22,6 +22,9 @@ def validate_report(report):
     """Check the parcel, period, source identities, accounting, and displayed review agree."""
     try:
         require(report['format_version'] == 2, 'Rebuild a current format-version-2 property report first')
+        require(isinstance(report['report_sha256'], str) and re.fullmatch('[0-9a-f]{64}', report['report_sha256']), 'Property HTML identity is missing or invalid')
+        require(isinstance(report['generated_at_utc'], str) and datetime.fromisoformat(report['generated_at_utc']).utcoffset() is not None,
+                'Property report generation time must include its timezone')
         key = normalize_taxkey(report['taxkey'])
         require(key == report['taxkey'] == report['property']['TAXKEY'], 'Report parcel identities disagree')
         period, comparisons, review = report['sales_period'], report['comparison_homes'], report['comparison_review']

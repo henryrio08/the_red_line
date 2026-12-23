@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence packet · $address | The Red Line</title>
+  <style>
+    :root { color-scheme:light; --ink:#282d2c; --muted:#606962; --line:#d6d9cf; --red:#a13c35; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#f5f3ed; font:15px/1.55 system-ui,sans-serif; }
+    main,header,footer { max-width:940px; margin:auto; padding:24px 30px; }
+    header { border-bottom:3px solid var(--red); display:flex; justify-content:space-between; gap:12px; }
+    .brand { font-size:21px; font-weight:800; letter-spacing:-.04em; }
+    .eyebrow,.note { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:12px; letter-spacing:.1em; }
+    h1 { font:500 clamp(30px,5vw,48px)/1.15 Georgia,serif; margin:14px 0; }
+    h2 { font:500 25px/1.25 Georgia,serif; margin:0 0 14px; }
+    h3 { font-size:17px; margin:0 0 10px; } p { margin:9px 0 14px; }
+    a { color:#85332e; text-underline-offset:3px; overflow-wrap:anywhere; }
+    a:focus-visible { outline:3px solid var(--red); outline-offset:4px; }
+    nav { display:flex; flex-wrap:wrap; gap:10px 24px; margin:20px 0; }
+    section { border-top:1px solid var(--line); padding:23px 0; }
+    dl { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; }
+    dl div { padding:10px 0; border-bottom:1px solid var(--line); }
+    dt { color:var(--muted); font-size:13px; } dd { margin:3px 0; font-weight:600; }
+    .coverage { background:#eaece4; padding:16px 20px; margin:20px 0; border-left:3px solid var(--red); }
+    .comparison { padding:18px 0; border-bottom:1px solid var(--line); }
+    .comparison p,.record-issues { font-size:14px; } .note { font-size:13px; }
+    .record-issues { padding-left:22px; }
+    .history-card { margin:20px 0; } .history-card h3 { margin-top:8px; }
+    .history-citations { padding-left:20px; font-size:13px; }
+    .observation { margin-bottom:20px; } ol,ul { padding-left:24px; } li { margin:8px 0; }
+    .table-scroll { overflow-x:auto; }
+    table { border-collapse:collapse; width:100%; font-size:12px; }
+    caption { text-align:left; font-weight:600; margin:8px 0; }
+    th,td { text-align:left; vertical-align:top; padding:10px 8px; border-bottom:1px solid var(--line); }
+    footer { border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+    main,footer,.comparison,.observation,td,dd { overflow-wrap:anywhere; }
+    @media(max-width:600px) { main,header,footer { padding:20px; } header { flex-direction:column; } dl { grid-template-columns:1fr; } }
+    @page { size:letter; margin:.6in; }
+    @media print {
+      body { background:white; font-size:10pt; line-height:1.4; }
+      main,header,footer { max-width:none; padding:10px 0; }
+      header { padding-top:0; } h1 { font-size:25pt; } h2 { font-size:17pt; } h3 { font-size:12pt; }
+      section { padding:15px 0; } .comparison p,.record-issues,.note { font-size:9pt; }
+      nav,.screen-only { display:none; } .comparison,.history-card,.observation { break-inside:avoid; }
+      h2,h3 { break-after:avoid; } .table-scroll { overflow:visible; }
+      th,td { padding:7px 5px; } a { color:inherit; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="brand">the red line</div><div class="eyebrow">Evidence packet · City of Milwaukee</div></header>
+  <main>
+    <div class="eyebrow">Parcel $taxkey · selected sales year $sales_year</div>
+    <h1>$address</h1>
+    <p><strong>$purpose_label:</strong> $purpose</p>
+    <p class="note">This packet organizes recorded facts and open questions for informed review. It provides no estimated fair value, price adjustment, or finding of individual discrimination.</p>
+    <nav aria-label="Supporting files"><a href="$source_html">Full property report</a><a href="$source_json" download>Complete source facts and audit</a><a href="manifest.json">File manifest</a></nav>
+    <p class="note screen-only">Use your browser's Print / Save as PDF command for this summary. Keep the supporting files with it. Extract the ZIP before opening its links.</p>
+    <section aria-labelledby="facts-title"><h2 id="facts-title">Recorded subject facts</h2>
+      <p class="note">Assessment is a recorded tax assessment with its own year. Condition: not established.</p>
+      <dl>$facts</dl>
+      <h3>Subject sales in $sales_year</h3>$sales
+      <div class="coverage"><strong>$coverage_kind</strong><p>$source_count source rows; raw observed dates $date_start through $date_end. Latest nonfuture sale date: $usable_end.</p>
+      <p>Future-dated source rows: $future_count, retained in the audit and excluded from events/comparison eligibility using the retrieval cutoff $cutoff. The latest date does not establish completeness through that date.</p></div>
+    </section>
+    <section aria-labelledby="comparison-title"><h2 id="comparison-title">Comparison evidence · $sales_year</h2><p>$selection</p>
+      <p class="note">$method</p><p class="note">Current MPROP characteristics do not establish sale-date condition. Location suitability, renovations, style, and amenities need dated review.</p>$comparisons
+    </section>
+    <section aria-labelledby="history-title"><h2 id="history-title">Historical context and coverage</h2>$history
+      <p class="note">Historical grades document discriminatory evaluations; they do not rate today's residents, home quality, or this property's value. Geographic overlap does not establish the cause of an individual valuation.</p>
+      <p class="note">Historical spatial data: Robert K. Nelson, LaDale Winling, et al., Mapping Inequality, University of Richmond Digital Scholarship Lab, CC BY-NC 2.5. Preserve the noncommercial license and credit. Parcel geometry: Milwaukee DOA.ITMD.GIS.</p>
+    </section>
+    <section aria-labelledby="notes-title"><h2 id="notes-title">Supplied observations</h2>$notes</section>
+    <section aria-labelledby="questions-title"><h2 id="questions-title">Questions and evidence still needed</h2><ol>$questions</ol>
+      <p class="note">These questions remain open. Notes do not change the source records, physical ranking, or unverified condition status.</p>
+    </section>
+    <section aria-labelledby="sources-title"><h2 id="sources-title">Sources and dates</h2>
+      <div class="table-scroll" role="region" aria-label="Source dates" tabindex="0"><table><caption>Source modification or geometry date, separate from our retrieval</caption><thead><tr><th scope="col">Source</th><th scope="col">Source date (geometry dates UTC)</th><th scope="col">Retrieved (UTC)</th></tr></thead><tbody>$source_rows</tbody></table></div>
+      <p class="note">$review_citations. City property/sales catalogs identify Creative Commons Attribution without a specified version. Source versions, checksums, full candidate pools and record checks remain in the accompanying audit.</p>
+      <p class="note">The manifest identifies the exported files by checksum. This detects file mismatches; it does not authenticate publishers or verify supplied observations.</p>
+    </section>
+  </main>
+  <footer>Packet prepared (UTC): $generated<br>Frozen property report generated (UTC): $source_generated<br>The Red Line · Recorded evidence for informed review</footer>
+</body>
+</html>
