@@ -312,3 +312,17 @@ The downloader's terminal summary also distinguishes the raw maximum date from t
 ## Location and condition source review: [docs/location-condition.md](location-condition.md)
 
 The source audit establishes which observations this next layer can honestly show. MPROP has no verified maintenance/interior-condition measure, and its legacy violation/raze fields are documented as unmaintained. We therefore keep condition unresolved and review evidence gaps explicitly. Exact parcel geometry can support approximate centroid distances, while sale/current fields can expose recorded disagreements. Neither changes comparison rank or price. These contracts are written before implementation so later calculations and labels have a stated meaning.
+
+## Review calculations: [src/comparison_review.py](../src/comparison_review.py)
+
+`parcel_location` loads an already verified exact-taxkey polygon snapshot and projects it into EPSG:26916. It uses the entire feature's centroid, including multipart geometry. Missing preparation, zero matches, and multiple features are separate states. Corruption and invalid shapes raise errors. Source versions, geometry timestamps, retrieval dates, and checksums remain attached to every computed point.
+
+`record_checks` compares sale-file construction year, units, bedrooms, and full/half baths with their current MPROP counterparts using finite integer parsing. It retains raw values and distinguishes agreement, disagreement, and unresolved inputs. Zero half baths remains a usable recorded count; unknown text never becomes zero. Building and finished area are deliberately excluded because their definitions differ.
+
+`build_review` processes only displayed candidates and returns a separate review object with straight-line centroid distances, record checks, source identities, questions for dated condition/location evidence, and software versions. It never modifies the comparison pool, eligibility, prices, ranks, or display flags. Condition is explicitly not established, even when all checked records agree.
+
+## Geometry preparation: [src/prepare_comparison_locations.py](../src/prepare_comparison_locations.py)
+
+`main` loads the explicitly selected year and rule file, rebuilds physical comparisons, checks their hashes against verified property/sales snapshots, and invokes `prepare_locations`. That helper obtains only the subject and displayed candidates, reusing the existing `download_parcel` cache and integrity checks. No archival download is required. Each parcel is saved atomically and independently; if a later query fails, earlier verified parcels remain available. `--refresh` keeps older versions. Rebuild the report after preparation; ordinary report generation stays offline.
+
+Eight checks in [test_comparison_review.py](../tests/test_comparison_review.py) cover an independently checked geodesic distance, full multipart centroids, actual zero distance, missing/absent/ambiguous geometry, corrupt caches, raw record disagreements and unknowns, displayed-only preparation, source provenance, and unchanged comparison selection.
