@@ -52,6 +52,19 @@ class PropertySourceTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 read_resource("mprop", lambda action, params: data)
 
+    def test_newer_resources_keep_their_own_schema_and_reporting_year(self):
+        for year in (2025,2026):
+            name = f'sales_{year}'
+            data = catalog()
+            data['resources'][0].update(id=SOURCES[name]['resource_id'],name=str(year))
+            result = read_resource(name,lambda action,params:data)
+            self.assertEqual(result['sales_year'],year)
+            self.assertIn('SoldasVacantFlag',result['fields'])
+            self.assertNotIn('SoldAsVacantLand',result['fields'])
+            data['resources'][0]['name'] = '2024'
+            with self.assertRaises(ValueError):
+                read_resource(name,lambda action,params:data)
+
 
 if __name__ == "__main__":
     unittest.main()

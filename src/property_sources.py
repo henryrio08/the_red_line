@@ -20,6 +20,8 @@ SALES_FIELDS = (
     "FinishedSqft", "SoldAsVacantLand", "Units", "Bdrms", "Fbath", "Hbath",
     "Lotsize", "Sale_date", "Sale_price",
 )
+NEWER_SALES_FIELDS = tuple("SoldasVacantFlag" if field == "SoldAsVacantLand" else field for field in SALES_FIELDS)
+SUPPORTED_SALES_YEARS = (2024, 2025, 2026)
 SOURCES = {
     "mprop": {
         "package": "mprop", "resource_id": "0a2c7f31-cd15-4151-8222-09dd57d5f16d",
@@ -28,6 +30,17 @@ SOURCES = {
     "sales_2024": {
         "package": "property-sales-data", "resource_id": "01651dab-2be7-40c6-a9d6-31254fe02e29",
         "fields": SALES_FIELDS, "taxkey_field": "taxkey", "frequency": "Yearly (catalog label)",
+        "sales_year": 2024, "vacant_field": "SoldAsVacantLand", "vacant_codes": {"N": "N", "Y": "Y"},
+    },
+    "sales_2025": {
+        "package": "property-sales-data", "resource_id": "1f2dbf65-3ff9-49a2-a9ef-eb0b6c503017",
+        "fields": NEWER_SALES_FIELDS, "taxkey_field": "taxkey", "frequency": "Yearly (catalog label)",
+        "sales_year": 2025, "vacant_field": "SoldasVacantFlag", "vacant_codes": {"0": "N", "1": "Y"},
+    },
+    "sales_2026": {
+        "package": "property-sales-data", "resource_id": "f4b2cf5c-8a7d-4299-bc3b-b2d976c80fc5",
+        "fields": NEWER_SALES_FIELDS, "taxkey_field": "taxkey", "frequency": "Yearly (catalog label)",
+        "sales_year": 2026, "vacant_field": "SoldasVacantFlag", "vacant_codes": {"0": "N", "1": "Y"},
     },
 }
 
@@ -56,6 +69,8 @@ def read_resource(name, fetch=fetch_action):
     if len(matches) != 1:
         raise ValueError(f"The catalog does not identify exactly one {name} resource")
     resource = matches[0]
+    if definition.get("sales_year") is not None and str(resource.get("name", "")).strip() != str(definition["sales_year"]):
+        raise ValueError("The pinned sales resource no longer matches its reporting-year label")
     if (resource.get("datastore_active") is not True
             or resource.get("datastore_contains_all_records_of_source_file") is not True):
         raise ValueError("The public datastore is not marked as a complete source-file copy")
@@ -73,6 +88,7 @@ def read_resource(name, fetch=fetch_action):
         "license_id": package["license_id"], "license_title": package.get("license_title"),
         "license_url": package.get("license_url"), "catalog_update_frequency": definition["frequency"],
         "source_title": package.get("title"), "fields": list(definition["fields"]),
+        "sales_year": definition.get("sales_year"),
     }
 
 

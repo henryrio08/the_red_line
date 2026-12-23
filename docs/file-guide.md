@@ -2,6 +2,8 @@
 
 This is the reading guide for the code completed so far. It explains the purpose, main steps, and reason for each file. The assistant now implements files and saves explanations here; the user can review the changes at their own pace.
 
+The newer-sales work extends `property_sources.py` with pinned 2025/2026 resources and their own raw field contract. Those years use `SoldasVacantFlag` rather than 2024's `SoldAsVacantLand`; no download column is silently renamed. `read_resource` also verifies the catalog's year label. The source tests now include each newer schema and rejection of a mismatched reporting-year label. See [the newer-sales notes](newer-sales.md).
+
 ## Comparison settings: [content/comparison_rules.json](../content/comparison_rules.json)
 
 This file records the first comparison method's scope, version, physical tolerances, ranking order, repeated-sale rule, and six-home display limit. The cohort covers one-unit residential parcels with selected 2024 sales across the City of Milwaukee. These are declared project settings, not calibrated appraisal adjustments. Separating them from code lets the user inspect and experiment with numeric windows while preserving a record of exactly which settings generated a report. The [comparison method notes](comparison-method.md) explain the definitions and timing limits.
