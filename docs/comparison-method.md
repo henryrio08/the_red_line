@@ -39,7 +39,7 @@ Parcel `3610133100` has commercial assessment class `2`, so the comparison state
 
 Half-bath zero is permitted as a recorded count; the app cannot establish that every zero is a measured absence. Structural-field reliability and post-sale changes remain review limits. The default lexicographic hierarchy can rank an exact area match with a larger age difference ahead of a nearly equal area match with a smaller age difference. The rule is disclosed so this tradeoff can be examined.
 
-The full suite has 94 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.
+The full suite has 109 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.
 
 ## Annual extension
 
@@ -56,3 +56,7 @@ The displayed set now has a separate [location/condition review](location-condit
 Five sale/current fields are checked for agreement, disagreement, or unresolved inputs. They establish neither condition nor renovation. Sale style remains a raw source description; building and finished-area measures remain separate. The subject and every displayed candidate retain an explicit not-established condition status with questions for dated evidence. The public MPROP file supplies no verified interior/maintenance measure, and legacy violation/raze fields are documented as unmaintained.
 
 On the reference 2026 subject, all six distances are available (approximately 4.50–13.51 miles), and two homes have one differing recorded field each. Original candidate counts and order remain unchanged across all three periods. These facts help identify further review needs; they do not establish suitability for a particular valuation.
+
+## Packet selection
+
+The [evidence exporter](evidence-packet.md) preserves the original displayed set and order by default. Explicit subsets are limited to displayed parcels and disclose omitted displayed taxkeys. Full original HTML/JSON and the entire physical pool remain in the bundle; selecting a summary subset does not rerun matching or produce a valuation. Optional supplied notes are distinct from source facts and do not change any physical rank or inferred-condition status.

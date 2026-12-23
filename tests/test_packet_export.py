@@ -74,6 +74,8 @@ class PacketExportTests(unittest.TestCase):
         self.assertIn('&lt;script&gt;', markup)
         self.assertIn('User-supplied observations — unverified', markup)
         self.assertIn('current observation (as supplied)', markup)
+        self.assertNotIn('This report does not save new observations.', markup)
+        self.assertIn('Supplied notes remain unverified', markup)
         self.assertNotIn('href="javascript:', markup)
         self.assertEqual((summary.parent/'user_notes.json').read_bytes(), path.read_bytes())
         manifest = json.loads((summary.parent/'manifest.json').read_text())

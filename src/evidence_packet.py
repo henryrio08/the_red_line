@@ -8,7 +8,7 @@ import re
 from datetime import date, datetime, timezone
 
 from comparison_review import METERS_PER_MILE, REVIEW_CRS, record_checks
-from property_sources import normalize_taxkey
+from property_sources import SOURCES, normalize_taxkey
 from sales_periods import sales_definition
 
 
@@ -38,9 +38,11 @@ def validate_report(report):
         require(set(sources) == {'mprop', f'sales_{year}'}, 'Report has mismatched annual source identities')
         for name, source in sources.items():
             require(source['dataset'] == name, 'Source dataset label does not match selected period')
+            require(source['resource_id'] == SOURCES[name]['resource_id'], 'Source resource does not match the pinned dataset')
             require(isinstance(source['csv_sha256'], str) and re.fullmatch('[0-9a-f]{64}', source['csv_sha256']),
                     'Source CSV identity is missing or invalid')
         inputs = comparisons['inputs']
+        require(isinstance(inputs['rules_sha256'], str) and re.fullmatch('[0-9a-f]{64}', inputs['rules_sha256']), 'Comparison rule identity is missing or invalid')
         require(inputs['mprop_csv_sha256'] == sources['mprop']['csv_sha256']
                 and inputs['sales_csv_sha256'] == sources[f'sales_{year}']['csv_sha256']
                 and review['inputs'] == inputs, 'Comparison/review input identities disagree')
@@ -160,7 +162,10 @@ def packet_data(report, selected, omitted, notes=None):
         'comparison_status': report['comparison_homes']['status'], 'rules': report['comparison_homes']['rules'],
         'subject_features': report['comparison_homes']['subject_features'],
         'subject_location': review['subject_location'], 'history': report['neighborhood_history'],
-        'questions': review['questions'], 'record_sources': report['sources'], 'review_sources': review['sources'],
+        'questions': [question.replace('This report does not save new observations.',
+                                      'Supplied notes remain unverified and do not update the source records.')
+                      for question in review['questions']],
+        'record_sources': report['sources'], 'review_sources': review['sources'],
         'notes': notes, 'notes_status': 'user_supplied_unverified' if notes else 'not_supplied',
         'source_generated_at_utc': report['generated_at_utc'],
     })

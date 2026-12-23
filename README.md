@@ -153,7 +153,7 @@ The first cohort supports one-unit residential parcels with usable physical inpu
 
 Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
 
-Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 94 tests.
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 109 tests.
 
 ## Newer sales periods
 
@@ -183,6 +183,20 @@ Start-Process .\reports\property_0730430000_sales_2026.html
 Each card now shows approximate straight-line parcel-center distance, a condition status, and checks between sale-file and current physical records. Distances describe location without changing the physical rank. Current and sale-era condition remain unverified; the selected sources cannot establish maintenance, renovation quality, or interior condition. The report supplies a printable checklist for dated evidence and flags differing or unresolved recorded facts.
 
 Geometry uses the existing local cache. Missing, absent, ambiguous, and corrupt geometry remain distinct; report generation itself makes no network requests. `--refresh` on preparation obtains new parcel versions while keeping old ones. The added `comparison_review` JSON retains geometry source dates/checksums, calculated centers/distances, raw record checks, selected year, and comparison-input identities. Open desired location details before printing. See [review source/method notes](docs/location-condition.md).
+
+## Export an evidence packet
+
+Build a property report first. Export that exact report as a concise summary and portable ZIP:
+
+```powershell
+.\.venv\Scripts\python.exe src\build_evidence_packet.py --report .\reports\property_0730430000_sales_2026.json
+```
+
+The command prints the summary and ZIP paths under `reports/evidence_packets/evidence_TAXKEY_sales_YEAR_TIMESTAMP/`. Open `packet.html`, or extract `packet.zip` and open the extracted summary. Browser Print / Save as PDF prints the summary; keep its supporting files alongside it. The exporter does not generate a PDF automatically.
+
+The summary includes facts, the recorded assessment year, selected sales and coverage limits, comparisons, distances, disagreements, scoped history, evidence questions, and source dates. The ZIP retains the full original report/audit byte for byte, plus a file manifest and reading instructions. It displays offline and never refreshes sources or submits anything.
+
+Default selection includes every displayed comparison. Repeat `--comparison-taxkey TAXKEY` to request a displayed subset; original ranks and omitted displayed keys remain visible, while the full pool stays in the audit. `--notes PATH` adds explicitly supplied dated/reference notes as unverified observations. Start from `content/evidence_notes.example.json`, edit the subject/year, and keep working notes under ignored `data/raw/evidence_notes/`. Read [packet instructions and notes schema](docs/evidence-packet.md) before adding observations.
 
 ## Project layout
 
@@ -215,4 +229,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. The newer sales periods are verified and available separately. Approximate location distances and recorded-fact review are implemented. Next: collect dated condition evidence and shape a focused evidence packet before advancing valuation research.
+Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. The newer sales periods are verified and available separately. Approximate location distances and recorded-fact review are implemented. Evidence packets now preserve the complete audit and accept optional unverified dated notes. Next: review a packet with dated evidence and refine its usefulness before advancing valuation research.

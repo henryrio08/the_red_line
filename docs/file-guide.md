@@ -114,7 +114,7 @@ CSS uses four highlight cards on a wide screen, two on a narrow screen, and stac
 
 ## Lookup checks: [tests/test_property_lookup.py](../tests/test_property_lookup.py)
 
-Nine tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 94 tests.
+Nine tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 109 tests.
 
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
@@ -301,13 +301,13 @@ The downloader stores this profile before publishing a completed snapshot. `load
 
 The template now labels the selected year throughout and adds a coverage section showing the published row count, raw observed date endpoints, latest nonfuture date, and excluded future-row count. Source modification and retrieval dates remain separately labeled. Newer reports use `property_TAXKEY_sales_YEAR.html/.json`; 2024 retains `property_TAXKEY.html/.json`. This allows multiple periods to coexist without overwriting the baseline.
 
-JSON format version 2 replaces the old fixed `sales_2024` array with `sales`, adds `sales_period`, and names the actual annual source inside `sources`. The `sales` array excludes future entries; their identities remain in the coverage audit and original source CSV. Consumers must check `format_version` and `sales_period.reporting_year`. Two additional report tests protect selected-source isolation, filenames, raw flags, anomaly exclusion, coverage text, source/checksum identity, and preservation of existing reports when the chosen year is absent. The annual-sales checkpoint passed 81 tests; the current suite passes 94 across fifteen modules.
+JSON format version 2 replaces the old fixed `sales_2024` array with `sales`, adds `sales_period`, and names the actual annual source inside `sources`. The `sales` array excludes future entries; their identities remain in the coverage audit and original source CSV. Consumers must check `format_version` and `sales_period.reporting_year`. Two additional report tests protect selected-source isolation, filenames, raw flags, anomaly exclusion, coverage text, source/checksum identity, and preservation of existing reports when the chosen year is absent. The annual-sales checkpoint passed 81 tests; the current suite passes 109 across seventeen modules.
 
 ## Final newer-sales verification
 
 At the annual-sales checkpoint, all 81 tests passed. Real report generation preserves the original 777 eligible 2024 sale rows / 759 other parcels and produces 773 / 755 for 2025 and 585 / 575 for 2026, with six displayed in each period. The 2026 commercial report retains its unsupported comparison state and history. Browser checks verified separate 2024/2025/2026 labels and counts, visible 2026 coverage/anomaly notes, expanded rules/accounting, and the year-specific JSON target. The 2026 report had no horizontal page overflow at 390 pixels and no captured console warnings/errors. The viewport was restored afterward.
 
-The downloader's terminal summary also distinguishes the raw maximum date from the latest nonfuture date and prints the future-row count. This keeps the command-line freshness summary consistent with the report. The current learning guide inventories all 81 top-level source functions. README, plan, source/method notes, data notes, and Windows checkpoint now describe the same annual workflow and JSON version.
+The downloader's terminal summary also distinguishes the raw maximum date from the latest nonfuture date and prints the future-row count. This keeps the command-line freshness summary consistent with the report. The current learning guide inventories all 94 top-level source functions. README, plan, source/method notes, data notes, and Windows checkpoint now describe the same annual workflow and JSON version.
 
 ## Location and condition source review: [docs/location-condition.md](location-condition.md)
 
@@ -335,7 +335,7 @@ Eight checks in [test_comparison_review.py](../tests/test_comparison_review.py) 
 
 `comparison_view.py` accepts an optional review object and attaches its items by exact taxkey to displayed cards. The physical ranking and source-selection module remain unchanged. `property_lookup.py` builds this review from local geometry, saves it as additive `comparison_review` in JSON format version 2, and renders the overview. `property_report.html` adds the section and compact card details, preserving scrollable tables and existing responsive styles. Geometry source versions/checksums, metric centroid coordinates, raw record checks, questions, selected year and comparison-input hashes are retained in JSON.
 
-An additional report integration test verifies geometry provenance and that a corrupt prepared cache leaves the previous HTML/JSON bytes unchanged. The selected-year test also checks the review's year and input hashes against the underlying comparisons. All 94 tests pass across fifteen modules.
+An additional report integration test verifies geometry provenance and that a corrupt prepared cache leaves the previous HTML/JSON bytes unchanged. The selected-year test also checks the review's year and input hashes against the underlying comparisons. The review checkpoint passed 94 tests; the current suite passes 109 across seventeen modules.
 
 ## Location and condition verification
 
@@ -370,3 +370,11 @@ Eight tests in [test_evidence_packet.py](../tests/test_evidence_packet.py) cover
 Exports use a temporary staging directory, verify every archive member and manifest entry, then rename the complete directory into a new timestamped destination. Previous exports remain intact. `packet.zip` contains all packet files except itself; the manifest excludes itself and the ZIP to avoid circular file identities. `main` exposes `--report`, repeatable `--comparison-taxkey`, optional `--notes`, and `--output-dir`. No network or source refresh occurs.
 
 Seven checks in [test_packet_export.py](../tests/test_packet_export.py) cover ZIP extraction and relative links, manifest reconciliation, exact original bytes, explicit subset omissions/original rank, escaped unverified notes, failed-render/invalid-notes preservation, archive-failure cleanup, versioned exports, unsupported subjects, and safe citation links. The complete suite now passes 109 tests across seventeen modules.
+
+## Evidence packet verification and learning checkpoint
+
+All 109 tests pass across seventeen modules. Complete real exports succeeded for 2024, 2025 and 2026 plus the commercial subject. Archive members, byte lengths, file identities, exact source copies, and unchanged source files reconciled for each export. The reference 2026 summary includes six comparisons; an explicit one-home subset retains rank three and lists all five omissions while shipping the full original audit.
+
+Browser checks verified the full-report relative link, coverage/future-date labels, six comparison summaries, the rank-three record disagreement, historical scope/credit, supplied-note wording, and distinct source/geometry/archive/context-check dates. The final layout has ten source rows and no page overflow at 390 pixels. Packet-specific checklist wording accepts supplied unverified notes without claiming to update the original report. The viewport was restored after checks.
+
+README, plan, data notes, source/method notes, Windows checkpoint, and learning guide now describe the implemented export and optional notes schema. The learning inventory covers all 94 top-level source functions. No new libraries, API keys, environment file, automatic PDF generator, browser note editor, or submission service were introduced. Generated packets and working notes remain ignored local files.

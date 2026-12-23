@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with location/condition review and explicitly selected 2024, 2025, or 2026 sales. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
+Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with location/condition review and explicitly selected 2024, 2025, or 2026 sales. Evidence packets now export a focused summary, complete original report/audit, and optional unverified dated notes. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -54,6 +54,10 @@ flowchart LR
     M --> W
     W --> X[review_view.py: disclosures and evidence questions]
     X --> E
+    G --> EP[build_evidence_packet.py: validate frozen report and package]
+    EN[Optional local notes JSON] --> EP
+    EP --> EV[packet_view.py and evidence_packet.html]
+    EV --> EO[Printable summary and portable ZIP with full audit]
 ```
 
 The city property dictionary's tract field has an older geographic vintage. Property history therefore uses the exact taxkey's parcel polygon directly against the 1937 archival polygons. It is not joined to the county lending tracts. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
@@ -158,6 +162,19 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `review_view.py` | `render_location_source` | Show source states, geometry dates, retrieval times and versions. |
 | `review_view.py` | `render_candidate_review` | Render approximate distance, raw record checks, and explicit unresolved condition. |
 | `review_view.py` | `render_review_overview` | Present the subject's unresolved condition and printable questions for sourced evidence. |
+| `evidence_packet.py` | `require` | Raise readable validation errors before an export is published. |
+| `evidence_packet.py` | `validate_report` | Reconcile report identity, year, source/audit counts, displayed review, condition labels, and distance inputs. |
+| `evidence_packet.py` | `read_report` | Freeze exact original HTML/JSON bytes and verify their pair/filename identity. |
+| `evidence_packet.py` | `select_comparisons` | Keep all displayed homes or an explicit ordered subset with disclosed omissions. |
+| `evidence_packet.py` | `load_notes` | Check bounded dated/referenced notes as unverified data without following references. |
+| `evidence_packet.py` | `packet_data` | Copy organized evidence, notes, questions and selections without mutating the frozen report. |
+| `packet_view.py` | `source_link` | Render safe web citations and escape other references as plain text. |
+| `packet_view.py` | `render_packet_comparison` | Keep original rank, recorded sale, physical differences, location and review questions together. |
+| `packet_view.py` | `render_packet_history` | Preserve historical scope, coverage, prose and safe citations. |
+| `packet_view.py` | `render_packet_notes` | Distinguish supplied observations and their dates/references from recorded city facts. |
+| `packet_view.py` | `render_packet` | Fill an offline print summary with explicit coverage, omissions, evidence questions and source dates. |
+| `build_evidence_packet.py` | `build_packet` | Stage and verify a complete versioned folder/ZIP with exact source files and manifest. |
+| `build_evidence_packet.py` | `main` | Parse report/subset/notes/output options and print the resulting paths. |
 
 Executable scripts have a `main`; shared helper modules do not. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -202,7 +219,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 94 tests across fifteen modules:
+The current suite has 109 tests across seventeen modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -219,6 +236,8 @@ The current suite has 94 tests across fifteen modules:
 - `test_comparison_view.py`: readable differences and dates, escaped addresses, distinct unavailable/no-match views, and visibility of source measures and repeated sales.
 - `test_comparison_review.py`: independent distance check, multipart centroids, missing/ambiguous/corrupt geometry, source identities, record disagreements, displayed-only scope, and unchanged ranking.
 - `test_review_view.py`: unresolved condition/location states, raw-value escaping, distance rounding, evidence checklist, and geometry timestamps.
+- `test_evidence_packet.py`: matching frozen report pairs, consistent identities/accounting, subset disclosure, immutable inputs, note schema/context, and unsupported subjects.
+- `test_packet_export.py`: exact source copies, ZIP extraction/manifest identities, safe relative links, escaped unverified notes, versioned exports, and preserving older packets on failure.
 
 On Windows:
 
@@ -319,3 +338,15 @@ Longitude and latitude are angles, not meters. `Transformer` projects each compl
 The report's additive `comparison_review` object contains displayed candidates only. `comparison_homes` still contains the complete ranked pool. Both record the same input hashes and selected year. Review construction leaves the selection object untouched, so geometry preparation cannot change the chosen homes or their physical order. Missing geometry yields an unavailable distance; a corrupt prepared snapshot stops the rebuild before replacing the previous report.
 
 To practice, use a temporary geometry directory and rebuild with `--history-dir PATH`: unavailable location should remain distinct from a measured zero distance. Run preparation with that same directory, then rebuild and inspect the source dates/checksums. Change a synthetic sale bedroom count in a test and inspect the recorded disagreement without introducing a condition score. To add actual condition evidence later, design attributable observation dates and source references first; the current printable checklist does not save observations.
+
+## Learn the evidence export
+
+Read [packet instructions](evidence-packet.md), then `evidence_packet.py`, `packet_view.py`, the packet template, and `build_evidence_packet.py`. This branch starts with an already generated report rather than raw city data. Exporting is a frozen copy: it does not download new sources, pick a different year, or rerank candidates.
+
+`read_bytes` captures the original HTML/JSON. Their checksum pair, selected year, source identities, comparison accounting and review references must agree. `select_comparisons` restricts optional choices to the displayed set and filters in original physical order; omitted keys remain visible. `packet_data` uses `deepcopy` so packet-specific organization cannot mutate the source audit. Questions use packet wording for supplied notes while the original report's bytes remain unchanged.
+
+Optional notes are a separate schema with observation date, time context, reference and parcel. The code checks their structure and dates, not whether their claims are true. HTML escaping makes supplied statements/references text, never executable page code. Source citations accept HTTP/HTTPS only. Notes do not update property records or resolve condition. The packet includes their original bytes when explicitly supplied.
+
+`build_packet` creates files in temporary staging. A manifest records byte counts/checksums, and `ZipFile` bundles exact original supporting files plus the rendered summary and instructions. Archive members are read back and reconciled before one complete directory is renamed into place. The manifest and ZIP cannot include their own file identities without a circular dependency, so the manifest explicitly excludes both. Checksums identify files; they do not prove publisher authenticity.
+
+To practice, export all displayed comparisons, then request just the third using `--comparison-taxkey`. Its physical rank should still be three and all omissions should be listed. Extract the ZIP into another directory and open `packet.html`: relative links should reach the unchanged original report/audit. Try a synthetic note with a future date or another parcel ID and confirm export fails without replacing old packets. Read the valid-notes tests before supplying real observations. No PDF library is involved; the browser's print controls produce a PDF when requested locally.

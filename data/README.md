@@ -96,3 +96,9 @@ Regenerated property JSON uses format version 2 with `sales`, `sales_period`, an
 `prepare_comparison_locations.py --taxkey TEN_DIGIT_ID --sales-year 2026` derives the displayed comparisons from verified source/rule inputs and downloads exact parcel polygons for that set plus the subject. It reuses the existing `data/raw/history_snapshots/parcels/` cache, including parcel data previously prepared for history. No new data dependency or API key is needed. Match `--history-dir`, year, and any custom rules with report generation.
 
 Only prepared local geometry is read by the report builder. Geometry checksums, version IDs, source timestamps, retrieval times, centroid method, and descriptive distances are retained in `comparison_review`; the actual geometry remains in ignored snapshots. Record checks retain original sale/current values. Condition observations are not collected or saved by this feature. See [review notes](../docs/location-condition.md).
+
+## Local evidence exports and notes
+
+`build_evidence_packet.py --report reports/property_TAXKEY_sales_YEAR.json` consumes a completed report pair without refreshing any sources. For the default 2024 report, use its original `property_TAXKEY.json` filename. Versioned output folders and portable ZIPs live under ignored `reports/evidence_packets/`.
+
+The ZIP includes the focused summary, complete original HTML/JSON, manifest, reading instructions, and optional explicitly supplied notes. It does not include bulk raw city CSVs or geometry files; their identities/provenance remain in the original audit. `content/evidence_notes.example.json` is an empty invented-ID example; put working notes under ignored `data/raw/evidence_notes/`, update the subject/year, and follow [the notes schema](../docs/evidence-packet.md). Notes are unverified, and references/attachments are not fetched.

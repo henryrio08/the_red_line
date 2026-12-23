@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from evidence_packet import load_notes, packet_data, read_report, select_comparisons, validate_report
 from hmda import file_sha256
 from property_lookup import build_report
-from property_sources import PROPERTY_FIELDS
+from property_sources import PROPERTY_FIELDS, SOURCES
 from sales_periods import sales_definition
 from test_comparison_homes import home, sale
 from test_property_lookup import write_csv
@@ -35,7 +35,7 @@ def fixture_report(root, year=2026, unsupported=False):
     write_csv(sales, sales_definition(year)['fields'], rows)
     def snapshot(name, unused):
         path = properties if name == 'mprop' else sales
-        return path, {'dataset': name, 'snapshot_id': 'invented-'+name, 'resource_last_modified': '2026-12-01',
+        return path, {'dataset': name, 'resource_id': SOURCES[name]['resource_id'], 'snapshot_id': 'invented-'+name, 'resource_last_modified': '2026-12-01',
                       'retrieved_at_utc': '2026-12-23T10:00:00+00:00', 'csv_sha256': file_sha256(path),
                       'row_count': 3 if name == 'mprop' else 2, 'catalog_url': 'https://data.milwaukee.gov/dataset/mprop'}
     with patch('property_lookup.load_snapshot', side_effect=snapshot):
@@ -71,6 +71,7 @@ class EvidencePacketTests(unittest.TestCase):
                    lambda d: d['comparison_review']['candidates'].reverse(),
                    lambda d: d['comparison_review']['candidates'][0].update(distance_m=0, distance_miles=0),
                    lambda d: d['comparison_review']['candidates'][0].update(condition_status='good'),
+                   lambda d: (d['sources']['mprop'].update(resource_id='wrong'), d['comparison_review']['record_sources']['mprop'].update(resource_id='wrong')),
                    lambda d: d['neighborhood_history'].update(taxkey=OTHER)]
         for change in changes:
             changed = copy.deepcopy(self.report); change(changed)

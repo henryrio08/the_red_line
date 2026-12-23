@@ -38,7 +38,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 94 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 109 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -70,7 +70,7 @@ To experiment, copy `content/comparison_rules.json` to a separate local file, ch
 
 The resolved settings and rule-file checksum accompany that report. A display-limit change should leave the full eligible pool unchanged; a window change should alter eligibility and its recorded exclusions. Location/condition, renovations, style, and the gap between later physical records and historical sale dates remain explicit review limits. Prices are not adjusted into an estimate of current or fair value.
 
-Next: collect attributable dated condition evidence and design a focused evidence packet, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
+Next: review an exported packet with attributable dated condition evidence, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
 
 ## Select newer sales
 
@@ -105,7 +105,26 @@ The report shows approximate straight-line distances without changing physical r
 
 Reference 2026 results: all six distances are available, ranging approximately 4.50–13.51 miles. Two displayed homes have one disagreement each between recorded sale/current fields. The third ranked example records two full baths in the sale file and one in MPROP. These are questions to investigate, not proof of renovation or an error in either source. Every subject/candidate still has condition marked not established. All 2024/2025/2026 comparison counts and order remain unchanged.
 
-All 94 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
+All 109 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
+
+## Build the evidence packet
+
+After pulling the code and rebuilding the selected-year property report:
+
+```powershell
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --sales-year 2026
+.\.venv\Scripts\python.exe src\build_evidence_packet.py --report .\reports\property_0730430000_sales_2026.json
+$packet = Get-ChildItem .\reports\evidence_packets -Directory -Filter "evidence_0730430000_sales_2026_*" | Sort-Object Name | Select-Object -Last 1
+Start-Process (Join-Path $packet.FullName "packet.html")
+```
+
+The command also prints the exact `packet.zip` path. Each successful export gets a new versioned directory; old packets and original property reports are untouched. Extract the ZIP before opening its links. The summary has dedicated print styles; use the browser's Print / Save as PDF. There is no automatic PDF-generation dependency.
+
+Default packets include all displayed comparisons. A focused subset can repeat `--comparison-taxkey` with displayed IDs; the exporter keeps original rank and lists omitted displayed keys. The original HTML/JSON stays in the bundle, including the full comparison pool, rule settings, source identities and row accounting. All three annual reference packets and the unsupported commercial subject export successfully. A one-home 2026 subset retains physical rank three and lists all five omissions.
+
+Optional dated notes require the [notes schema](evidence-packet.md). Copy `content/evidence_notes.example.json` to ignored `data/raw/evidence_notes/`, update its subject/year, and pass `--notes PATH` only when those notes should enter the packet. Supplied statements and references remain unverified; URLs/attachments are not opened. Notes cannot change source facts, physical ranking, or condition status.
+
+All 109 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
 
 ## How we are working
 

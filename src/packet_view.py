@@ -122,6 +122,10 @@ def render_packet(data, source_names, generated, template_text=None):
         label = 'City MPROP property records' if name == 'mprop' else f'City valid sales · {data["sales_year"]}'
         source_rows.append(f'<tr><th scope="row">{source_link({"title": label, "url": source.get("catalog_url", "")})}</th>'
                            f'<td>{html.escape(source["resource_last_modified"])}</td><td>{html.escape(source["retrieved_at_utc"])}</td></tr>')
+    archive = data['history']['sources'].get('archive')
+    if archive:
+        source_rows.append(f'<tr><th scope="row">Historical archive · Milwaukee</th><td>Map year {html.escape(str(archive["map_year"]))}; '
+                           f'publication modification time not established</td><td>{html.escape(archive["retrieved_at_utc"])}</td></tr>')
     locations = [('Subject parcel', data['subject_location'])] + [(entry['candidate']['taxkey'], entry['review']['location']) for entry in data['comparisons']]
     for label, location in locations:
         source = location['source']
@@ -137,6 +141,7 @@ def render_packet(data, source_names, generated, template_text=None):
         'date_end': period['latest_sale_date'] or 'None recorded', 'usable_end': period['latest_nonfuture_sale_date'] or 'None recorded',
         'future_count': str(len(period['future_dated_rows'])), 'cutoff': period['as_of_date'], 'selection': selection, 'method': method,
         'source_html': source_names['html'], 'source_json': source_names['json'],
+        'history_checked': data['history'].get('content_checked_on') or 'Not recorded',
     }
     return Template(template_text if template_text is not None else PACKET_TEMPLATE.read_text(encoding='utf-8')).substitute(
         **{key: html.escape(value, quote=True) for key, value in values.items()},
