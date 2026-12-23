@@ -2,6 +2,18 @@
 
 This is the reading guide for the code completed so far. It explains the purpose, main steps, and reason for each file. The assistant now implements files and saves explanations here; the user can review the changes at their own pace.
 
+## Property foundation: [src/property_sources.py](../src/property_sources.py)
+
+This module records the exact public resources and selected fields for city property facts and 2024 valid sales. The source IDs are pinned so the app cannot silently switch reporting years. The field lists intentionally omit owner names and mailing addresses. Current API field names, source limitations, and the dictionary findings are recorded in [the property-source audit](property-data.md).
+
+`fetch_action` reads the public CKAN catalog or datastore using verified HTTPS and rejects failed API envelopes. `read_resource` checks the pinned catalog entry, complete-copy flag, and stated reuse terms, returning attribution and source dates. `normalize_taxkey` preserves ten-digit parcel identifiers as strings and accepts their grouped display format. `site_address` assembles address components while preserving a low/high number range and suffix.
+
+Keeping this contract separate makes downloads and later lookup agree on identifiers and fields. It does not interpret sale prices or assign property values. In particular, the legacy tract field is not used to attach parcels to the newer lending geography.
+
+## Property foundation checks: [tests/test_property_sources.py](../tests/test_property_sources.py)
+
+Four tests use invented catalog records and addresses. They protect leading zeroes, reject malformed IDs, preserve address ranges, check that selected fields omit owner information, and stop acquisition if catalog terms or completeness change. No real records or network calls are needed.
+
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
 This file holds definitions that several scripts need. It does not read the dataset merely because another file imports it.
