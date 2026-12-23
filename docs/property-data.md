@@ -13,7 +13,7 @@ The bulk-download links currently redirect to storage URLs that return HTTP 403 
 | MPROP | `0a2c7f31-cd15-4151-8222-09dd57d5f16d` | 159,950 | December 22, 2026 |
 | Valid arm's-length sales, 2024 | `01651dab-2be7-40c6-a9d6-31254fe02e29` | 5,690 | September 17, 2025 |
 
-The totals were confirmed by complete checked acquisitions on December 23, 2026. Start with 2024 sales to learn the data consistently; it is a historical source, not a current sale-alert feed. The sales catalog also lists newer reporting years, whose records and schema need validation before selection.
+The totals were confirmed by complete checked acquisitions on December 23, 2026. Start with 2024 sales to learn the data consistently; it is a historical source, not a current sale-alert feed. The newer reporting years are now independently validated and selectable, as described below.
 
 The catalog labels MPROP daily and sales yearly. The city's [Assessor data page](https://city.milwaukee.gov/assessor/data) describes annual sales downloads. Neither source establishes a guaranteed delay between a closing and its appearance. Catalog modification, assessment year, sale date, and our retrieval time must remain separate.
 
@@ -54,3 +54,7 @@ The source catalog marked the property resource modified December 22, 2026; the 
 ## Newer annual resources
 
 The original table and matching counts above document the 2024 baseline. Pinned 2025 and 2026 sources are now supported separately; see [newer-sales notes](newer-sales.md) for IDs, verified totals, schema changes and date coverage. The 2025 snapshot contains 5,577 rows and the 2026 snapshot 3,870. Newer vacancy flags use a different raw field and binary codes; raw values stay unchanged. The 2026 file is partial and includes one future-dated source entry, retained in its audit but excluded from events/comparison eligibility using the frozen retrieval date. There is no automatic refresh service.
+
+## Review field limits
+
+A December 23 inspection of the live schema found no property coordinates or verified maintenance/interior-condition field. Use the separately audited exact parcel service for approximate location distances. The dictionary marks legacy violation/raze fields unmaintained; they cannot substitute for condition evidence. Sale/current year/unit/bedroom/bath fields can expose disagreements without explaining them. See [location and condition notes](location-condition.md) for method, missingness, source dates and review questions.

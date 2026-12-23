@@ -75,7 +75,7 @@ def render_candidate_review(item, subject_location):
 def render_review_overview(review):
     """Give the subject an explicit unresolved condition state and a printable evidence checklist."""
     questions = ''.join(f'<li>{html.escape(question)}</li>' for question in review["questions"])
-    sources = ''.join(f'<a href="{html.escape(source["url"], quote=True)}">{html.escape(source["title"])}</a>' for source in review["sources"])
+    sources = ' · '.join(f'<a href="{html.escape(source["url"], quote=True)}">{html.escape(source["title"])}</a>' for source in review["sources"])
     property_source = review["record_sources"]["mprop"]
     return (
         '<p><strong>Subject condition: Not established.</strong> The selected public records do not verify maintenance, interior quality, or sale-era condition.</p>'
@@ -87,5 +87,5 @@ def render_review_overview(review):
         '<h3>Evidence still needed</h3>'
         f'<ol class="review-questions">{questions}</ol>'
         '<p class="note">These questions remain open. This report has not inspected either home and does not save new observations or calculate a condition score.</p>'
-        f'<p class="note">Field definitions: {sources}. Legacy violation/raze fields are documented as unmaintained and are not used as condition evidence.</p>'
+        f'<p class="note">Sources: {sources}. Legacy violation/raze fields are documented as unmaintained and are not used as condition evidence.</p>'
     )

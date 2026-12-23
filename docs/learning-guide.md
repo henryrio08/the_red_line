@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with explicitly selected 2024, 2025, or 2026 sales. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
+Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with location/condition review and explicitly selected 2024, 2025, or 2026 sales. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -48,6 +48,12 @@ flowchart LR
     N[Annual comparison rule JSON] --> M
     M --> P[comparison_view.py: facts and signed differences]
     P --> E
+    M --> U[prepare_comparison_locations.py: displayed parcel geometry]
+    U --> J
+    J --> W[comparison_review.py: distances and recorded-fact checks]
+    M --> W
+    W --> X[review_view.py: disclosures and evidence questions]
+    X --> E
 ```
 
 The city property dictionary's tract field has an older geographic vintage. Property history therefore uses the exact taxkey's parcel polygon directly against the 1937 archival polygons. It is not joined to the county lending tracts. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
@@ -143,6 +149,15 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `comparison_view.py` | `difference_label` | Show signed physical differences, with zero represented as an exact recorded match. |
 | `comparison_view.py` | `render_candidate` | Present one home's facts, selected-year sale, differences, and eligible repeat-sale details. |
 | `comparison_view.py` | `render_comparisons` | Render the subject state, bounded display, and complete selection-rule explanation. |
+| `comparison_review.py` | `parcel_location` | Load a checked exact parcel and calculate its full projected centroid, keeping missing/ambiguous states distinct. |
+| `comparison_review.py` | `record_checks` | Compare sale/current counts and years without inferring condition or renovation. |
+| `comparison_review.py` | `build_review` | Add a separate displayed-only distance/record audit while preserving all physical selections and ranks. |
+| `prepare_comparison_locations.py` | `prepare_locations` | Download only subject/displayed parcel geometry into immutable local caches. |
+| `prepare_comparison_locations.py` | `main` | Select matching sales/rule inputs, verify hashes, and prepare locations. |
+| `review_view.py` | `geometry_dates` | Format known source milliseconds in UTC, leaving unknown source dates unresolved. |
+| `review_view.py` | `render_location_source` | Show source states, geometry dates, retrieval times and versions. |
+| `review_view.py` | `render_candidate_review` | Render approximate distance, raw record checks, and explicit unresolved condition. |
+| `review_view.py` | `render_review_overview` | Present the subject's unresolved condition and printable questions for sourced evidence. |
 
 Executable scripts have a `main`; shared helper modules do not. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -187,7 +202,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 81 tests across thirteen modules:
+The current suite has 94 tests across fifteen modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -202,6 +217,8 @@ The current suite has 81 tests across thirteen modules:
 - `test_neighborhood_history.py`: complete/partial/mixed coverage, overlapping sources, nonresidential areas, boundary flags, scoped excerpts, and citations.
 - `test_comparison_homes.py`: physical windows, first-exclusion accounting, subject states, historical timing, repeated sales, and ordering independent of valid price magnitudes/assessments/input order.
 - `test_comparison_view.py`: readable differences and dates, escaped addresses, distinct unavailable/no-match views, and visibility of source measures and repeated sales.
+- `test_comparison_review.py`: independent distance check, multipart centroids, missing/ambiguous/corrupt geometry, source identities, record disagreements, displayed-only scope, and unchanged ranking.
+- `test_review_view.py`: unresolved condition/location states, raw-value escaping, distance rounding, evidence checklist, and geometry timestamps.
 
 On Windows:
 
@@ -290,3 +307,15 @@ Then trace `--sales-year` through `property_lookup.main`, `build_report`, the ex
 Try a synthetic future event in the tests and confirm it remains in the profile but disappears from accepted events/eligible comparisons. Then select 2025 and verify the source key, rules, headings, and filename all change together. The reference subject has 755 eligible other parcels in 2025 and 575 in 2026, with six displayed per period; the original 2024 result remains 759.
 
 Report JSON now declares `format_version: 2`, uses a generic `sales` event list plus `sales_period`, and retains the actual annual key under `sources`. When writing a consumer, check the version and reporting year first. `sales_period.future_dated_rows` is source-wide, so an entry there need not be a candidate or belong to the subject. Each comparison row still receives only its first outcome; another earlier exclusion can explain a future row's comparison outcome.
+
+## Learn the location and condition layer
+
+Read [the source contract](location-condition.md), `comparison_review.py`, `prepare_comparison_locations.py`, and `review_view.py`. The geometry preparation command first reproduces the chosen year's physical comparisons, then obtains only the subject and displayed parcel polygons. It does not download every candidate in the full pool. Rebuilding the report reads these checked local caches and records the versions used.
+
+Longitude and latitude are angles, not meters. `Transformer` projects each complete parcel into local EPSG:26916 coordinates; Shapely calculates the polygon centroid; `math.dist` measures Euclidean separation. The coordinates and conversion constant are retained in JSON. A multipart/concave centroid may lie outside its polygon and is not a house location. The app labels this an approximate parcel-center distance and makes no route/amenity or neighborhood-quality inference. An independent geodesic test checks a synthetic north/south separation.
+
+`record_checks` preserves raw year/unit/bedroom/bath values and separately parses finite whole numbers. Each pair either agrees, differs, or lacks comparable inputs. It never equates building area with sale-file finished area. Example: the reference third ranked 2026 comparison has two full baths in the sale file and one in current MPROP. A correction, definition, timing difference, or physical change could explain that; the code does not choose an explanation. Condition remains unestablished even when all five values agree.
+
+The report's additive `comparison_review` object contains displayed candidates only. `comparison_homes` still contains the complete ranked pool. Both record the same input hashes and selected year. Review construction leaves the selection object untouched, so geometry preparation cannot change the chosen homes or their physical order. Missing geometry yields an unavailable distance; a corrupt prepared snapshot stops the rebuild before replacing the previous report.
+
+To practice, use a temporary geometry directory and rebuild with `--history-dir PATH`: unavailable location should remain distinct from a measured zero distance. Run preparation with that same directory, then rebuild and inspect the source dates/checksums. Change a synthetic sale bedroom count in a test and inspect the recorded disagreement without introducing a condition score. To add actual condition evidence later, design attributable observation dates and source references first; the current printable checklist does not save observations.

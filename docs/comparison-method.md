@@ -39,7 +39,7 @@ Parcel `3610133100` has commercial assessment class `2`, so the comparison state
 
 Half-bath zero is permitted as a recorded count; the app cannot establish that every zero is a measured absence. Structural-field reliability and post-sale changes remain review limits. The default lexicographic hierarchy can rank an exact area match with a larger age difference ahead of a nearly equal area match with a smaller age difference. The rule is disclosed so this tradeoff can be examined.
 
-The full suite has 81 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.
+The full suite has 94 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.
 
 ## Annual extension
 
@@ -48,3 +48,11 @@ The original [2024 settings](../content/comparison_rules.json), [2025 settings](
 The [newer-sales audit](newer-sales.md) records actual schemas, publication dates, date ranges and anomalies. The newer binary vacant flag is explicitly adapted while raw values remain intact. Dates after snapshot retrieval are excluded from comparison eligibility and subject event displays, retained in source-wide coverage audit, and never silently corrected. MPROP characteristics can precede or follow a sale; neither timing establishes sale-date condition.
 
 The reference subject produces 773 eligible sale rows / 755 other parcels in 2025 and 585 / 575 in 2026. Six are displayed for each. The original 2024 counts above are unchanged. Source-wide coverage counts include excluded records; comparison outcomes attribute each row to its first failed condition and are not counts of every issue present. Report JSON format version 2 includes the selected period, full coverage profile, and the corresponding annual source key.
+
+## Location and condition review
+
+The displayed set now has a separate [location/condition review](location-condition.md). Exact parcel geometry supports approximate straight-line centroid distances; it never changes eligibility, physical rank, or the display limit. All distance/source identities and the selected cohort's input hashes accompany the JSON. Missing or ambiguous geometry gives an unavailable distance, while corrupt source data stops a rebuild.
+
+Five sale/current fields are checked for agreement, disagreement, or unresolved inputs. They establish neither condition nor renovation. Sale style remains a raw source description; building and finished-area measures remain separate. The subject and every displayed candidate retain an explicit not-established condition status with questions for dated evidence. The public MPROP file supplies no verified interior/maintenance measure, and legacy violation/raze fields are documented as unmaintained.
+
+On the reference 2026 subject, all six distances are available (approximately 4.50–13.51 miles), and two homes have one differing recorded field each. Original candidate counts and order remain unchanged across all three periods. These facts help identify further review needs; they do not establish suitability for a particular valuation.

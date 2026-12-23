@@ -90,3 +90,9 @@ Mapping Inequality's digitized polygons use CC BY-NC 2.5, separate from the publ
 Newer CSVs retain `SoldasVacantFlag` with raw `0`/`1`; 2024 retains `SoldAsVacantLand` with `N`/`Y`. Literal `NULL` text stays text rather than becoming zero. Source date profiles retain monthly counts and future anomalies. Future dates are excluded from event displays and comparison eligibility using the snapshot retrieval cutoff; they remain in the original CSV. The 2026 December 23 acquisition has 3,870 rows, but nonfuture records extend only through October 25. Do not label the download date as complete sales coverage.
 
 Regenerated property JSON uses format version 2 with `sales`, `sales_period`, and the selected annual source key. Newer filenames append `_sales_YEAR`; baseline 2024 filenames remain unchanged. Raw files and generated reports are still ignored by Git.
+
+## Comparison location geometry
+
+`prepare_comparison_locations.py --taxkey TEN_DIGIT_ID --sales-year 2026` derives the displayed comparisons from verified source/rule inputs and downloads exact parcel polygons for that set plus the subject. It reuses the existing `data/raw/history_snapshots/parcels/` cache, including parcel data previously prepared for history. No new data dependency or API key is needed. Match `--history-dir`, year, and any custom rules with report generation.
+
+Only prepared local geometry is read by the report builder. Geometry checksums, version IDs, source timestamps, retrieval times, centroid method, and descriptive distances are retained in `comparison_review`; the actual geometry remains in ignored snapshots. Record checks retain original sale/current values. Condition observations are not collected or saved by this feature. See [review notes](../docs/location-condition.md).

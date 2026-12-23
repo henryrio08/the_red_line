@@ -38,7 +38,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 81 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 94 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -70,7 +70,7 @@ To experiment, copy `content/comparison_rules.json` to a separate local file, ch
 
 The resolved settings and rule-file checksum accompany that report. A display-limit change should leave the full eligible pool unchanged; a window change should alter eligibility and its recorded exclusions. Location/condition, renovations, style, and the gap between later physical records and historical sale dates remain explicit review limits. Prices are not adjusted into an estimate of current or fair value.
 
-Next: improve location/condition review, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
+Next: collect attributable dated condition evidence and design a focused evidence packet, while expanding individually sourced area histories. Automatic sales refresh, current neighborhood mortgage quotes, valuation modeling, and hosting remain later work.
 
 ## Select newer sales
 
@@ -88,6 +88,24 @@ For 2025, change both the selected year and output filename. On the December 23 
 2026 is partial: latest nonfuture date October 25, no November rows, and one future-dated December 30 entry. The original date remains in the raw CSV and coverage audit, but does not become an accepted event or eligible comparison. The cutoff is the snapshot's retrieval date. `--refresh` downloads another immutable snapshot; a normal rerun reuses its checked cache. Read [the newer-sales audit](newer-sales.md) for schema changes and date rules.
 
 JSON format version 2 uses `sales` and `sales_period` instead of the old fixed `sales_2024` event array. Annual source keys match the selected year; all comparison settings, input hashes, row outcomes, and full candidate pools remain available. Browser checks verified separate period labels, coverage text, rule details, and a 390-pixel layout without page overflow. Code, tests, and documentation are pushed; Windows downloads and execution still happen on your computer.
+
+## Inspect location and condition
+
+After the selected-year property/sales snapshots are available:
+
+```powershell
+.\.venv\Scripts\python.exe src\prepare_comparison_locations.py --taxkey "0730430000" --sales-year 2026
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --sales-year 2026
+Start-Process .\reports\property_0730430000_sales_2026.html
+```
+
+Preparation obtains the subject plus the displayed comparison parcels, using exact taxkeys. It reuses geometry already prepared for history; no historical archive is needed for this step. Use the same `--sales-year` and `--comparison-rules` settings when preparing and building. If rules change which homes are displayed, prepare again for that set. A normal preparation reuses checked caches; `--refresh` retains older versions. Each query is saved independently, so a later failure can leave earlier valid caches available.
+
+The report shows approximate straight-line distances without changing physical ranks, sale/current record disagreements, explicit unverified condition, and a checklist for evidence still needed. Source geometry dates may be much older than retrieval dates and are shown separately. A centroid is not a building entrance or route. No observation-entry or saved-notes feature is implemented.
+
+Reference 2026 results: all six distances are available, ranging approximately 4.50–13.51 miles. Two displayed homes have one disagreement each between recorded sale/current fields. The third ranked example records two full baths in the sale file and one in MPROP. These are questions to investigate, not proof of renovation or an error in either source. Every subject/candidate still has condition marked not established. All 2024/2025/2026 comparison counts and order remain unchanged.
+
+All 94 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
 
 ## How we are working
 

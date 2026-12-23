@@ -8,7 +8,7 @@ from pyproj import Transformer
 from shapely.ops import transform
 
 from comparison_homes import numeric_value
-from history_sources import DEFAULT_HISTORY, load_snapshot, polygon_geometry, snapshot_directory, validate_parcels
+from history_sources import DEFAULT_HISTORY, PARCEL_LAYER, load_snapshot, polygon_geometry, snapshot_directory, validate_parcels
 
 
 REVIEW_CRS = "EPSG:26916"
@@ -97,6 +97,7 @@ def build_review(comparisons, property_meta, sales_meta, root=DEFAULT_HISTORY):
                             "limits": "Approximate parcel centers, which can lie outside concave/multipart parcels; not buildings, routes, travel times, or neighborhood boundaries."},
         "condition_note": "Condition and renovation quality are not established. Record disagreements can reflect corrections, timing, definitions, or changes; agreement does not verify condition.",
         "questions": list(REVIEW_QUESTIONS),
-        "sources": [{"title": "City of Milwaukee MPROP dictionary", "url": "https://city.milwaukee.gov/ImageLibrary/Public/GIS/MMDocumentation/MPROP_Documentation.pdf"}],
+        "sources": [{"title": "City of Milwaukee MPROP dictionary", "url": "https://city.milwaukee.gov/ImageLibrary/Public/GIS/MMDocumentation/MPROP_Documentation.pdf"},
+                    {"title": "Milwaukee DOA.ITMD.GIS parcel geometry", "url": PARCEL_LAYER}],
         "software": {"shapely": shapely.__version__, "pyproj": pyproj.__version__},
     }

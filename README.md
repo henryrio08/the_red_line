@@ -153,7 +153,7 @@ The first cohort supports one-unit residential parcels with usable physical inpu
 
 Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
 
-Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 81 tests.
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 94 tests.
 
 ## Newer sales periods
 
@@ -169,6 +169,20 @@ Start-Process .\reports\property_0730430000_sales_2026.html
 The 2025 snapshot contains 5,577 rows spanning January–December. The 2026 snapshot contains 3,870 rows, with nonfuture dates through October 25 and one future-dated December entry retained in its audit and excluded from events/comparison eligibility. Reports show partial coverage, observed dates, and source modification/retrieval times separately. This is a manually refreshed published file, not a live feed. See [newer-sales notes](docs/newer-sales.md).
 
 2025 and 2026 reports use separate `_sales_YEAR` filenames and matching annual rules. No years are pooled and missing selected data never falls back. JSON format version 2 uses `sales` and `sales_period`, replacing the old fixed `sales_2024` event-array key. Each computer downloads its own ignored snapshots and generates its reports locally.
+
+## Location and condition review
+
+Prepare geometry for the subject and its displayed physical matches, then rebuild the report. Use the same year and any custom comparison rules in both commands. On Windows:
+
+```powershell
+.\.venv\Scripts\python.exe src\prepare_comparison_locations.py --taxkey "0730430000" --sales-year 2026
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --sales-year 2026
+Start-Process .\reports\property_0730430000_sales_2026.html
+```
+
+Each card now shows approximate straight-line parcel-center distance, a condition status, and checks between sale-file and current physical records. Distances describe location without changing the physical rank. Current and sale-era condition remain unverified; the selected sources cannot establish maintenance, renovation quality, or interior condition. The report supplies a printable checklist for dated evidence and flags differing or unresolved recorded facts.
+
+Geometry uses the existing local cache. Missing, absent, ambiguous, and corrupt geometry remain distinct; report generation itself makes no network requests. `--refresh` on preparation obtains new parcel versions while keeping old ones. The added `comparison_review` JSON retains geometry source dates/checksums, calculated centers/distances, raw record checks, selected year, and comparison-input identities. Open desired location details before printing. See [review source/method notes](docs/location-condition.md).
 
 ## Project layout
 
@@ -201,4 +215,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. The newer sales periods are verified and available separately. Next: review location/condition gaps before advancing valuation research.
+Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. The newer sales periods are verified and available separately. Approximate location distances and recorded-fact review are implemented. Next: collect dated condition evidence and shape a focused evidence packet before advancing valuation research.
