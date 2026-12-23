@@ -2,6 +2,24 @@
 
 This is the reading guide for the code completed so far. It explains the purpose, main steps, and reason for each file. The assistant now implements files and saves explanations here; the user can review the changes at their own pace.
 
+## Comparison settings: [content/comparison_rules.json](../content/comparison_rules.json)
+
+This file records the first comparison method's scope, version, physical tolerances, ranking order, repeated-sale rule, and six-home display limit. The cohort covers one-unit residential parcels with selected 2024 sales across the City of Milwaukee. These are declared project settings, not calibrated appraisal adjustments. Separating them from code lets the user inspect and experiment with numeric windows while preserving a record of exactly which settings generated a report. The [comparison method notes](comparison-method.md) explain the definitions and timing limits.
+
+## Comparison selection: [src/comparison_homes.py](../src/comparison_homes.py)
+
+`load_rules` validates the supported cohort and editable windows. `numeric_value` uses `Decimal` to reject missing, nonfinite, negative, or invalid integer data without converting unknowns to zero. `physical_features` reads the same MPROP fields for the subject and candidates, returning unresolved fields explicitly. `json_numbers` turns internal decimal values into serializable numeric fields while original source strings remain in the audit.
+
+`csv_rows` checks headers and row shape while streaming. `build_comparisons` reads the small sales file, then retains only current property records whose keys appear in those sales or identify the subject. It avoids loading every city property's fields into memory. It requires one subject record and distinguishes unsupported property types, insufficient subject fields, and a valid search with no matches.
+
+`physical_differences` calculates candidate-minus-subject differences; relative area differences use the subject as denominator. `evaluate_sale` applies exclusions in a fixed order and attributes each sale row to its first failed condition. Checks include subject self-sales, property type/units, vacant-land flags, date/price validity, unmatched or ambiguous current parcels, physical-field quality, assessment year, known construction after sale, and each declared physical window.
+
+Eligible rows are grouped by parcel. The latest eligible sale is retained for display; the highest API row ID breaks a same-day tie. All eligible alternatives remain in JSON. Physical ranking is lexicographic: relative building-area difference first, followed by year, bedrooms, full baths, half baths, relative lot area, and parcel ID. It uses no sale-price magnitude or assessed value. The complete ranked pool is retained even when only six homes are displayed. Row outcomes reconcile to all source sales; input and rule checksums are checked again before returning the result.
+
+## Comparison checks: [tests/test_comparison_homes.py](../tests/test_comparison_homes.py)
+
+Nine tests use invented homes and sales. They protect inclusive window boundaries, signed differences, subject exclusion, unsupported/incomplete states, source/physical exclusions, repeated-sale selection, same-date ties, price/assessment/input-order independence, separate building/finished area measures, a display limit that preserves the full pool, exact row accounting, and rejection of duplicate source IDs or unsupported settings.
+
 ## Historical geography: [src/history_sources.py](../src/history_sources.py)
 
 This module obtains the exact selected parcel shape and the Milwaukee 1937 Mapping Inequality polygons. `request_json` uses verified HTTPS and rejects error objects or non-JSON pages. `polygon_geometry` checks polygon type, validity, positive area, finite coordinates, and a Milwaukee longitude/latitude envelope. It preserves shapes without silent repairs. `collection_features` checks complete GeoJSON and its coordinate declaration.
