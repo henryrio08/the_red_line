@@ -29,3 +29,19 @@ Validate every recorded date against the selected resource year. Invalid or out-
 The December 23 acquisitions contain 5,577 rows / 5,498 distinct parcels for 2025 and 3,870 rows / 3,841 parcels for 2026. The 2025 observed dates run January 1–December 31. The 2026 nonfuture dates run January 2–October 25. There are no November rows; the sole December row is source row 459, dated December 30, after retrieval. It remains in the raw snapshot and `future_dated_rows`, but must not enter event displays or eligible comparisons. This is an observed source anomaly, not evidence that the transfer occurred on another date.
 
 Raw vacancy counts are 5,561 `0` / 16 `1` in 2025 and 3,858 `0` / 12 `1` in 2026; neither contains an unknown flag. Both contain literal missing-value strings in physical fields. Full monthly counts, raw flag counts, missing-value counts, and observed/nonfuture date endpoints accompany each snapshot. Older immutable snapshots receive a profile computed from their verified CSV at load time; their saved audit files are not rewritten.
+
+## Run on Windows
+
+From the repository folder, after pulling and installing requirements:
+
+```powershell
+.\.venv\Scripts\python.exe src\download_properties.py mprop
+.\.venv\Scripts\python.exe src\download_properties.py sales_2025
+.\.venv\Scripts\python.exe src\download_properties.py sales_2026
+.\.venv\Scripts\python.exe src\property_lookup.py --taxkey "0730430000" --sales-year 2026
+Start-Process .\reports\property_0730430000_sales_2026.html
+```
+
+Change `--sales-year` to 2025 for that file. Omitting the option retains the 2024 baseline and requires its own snapshot. Downloads reuse verified caches; use `--refresh` explicitly to acquire a new version. Sources, data and reports remain local; there is no scheduler or automatic live feed.
+
+Report JSON is now format version 2: `sales` contains the selected parcel's nonfuture source events; `sales_period` identifies the year and full coverage/anomaly profile; `sources.sales_2025` or `sources.sales_2026` records the corresponding source audit. The original fixed `sales_2024` event-array key is removed, including for regenerated 2024 reports. `comparison_homes` records its own selected year, annual method and frozen cutoff. The raw future entry remains in the source snapshot and the profile retains its identity rather than silently correcting its date.

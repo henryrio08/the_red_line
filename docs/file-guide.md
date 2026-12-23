@@ -114,7 +114,7 @@ CSS uses four highlight cards on a wide screen, two on a narrow screen, and stac
 
 ## Lookup checks: [tests/test_property_lookup.py](../tests/test_property_lookup.py)
 
-Six tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 70 tests.
+Six tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 81 tests.
 
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
@@ -294,3 +294,11 @@ The downloader stores this profile before publishing a completed snapshot. `load
 [comparison_rules_2025.json](../content/comparison_rules_2025.json) and [comparison_rules_2026.json](../content/comparison_rules_2026.json) preserve the original physical windows and ranking with explicit annual method IDs. No sales periods are pooled. `default_rules` in the comparison selector chooses these only for a supported selected year. Custom rules must declare that same year. The selector reads the year's actual schema, applies `vacant_status`, and rejects future sale dates using the frozen snapshot cutoff supplied by the report. Its JSON records the year and cutoff alongside exact input hashes.
 
 `comparison_view.py` labels prices, cohort rules, and repeated-sale selection using the resolved year. Timing language refers to the MPROP snapshot without assuming it always follows every sale. Three additional comparison tests exercise both newer schemas and their rendered labels, rule/schema mismatches, unknown vacancy flags, out-of-year dates, and future events. The original 2024 selection checks remain in place.
+
+## Selecting a report period
+
+`property_lookup.py` accepts `--sales-year 2024`, `2025`, or `2026`, defaulting to the original 2024 baseline. It loads that exact snapshot and chooses its annual comparison settings; missing selected data never falls back. `recorded_sales` retains selected-year matching rows only through the snapshot retrieval date. The report profiles the verified file, supplies that same frozen cutoff to comparison selection, and preserves the profile including future anomalies.
+
+The template now labels the selected year throughout and adds a coverage section showing the published row count, raw observed date endpoints, latest nonfuture date, and excluded future-row count. Source modification and retrieval dates remain separately labeled. Newer reports use `property_TAXKEY_sales_YEAR.html/.json`; 2024 retains `property_TAXKEY.html/.json`. This allows multiple periods to coexist without overwriting the baseline.
+
+JSON format version 2 replaces the old fixed `sales_2024` array with `sales`, adds `sales_period`, and names the actual annual source inside `sources`. The `sales` array excludes future entries; their identities remain in the coverage audit and original source CSV. Consumers must check `format_version` and `sales_period.reporting_year`. Two additional report tests protect selected-source isolation, filenames, raw flags, anomaly exclusion, coverage text, source/checksum identity, and preservation of existing reports when the chosen year is absent. The full suite passes 81 tests across thirteen modules.

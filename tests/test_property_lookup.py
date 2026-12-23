@@ -94,10 +94,10 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertNotIn('<script>alert("x")</script>', markup)
             self.assertIn("&lt;script&gt;", markup)
             self.assertIn("Recorded assessment · 2025", markup)
-            self.assertIn("No matching rows", markup)
+            self.assertIn("No nonfuture matching rows", markup)
             self.assertEqual(metadata["report_sha256"], file_sha256(report))
             self.assertEqual(metadata["property"]["TAXKEY"], "0012345678")
-            self.assertEqual(metadata["sales_2024"], [])
+            self.assertEqual(metadata["sales"], [])
             self.assertEqual(metadata["neighborhood_history"]["status"], "not_prepared")
             self.assertIn("Neighborhood history", markup)
             self.assertIn("City-wide Milwaukee history", markup)
@@ -130,6 +130,56 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertIn('+100 sq ft',report.read_text())
             self.assertEqual(comparison['inputs']['sales_csv_sha256'],file_sha256(sales))
             self.assertEqual(metadata['report_sha256'],file_sha256(report))
+
+    def test_new_year_report_keeps_periods_separate_and_excludes_future_events(self):
+        from sales_periods import sales_definition
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);properties=root/'properties.csv';sales=root/'sales.csv'
+            write_csv(properties,PROPERTY_FIELDS,[property_row()])
+            rows=[]
+            for row_id,sold in [('1','01/02/2026'),('2','12/30/2026')]:
+                row=sale_row(row_id,sold);row.pop('SoldAsVacantLand');row['SoldasVacantFlag']='0';rows.append(row)
+            write_csv(sales,sales_definition(2026)['fields'],rows)
+            output=root/'reports';output.mkdir()
+            baseline=output/'property_0012345678.html';baseline.write_text('existing 2024 report')
+            loaded=[]
+            def snapshot(name,unused):
+                loaded.append(name)
+                path=properties if name=='mprop' else sales
+                return path,{'snapshot_id':name,'resource_last_modified':'2026-12-04',
+                             'retrieved_at_utc':'2026-12-23T10:00:00+00:00','csv_sha256':file_sha256(path)}
+            with patch('property_lookup.load_snapshot',side_effect=snapshot):
+                report,audit=build_report('0012345678',root,output,root/'history',sales_year=2026)
+            data=json.loads(audit.read_text());markup=report.read_text()
+            self.assertEqual(loaded,['mprop','sales_2026'])
+            self.assertEqual(report.name,'property_0012345678_sales_2026.html')
+            self.assertEqual(baseline.read_text(),'existing 2024 report')
+            self.assertEqual(data['format_version'],2)
+            self.assertEqual([row['_id'] for row in data['sales']],['1'])
+            self.assertEqual(data['sales_period']['future_dated_rows'][0]['api_row_id'],'2')
+            self.assertEqual(data['sales_period']['reporting_year'],2026)
+            self.assertEqual(data['comparison_homes']['as_of_date'],'2026-12-23')
+            self.assertIn('sales_2026',data['sources']);self.assertNotIn('sales_2024',data['sources'])
+            self.assertNotIn('2024',markup)
+            self.assertIn('Current-year published file; coverage may be partial.',markup)
+            self.assertIn('Future-dated source rows: 1',markup)
+            self.assertIn('Comparison homes · 2026 sales',markup)
+            self.assertEqual(data['report_sha256'],file_sha256(report))
+
+    def test_missing_selected_year_never_falls_back_and_preserves_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);properties=root/'properties.csv'
+            write_csv(properties,PROPERTY_FIELDS,[property_row()])
+            output=root/'reports';output.mkdir();existing=output/'property_0012345678_sales_2025.html'
+            existing.write_text('previous report')
+            def snapshot(name,unused):
+                if name!='mprop': raise ValueError('missing '+name)
+                return properties,{}
+            with patch('property_lookup.load_snapshot',side_effect=snapshot) as loader:
+                with self.assertRaisesRegex(ValueError,'sales_2025'):
+                    build_report('0012345678',root,output,root/'history',sales_year=2025)
+                self.assertEqual([call.args[0] for call in loader.call_args_list],['mprop','sales_2025'])
+            self.assertEqual(existing.read_text(),'previous report')
 
 
 if __name__ == "__main__":
