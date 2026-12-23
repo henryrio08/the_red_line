@@ -2,6 +2,24 @@
 
 This is the reading guide for the code completed so far. It explains the purpose, main steps, and reason for each file. The assistant now implements files and saves explanations here; the user can review the changes at their own pace.
 
+## Historical geography: [src/history_sources.py](../src/history_sources.py)
+
+This module obtains the exact selected parcel shape and the Milwaukee 1937 Mapping Inequality polygons. `request_json` uses verified HTTPS and rejects error objects or non-JSON pages. `polygon_geometry` checks polygon type, validity, positive area, finite coordinates, and a Milwaukee longitude/latitude envelope. It preserves shapes without silent repairs. `collection_features` checks complete GeoJSON and its coordinate declaration.
+
+`index_archive` verifies the city ID, unique area IDs and labels, A–D grades, and the two nonresidential categories. `validate_parcels` requires the exact taxkey and unique object IDs. It preserves zero or multiple matches as explicit states instead of choosing a location. `download_parcel` compares the service's matching object-ID list against its returned geometry so a truncated reply cannot look like a complete match.
+
+`snapshot_directory`, `save_snapshot`, and `load_snapshot` manage immutable, timestamped geometry versions under ignored `data/raw/history_snapshots/`, verifying checksums, source URLs, source vintage, and attribution. A latest pointer advances only after saving a complete version. `download_archive` pins the current 114-feature source and records CC BY-NC 2.5; `download_parcel` records the city's geometry timestamps separately from retrieval. A normal cached run makes no network request. The [history-source notes](history-data.md) explain the map date, license, and matching limits.
+
+## Download command: [src/download_history.py](../src/download_history.py)
+
+This small CLI downloads the historical polygons and, when `--taxkey` is supplied, that parcel's geometry. Its `main` connects options to the source functions and prints verified feature counts. `--refresh` keeps earlier versions. Keeping network acquisition separate lets report generation remain a local, reproducible operation.
+
+## Geographic source checks: [tests/test_history_sources.py](../tests/test_history_sources.py)
+
+Five tests use invented polygons and injected requests. They reject wrong-city/duplicate archive IDs, unknown grades, invalid polygons, projected coordinates passed as longitude/latitude, wrong coordinate declarations, mismatched parcels, incomplete responses, and altered cached files. They also preserve no-match versus ambiguous-match states, cache reuse without a connection, earlier snapshot versions, and the previous pointer after a failed refresh.
+
+The requirements now add Shapely 2.1.2 for established polygon operations and pyproj 3.7.2 for coordinate transformations. Both are pinned to versions installed in the development Python 3.13 environment. Install the updated requirements on Windows before running the new modules.
+
 ## Property foundation: [src/property_sources.py](../src/property_sources.py)
 
 This module records the exact public resources and selected fields for city property facts and 2024 valid sales. The source IDs are pinned so the app cannot silently switch reporting years. The field lists intentionally omit owner names and mailing addresses. Current API field names, source limitations, and the dictionary findings are recorded in [the property-source audit](property-data.md).

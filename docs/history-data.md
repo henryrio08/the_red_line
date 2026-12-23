@@ -11,6 +11,8 @@ Checked December 23, 2026. The cards connect a current city parcel shape with di
 
 The archive's older guessed download path returned HTML rather than GeoJSON. The current route above was obtained from the official site's download implementation and checked directly. Downloaders must reject HTML/error responses, not save them as an empty map.
 
+Some graded area labels have an `S-` prefix, such as `S-D1`. Preserve those labels and their recorded grades; the prefix does not make them nonresidential. All 114 downloaded source polygons passed validity checks without repair.
+
 ## Attribution and use
 
 Mapping Inequality's [download terms](https://dsl.richmond.edu/panorama/redlining/data) and [FAQ](https://dsl.richmond.edu/panorama/redlining/contactus) distinguish public-domain archival scans from digitized spatial data licensed [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/). Preserve attribution and the noncommercial license with cached geometry, card citations, and exported audits. This project uses the spatial data for educational/community research. Commercial reuse needs a separate licensing decision.
