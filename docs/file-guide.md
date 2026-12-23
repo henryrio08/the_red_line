@@ -20,6 +20,22 @@ Five tests use invented polygons and injected requests. They reject wrong-city/d
 
 The requirements now add Shapely 2.1.2 for established polygon operations and pyproj 3.7.2 for coordinate transformations. Both are pinned to versions installed in the development Python 3.13 environment. Install the updated requirements on Windows before running the new modules.
 
+## Historical prose: [content/history_context.json](../content/history_context.json)
+
+This tracked JSON contains reviewed text and citations rather than application records. It records the map vintage and grade labels, a grading-system explanation, a city-wide open-housing card, and one individually reviewed D5 description. Each card declares its scope. D5's paraphrase identifies prejudice in the archival remarks without adopting that language as the app's description of present-day people. Additional area cards can be curated here after reviewing their sources; missing local excerpts are never invented.
+
+## Historical cards: [src/neighborhood_history.py](../src/neighborhood_history.py)
+
+`load_context` checks the text's map version and required citations. `intersect_areas` validates the prepared inputs and transforms longitude/latitude to NAD83 / UTM zone 16N (`EPSG:26916`) with fixed longitude/latitude axis order. Shapely intersects the full parcel with every historical area. The denominator is the modern parcel's projected area. All matching areas remain visible, including commercial/industrial categories without a residential grade.
+
+Coverage uses the union of intersections, so overlapping archival areas cannot double-count covered land. The result retains individual shares, union coverage, uncovered land, and overlapping-source area. It distinguishes a complete match, partial coverage, multiple areas, overlapping archive polygons, no digitized coverage, no parcel, and ambiguous parcels. A 25-metre boundary flag asks for review; it is an app heuristic, not a measured historical-map accuracy estimate.
+
+`build_history` reads only local snapshots and creates deterministic cards from checked facts. Missing preparation is a separate state from a genuinely outside-coverage parcel. It includes a reviewed local excerpt only when the area ID, label, and grade agree. `share_label` avoids rounding a tiny overlap into a displayed zero or a partial share into an apparent exact 100%. `render_cards` escapes prose, list items, and citation attributes. The returned audit records source snapshot metadata, method, projection, software versions, and the curated-content checksum.
+
+## Historical matching checks: [tests/test_neighborhood_history.py](../tests/test_neighborhood_history.py)
+
+Eight tests use small invented rectangles to check complete/outside coverage, a half-mapped parcel, a two-grade parcel, overlapping historical polygons, nonresidential areas, missing/ambiguous parcels, and a close boundary without overlap. Narrative checks require matching D5 identity, retain citations and city-wide scope, escape HTML, reject missing citations, and distinguish unprepared geography from actual map coverage.
+
 ## Property foundation: [src/property_sources.py](../src/property_sources.py)
 
 This module records the exact public resources and selected fields for city property facts and 2024 valid sales. The source IDs are pinned so the app cannot silently switch reporting years. The field lists intentionally omit owner names and mailing addresses. Current API field names, source limitations, and the dictionary findings are recorded in [the property-source audit](property-data.md).

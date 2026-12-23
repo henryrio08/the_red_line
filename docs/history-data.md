@@ -26,3 +26,13 @@ Use full parcel/archival polygon intersections. Preserve every matching historic
 Check input coordinate systems, geometry validity, unique historical area IDs, city identity, grade/category fields, and complete responses. Project longitude/latitude into a metric coordinate system before area/distance calculations. Record the projection, source checksums, retrieval dates, and the matching method. These are approximate intersections of a modern parcel with georeferenced historical lines, not measured boundaries of historical lending decisions.
 
 Keep the first narrative deterministic: mapped category and coverage; what the discriminatory grading system represented; and explicitly city-wide open-housing history. Local area-description excerpts can follow after individual records have been reviewed and cited. No model-generated local events or automatic causal explanations are included.
+
+## First reviewed local excerpt
+
+The [D5 transcription](https://dsl.richmond.edu/panorama/redlining/static/citiesData/WIMilwaukeeCo1937/areaDescriptions/D5.json), clarifying remarks field `5`, was reviewed on December 23. It uses racist and antisemitic characterizations of Black and Jewish residents. The card paraphrases that documented appraisal prejudice. It is tied to archive area ID `6305`, label `D5`, grade `D`, and the 1937 source; it appears only for parcels intersecting that area. The card links both the [reader view](https://dsl.richmond.edu/panorama/redlining/map/WI/MilwaukeeCo/area_descriptions/D5) and transcription. No current neighborhood name or resident identity is inferred.
+
+## Implemented intersection details
+
+The implementation uses `EPSG:26916` (NAD83 / UTM zone 16N) and explicit longitude/latitude input axis order. It divides each intersected area by the projected modern parcel area. Overall coverage is the union of intersections; source overlaps are reported separately. Every positive-area match remains in the audit, and a boundary-only touch does not assign a grade. Percentages are approximate.
+
+A 25-metre proximity check flags parcels close to digitized boundaries for original-map review. This is a chosen review heuristic, not a claim that georeferencing error is 25 metres. Historic boundaries, modern parcel revisions, and source timestamps constrain interpretation even for a full polygon match. No centroid or most-common-grade shortcut is used.

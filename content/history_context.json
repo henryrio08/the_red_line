@@ -1,0 +1,32 @@
+{
+  "format_version": 1,
+  "checked_on": "2026-12-23",
+  "map_year": "1937",
+  "city_id": 201,
+  "grade_labels": {"A": "Best", "B": "Still Desirable", "C": "Definitely Declining", "D": "Hazardous"},
+  "system_card": {
+    "scope": "Historical grading system",
+    "title": "What these ratings represented",
+    "body": "HOLC staff worked with local real-estate professionals to assess neighborhoods for mortgage lending. Their evaluations included residents' race, ethnicity, and class alongside housing and market information. The resulting ratings document discriminatory appraisal practices. They describe historical judgments about areas, not the quality of people or homes today, and do not establish the cause of this property's current valuation.",
+    "sources": [{"title": "Robert K. Nelson, Mapping Inequality: Introduction", "url": "https://dsl.richmond.edu/panorama/redlining/introduction"}]
+  },
+  "city_card": {
+    "scope": "City-wide Milwaukee history",
+    "title": "Residents organized for open housing",
+    "body": "Vel Phillips introduced housing-discrimination legislation in Milwaukee in 1962. The NAACP Youth Council and supporters sustained 200 nights of open-housing marches during 1967–68. Milwaukee adopted a city-wide open-housing ordinance on April 30, 1968. These events provide city-wide context; this card does not place a march or a particular event on the selected property.",
+    "sources": [{"title": "UWM Libraries, March on Milwaukee: Open Housing", "url": "https://uwm.edu/marchonmilwaukee/keyterms/open-housing/"}]
+  },
+  "area_cards": {
+    "6305": {
+      "area_label": "D5",
+      "grade": "D",
+      "scope": "Archival area D5",
+      "title": "Racial prejudice in the original survey",
+      "body": "The original D5 description used racist and antisemitic characterizations of Black and Jewish residents in its appraisal remarks. That record shows how prejudice entered the historical evaluation of this area. It does not describe today's residents or establish an amount by which any particular home was undervalued.",
+      "sources": [
+        {"title": "Mapping Inequality, D5 area description (historical discriminatory language)", "url": "https://dsl.richmond.edu/panorama/redlining/map/WI/MilwaukeeCo/area_descriptions/D5"},
+        {"title": "Original D5 transcription data", "url": "https://dsl.richmond.edu/panorama/redlining/static/citiesData/WIMilwaukeeCo1937/areaDescriptions/D5.json"}
+      ]
+    }
+  }
+}
