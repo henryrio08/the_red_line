@@ -42,7 +42,7 @@ For a tract with 18 decisions, the observed rate remains in the analytical summa
 
 ## Every source function
 
-These are all top-level functions across the seven current Python source files. VS Code's Go to Definition helps follow calls into their implementations.
+These are all top-level functions in the current Python source files. VS Code's Go to Definition helps follow calls into their implementations. Property acquisition is a separate branch from the completed lending-map pipeline.
 
 | File | Function | Job and reason |
 | --- | --- | --- |
@@ -73,6 +73,14 @@ These are all top-level functions across the seven current Python source files. 
 | `build_map.py` | `geometry_points` | Walk nested coordinates to supply points for initial map bounds. |
 | `build_map.py` | `build` | Validate the join, fill the template, and save HTML and report metadata. |
 | `build_map.py` | `main` | Parse report paths and invoke the builder. |
+| `property_sources.py` | `fetch_action` | Read successful public CKAN responses over verified HTTPS. |
+| `property_sources.py` | `read_resource` | Verify the pinned resource, complete-copy flag, and catalog reuse terms; retain source provenance. |
+| `property_sources.py` | `normalize_taxkey` | Preserve parcel IDs as text, accepting ten digits or their 3-4-3 grouping. |
+| `property_sources.py` | `site_address` | Assemble a site address while preserving its number range and suffix. |
+| `download_properties.py` | `validate_page` | Check schema, exact counts, page shape, and ordered API row IDs. |
+| `download_properties.py` | `load_snapshot` | Resolve and verify the latest completed local property/sales snapshot. |
+| `download_properties.py` | `download` | Save a checked immutable snapshot and advance its latest pointer only on success. |
+| `download_properties.py` | `main` | Select a source, refresh options, and progress output. |
 
 Each file has its own `main`. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -117,13 +125,15 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 31 tests across five modules:
+The current suite has 39 tests across seven modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
 - `test_boundaries.py`: invented polygons and an injected downloader check geometry, complete responses, and cache integrity.
 - `test_join.py`: geographic accounting, unmatched records, and rejection of modified inputs.
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
+- `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
+- `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
 
 On Windows:
 

@@ -14,6 +14,20 @@ Keeping this contract separate makes downloads and later lookup agree on identif
 
 Four tests use invented catalog records and addresses. They protect leading zeroes, reject malformed IDs, preserve address ranges, check that selected fields omit owner information, and stop acquisition if catalog terms or completeness change. No real records or network calls are needed.
 
+## Property snapshots: [src/download_properties.py](../src/download_properties.py)
+
+This CLI downloads either `mprop` or `sales_2024` through the public datastore, selecting only the agreed fields. `validate_page` checks field names and types, exact totals, page shape, and strictly increasing API row IDs. Every page must contain the expected number of records. Parcel IDs must retain their verified source format. The API row ID orders acquisition; the parcel taxkey connects property and sales records. Several sales may legitimately share one taxkey.
+
+`download` streams pages into a temporary CSV, counts missing entries and repeated parcel keys, and records assessment-year coverage. It checks the total again and rereads catalog metadata at the end. A source change or incomplete response stops publication. Null and empty API text both become empty CSV cells; other text is preserved without guessing numeric meanings.
+
+Completed snapshots live under `data/raw/property_snapshots/DATASET/TIMESTAMP/`, each with `records.csv` and `metadata.json`. Their metadata includes attribution, source dates, retrieval dates, selected columns, counts, and the CSV checksum. The script changes `latest.json` only after saving a complete snapshot. `--refresh` makes another directory and preserves earlier ones. These are local project exports of selected API fields, not byte-identical copies of the publisher's complete CSV.
+
+`load_snapshot` resolves that pointer and verifies the source contract, checksum, headers, and row count. A normal rerun uses the verified local copy without network requests. This is manual refresh, not an automatic live feed, and paginated API reads do not guarantee a transactional snapshot even with the consistency checks. `main` connects CLI options and prints progress.
+
+## Snapshot checks: [tests/test_property_download.py](../tests/test_property_download.py)
+
+Four tests use an invented three-row API split across pages. They check complete acquisition, attribution, missing counts, leading zeroes, cache reuse without network, preservation of older snapshots, and rejection of modified CSVs. Failure cases include repeated/out-of-order row IDs, short pages, changed totals/schema/catalog metadata, estimated totals, and malformed parcel IDs. A failed refresh must leave the prior pointer and snapshot usable.
+
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
 This file holds definitions that several scripts need. It does not read the dataset merely because another file imports it.
