@@ -282,3 +282,9 @@ CSS gives desktop users a fixed sidebar beside the map. A media query stacks the
 ## 13. [tests/test_map.py](../tests/test_map.py): verify report rendering
 
 The rendering tests use three invented tract features: enough observations, a low count, and no decisions. They check the county and displayed rates, distinct missing-data labels and colors, table markup, escaping of HTML in source names, metadata checksums, rejection of a modified join, and rejection of a low-count feature whose display rate was incorrectly filled. These tests do not need a network connection; live browser checks complement them.
+
+## Annual coverage: [src/sales_periods.py](../src/sales_periods.py)
+
+`sales_definition` requires an explicitly supported integer year. `vacant_status` reads that year's actual field and maps only declared codes to `N`/`Y`; unknown values remain unknown. `profile_sales` checks CSV structure, dates and parcel IDs, counts all twelve months and missing-value strings, and retains raw flag counts. It distinguishes the latest source date from the latest nonfuture date and retains future-dated row identities for exclusion downstream. This prevents a future typo from making a sparse current-year file look fully current.
+
+The downloader stores this profile before publishing a completed snapshot. `load_snapshot` recomputes it against verified CSV bytes and the frozen retrieval date, comparing stored profiles when available. For older snapshots, it returns a derived profile without editing the original files. Five tests in [test_sales_periods.py](../tests/test_sales_periods.py) cover adapters, observed coverage, future anomalies, wrong/invalid dates, and preservation of the previous snapshot after a rejected refresh.

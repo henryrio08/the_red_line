@@ -6,11 +6,12 @@ import json
 import re
 import tempfile
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from hmda import PROJECT_ROOT, file_sha256, write_json
 from property_sources import SOURCES, fetch_action, normalize_taxkey, read_resource
+from sales_periods import profile_sales
 
 
 DEFAULT_SNAPSHOTS = PROJECT_ROOT / "data/raw/property_snapshots"
@@ -69,6 +70,13 @@ def load_snapshot(name, root=DEFAULT_SNAPSHOTS):
         count = sum(1 for _ in reader)
     if type(metadata.get("row_count")) is not int or count != metadata["row_count"]:
         raise ValueError("Property snapshot row count does not match its audit")
+    if definition.get("sales_year") is not None:
+        period = profile_sales(csv_path, definition["sales_year"], date.fromisoformat(metadata["retrieved_at_utc"][:10]))
+        stored = metadata.get("sales_period_profile")
+        if stored is not None and stored != period:
+            raise ValueError("Sales coverage does not match its snapshot audit")
+        metadata = {**metadata, "sales_period_profile": period,
+                    "sales_period_profile_origin": "stored snapshot audit" if stored is not None else "computed from verified legacy CSV"}
     return csv_path, metadata
 
 
@@ -131,6 +139,9 @@ def download(name, root=DEFAULT_SNAPSHOTS, refresh=False, fetch=fetch_action, pa
             "value_note": "Selected API fields; null and empty text become empty CSV cells. Other text is preserved.",
             "consistency_note": "Ordered pages, exact counts, and catalog checks; API reads are not a transactional snapshot.",
         }
+        if definition.get("sales_year") is not None:
+            metadata["sales_period_profile"] = profile_sales(csv_path, definition["sales_year"],
+                date.fromisoformat(metadata["retrieved_at_utc"][:10]))
         write_json(snapshot / "metadata.json", metadata)
         snapshot.rename(directory / snapshot_id)
         write_json(temporary / "latest.json", {"snapshot_id": snapshot_id})
@@ -152,6 +163,9 @@ def main():
         parser.exit(1, f"Could not obtain property data: {error}\n")
     print(f"Verified {metadata['row_count']:,} rows: {path}")
     print(f"Source modified: {metadata['resource_last_modified']}; retrieved: {metadata['retrieved_at_utc']}")
+    if metadata.get("sales_period_profile"):
+        period = metadata["sales_period_profile"]
+        print(f"Observed sale dates: {period['earliest_sale_date']} through {period['latest_sale_date']}; published coverage may be partial or revised")
 
 
 if __name__ == "__main__":
