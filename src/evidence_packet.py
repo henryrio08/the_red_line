@@ -12,6 +12,16 @@ from property_sources import SOURCES, normalize_taxkey
 from sales_periods import sales_definition
 
 
+NOTES_SCHEMA = {
+    'format_version': 1,
+    'fields': ['format_version', 'subject_taxkey', 'sales_year', 'purpose', 'observations', 'questions'],
+    'observation_fields': ['taxkey', 'observed_on', 'time_context', 'reference', 'statement'],
+    'time_contexts': ['at_sale', 'current', 'other'],
+    'trim_characters': ''.join(chr(code) for code in range(0x3100) if chr(code).isspace()),
+    'limits': {'purpose': 1000, 'observations': 50, 'questions': 25, 'question': 1000, 'reference': 1000, 'statement': 4000},
+}
+
+
 def require(condition, message):
     """Stop an export with an actionable error before publishing any files."""
     if not condition:
@@ -126,26 +136,35 @@ def select_comparisons(report, requested=None):
     return [candidate for candidate in displayed if candidate['taxkey'] in chosen], [key for key in keys if key not in chosen]
 
 
-def load_notes(path, subject, year, allowed_keys, as_of=None):
-    """Accept bounded, dated, referenced observations as unverified data; never follow references."""
-    raw = path.read_bytes()
-    notes = json.loads(raw)
+def validate_notes(notes, subject, year, allowed_keys, as_of=None):
+    """Validate notes data for both packet import and editor creation without changing it."""
+    sales_definition(year)
+    subject = normalize_taxkey(subject)
+    limits = NOTES_SCHEMA['limits']
     as_of = as_of or datetime.now(timezone.utc).date()
-    require(isinstance(notes, dict) and set(notes) == {'format_version', 'subject_taxkey', 'sales_year', 'purpose', 'observations', 'questions'}, 'Notes must follow the example schema')
-    require(notes['format_version'] == 1 and notes['subject_taxkey'] == subject and type(notes['sales_year']) is int and notes['sales_year'] == year, 'Notes belong to another parcel or sales year')
-    require(isinstance(notes['purpose'], str) and 1 <= len(notes['purpose'].strip()) <= 1000, 'Notes require a purpose of at most 1,000 characters')
-    require(isinstance(notes['observations'], list) and len(notes['observations']) <= 50, 'Use at most 50 observations')
-    require(isinstance(notes['questions'], list) and len(notes['questions']) <= 25
-            and all(isinstance(question, str) and 1 <= len(question.strip()) <= 1000 for question in notes['questions']), 'Use at most 25 nonempty questions of at most 1,000 characters')
+    require(type(as_of) is date, 'Notes validation requires a calendar date')
+    require(isinstance(notes, dict) and set(notes) == set(NOTES_SCHEMA['fields']), 'Notes must follow the example schema')
+    require(type(notes['format_version']) is int and notes['format_version'] == NOTES_SCHEMA['format_version'] and notes['subject_taxkey'] == subject and type(notes['sales_year']) is int and notes['sales_year'] == year, 'Notes belong to another parcel or sales year')
+    require(isinstance(notes['purpose'], str) and 1 <= len(notes['purpose'].strip()) <= limits['purpose'], 'Notes require a purpose of at most 1,000 characters')
+    require(isinstance(notes['observations'], list) and len(notes['observations']) <= limits['observations'], 'Use at most 50 observations')
+    require(isinstance(notes['questions'], list) and len(notes['questions']) <= limits['questions']
+            and all(isinstance(question, str) and 1 <= len(question.strip()) <= limits['question'] for question in notes['questions']), 'Use at most 25 nonempty questions of at most 1,000 characters')
     for observation in notes['observations']:
-        require(isinstance(observation, dict) and set(observation) == {'taxkey', 'observed_on', 'time_context', 'reference', 'statement'}, 'Each observation requires parcel, date, time context, reference and statement')
+        require(isinstance(observation, dict) and set(observation) == set(NOTES_SCHEMA['observation_fields']), 'Each observation requires parcel, date, time context, reference and statement')
         require(isinstance(observation['taxkey'], str) and observation['taxkey'] in allowed_keys, 'Observation parcel must be the subject or an included comparison')
         require(isinstance(observation['observed_on'], str), 'Observation date must be YYYY-MM-DD')
         observed = date.fromisoformat(observation['observed_on'])
         require(observed.isoformat() == observation['observed_on'] and observed <= as_of, 'Observation dates must be real, nonfuture YYYY-MM-DD dates')
-        require(isinstance(observation['time_context'], str) and observation['time_context'] in {'at_sale', 'current', 'other'}, 'Observation time context must be at_sale, current or other')
-        for field, limit in (('reference', 1000), ('statement', 4000)):
+        require(isinstance(observation['time_context'], str) and observation['time_context'] in NOTES_SCHEMA['time_contexts'], 'Observation time context must be at_sale, current or other')
+        for field, limit in (('reference', limits['reference']), ('statement', limits['statement'])):
             require(isinstance(observation[field], str) and 1 <= len(observation[field].strip()) <= limit, f'Observation {field} is empty or too long')
+    return notes
+
+
+def load_notes(path, subject, year, allowed_keys, as_of=None):
+    """Read the original notes bytes and apply the shared authoritative validation."""
+    raw = path.read_bytes()
+    notes = validate_notes(json.loads(raw), subject, year, allowed_keys, as_of)
     return notes, raw
 
 

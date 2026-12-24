@@ -382,3 +382,11 @@ README, plan, data notes, source/method notes, Windows checkpoint, and learning 
 ## Notes editor contract: [docs/notes-editor.md](notes-editor.md)
 
 The next layer replaces hand-editing notes JSON with a local form tied to a frozen report and its included parcels. It supports explicit import/download and optional browser drafts while retaining the existing notes schema, limits, and unverified status. The contract distinguishes a requested download from confirmed file storage and requires invalid imports or failed storage operations to preserve current work. There is no note submission or source-record editing.
+
+## Shared notes validation and browser checks
+
+`evidence_packet.py` now exposes `NOTES_SCHEMA`: required fields, observation fields, time contexts, text/list limits, and Python's trimming characters. `validate_notes` checks an in-memory document without changing it; `load_notes` reads original bytes and calls that same function. This lets both editor creation and packet export apply the authoritative rules. Version numbers now require actual integers, so JSON `true` is not accepted as version `1`.
+
+[templates/notes_editor.js](../templates/notes_editor.js) begins with pure helpers: `utcToday`, `textLength`, `trimNotesText`, `hasExactFields`, `validCalendarDate`, and `validateNotes`. Dates are checked as real nonfuture UTC-calendar dates. Unicode code points and the shared trimming characters keep browser limits consistent with Python rather than counting emoji twice or trimming different whitespace. The module can be loaded by Node solely for pure validation checks; the editor itself runs in the browser.
+
+Four tests in [test_notes_validation.py](../tests/test_notes_validation.py) protect mutation-free validation, integer versions, calendar cutoffs, and Python/JavaScript agreement across 30 documents. [check_notes_editor.cjs](../tests/check_notes_editor.cjs) reads this invented corpus from standard input and returns validation results. It performs no browser automation or network calls. Node is optional on a user's computer; that one parity check is skipped when it is unavailable. Python and the browser editor need no new packages.

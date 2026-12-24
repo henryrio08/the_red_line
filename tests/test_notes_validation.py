@@ -1,0 +1,73 @@
+"""Keep the authoritative notes contract and pure browser checks aligned."""
+
+import copy
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from datetime import date, datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+from evidence_packet import NOTES_SCHEMA, validate_notes
+from test_evidence_packet import SUBJECT, OTHER, notes_example
+
+
+class NotesValidationTests(unittest.TestCase):
+    def test_shared_validator_returns_original_without_mutation(self):
+        notes = notes_example(); before = copy.deepcopy(notes)
+        self.assertIs(validate_notes(notes, SUBJECT, 2026, {SUBJECT, OTHER}, date(2026, 12, 23)), notes)
+        self.assertEqual(notes, before)
+
+    def test_version_and_year_booleans_are_not_integer_versions(self):
+        for field in ('format_version', 'sales_year'):
+            notes = notes_example(); notes[field] = True
+            with self.assertRaises(ValueError): validate_notes(notes, SUBJECT, 2026, {SUBJECT, OTHER})
+
+    def test_validation_cutoff_is_a_calendar_date(self):
+        with self.assertRaises(ValueError):
+            validate_notes(notes_example(), SUBJECT, 2026, {SUBJECT, OTHER}, datetime(2026, 12, 23))
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for pure browser-validation parity checks')
+    def test_browser_validator_agrees_with_python_for_notes_corpus(self):
+        cases = [notes_example(), None, [], {}, {**notes_example(), 'extra': 'unexpected'}]
+        changes = [lambda n: n.update(format_version=True), lambda n: n.update(sales_year=True),
+                   lambda n: n.update(subject_taxkey=OTHER), lambda n: n.update(purpose='😀'*1000),
+                   lambda n: n.update(purpose='😀'*1001), lambda n: n.update(purpose='\x1c'),
+                   lambda n: n.update(purpose='\ufeff'), lambda n: n.update(purpose='\u0085'),
+                   lambda n: n.update(questions=['q']*25), lambda n: n.update(questions=['q']*26),
+                   lambda n: n.update(questions=['q'*1000]), lambda n: n.update(questions=['q'*1001]),
+                   lambda n: n.update(observations=n['observations']*50), lambda n: n.update(observations=n['observations']*51),
+                   lambda n: n['observations'][0].update(taxkey='9999999999'),
+                   lambda n: n['observations'][0].update(observed_on='2026-12-24'),
+                   lambda n: n['observations'][0].update(observed_on='2025-02-29'),
+                   lambda n: n['observations'][0].update(observed_on='2024-02-29'),
+                   lambda n: n['observations'][0].update(observed_on='0001-01-01'),
+                   lambda n: n['observations'][0].update(observed_on='20261201'),
+                   lambda n: n['observations'][0].update(observed_on=None),
+                   lambda n: n['observations'][0].update(time_context=[]),
+                   lambda n: n['observations'][0].update(reference=''),
+                   lambda n: n['observations'][0].update(statement='😀'*4000),
+                   lambda n: n['observations'][0].update(statement='😀'*4001)]
+        for change in changes:
+            notes = notes_example(); change(notes); cases.append(notes)
+        accepted = []
+        for notes in cases:
+            try:
+                validate_notes(notes, SUBJECT, 2026, {SUBJECT, OTHER}, date(2026, 12, 23))
+                accepted.append(True)
+            except ValueError:
+                accepted.append(False)
+        context = {'schema': NOTES_SCHEMA, 'subject_taxkey': SUBJECT, 'sales_year': 2026,
+                   'parcels': [{'taxkey': SUBJECT}, {'taxkey': OTHER}]}
+        run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_notes_editor.cjs'))],
+                             input=json.dumps({'context': context, 'today': '2026-12-23', 'cases': cases}),
+                             text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(run.stdout), accepted)
+        self.assertEqual(len(cases), 30)
+
+
+if __name__ == '__main__':
+    unittest.main()
