@@ -378,3 +378,7 @@ All 109 tests pass across seventeen modules. Complete real exports succeeded for
 Browser checks verified the full-report relative link, coverage/future-date labels, six comparison summaries, the rank-three record disagreement, historical scope/credit, supplied-note wording, and distinct source/geometry/archive/context-check dates. The final layout has ten source rows and no page overflow at 390 pixels. Packet-specific checklist wording accepts supplied unverified notes without claiming to update the original report. The viewport was restored after checks.
 
 README, plan, data notes, source/method notes, Windows checkpoint, and learning guide now describe the implemented export and optional notes schema. The learning inventory covers all 94 top-level source functions. No new libraries, API keys, environment file, automatic PDF generator, browser note editor, or submission service were introduced. Generated packets and working notes remain ignored local files.
+
+## Notes editor contract: [docs/notes-editor.md](notes-editor.md)
+
+The next layer replaces hand-editing notes JSON with a local form tied to a frozen report and its included parcels. It supports explicit import/download and optional browser drafts while retaining the existing notes schema, limits, and unverified status. The contract distinguishes a requested download from confirmed file storage and requires invalid imports or failed storage operations to preserve current work. There is no note submission or source-record editing.
