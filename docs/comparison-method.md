@@ -39,7 +39,7 @@ Parcel `3610133100` has commercial assessment class `2`, so the comparison state
 
 Half-bath zero is permitted as a recorded count; the app cannot establish that every zero is a measured absence. Structural-field reliability and post-sale changes remain review limits. The default lexicographic hierarchy can rank an exact area match with a larger age difference ahead of a nearly equal area match with a smaller age difference. The rule is disclosed so this tradeoff can be examined.
 
-The full suite has 109 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.
+The full suite has 122 tests. Real report generation and browser checks verified six displayed homes, rule/exclusion details, the first sale's source details, the unsupported commercial state, preserved history cards, and no page overflow at 390 pixels. Execution and browser checks were on the development Mac; Windows commands remain the user's local step.
 
 ## Annual extension
 

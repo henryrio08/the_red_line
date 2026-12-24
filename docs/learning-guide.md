@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with location/condition review and explicitly selected 2024, 2025, or 2026 sales. Evidence packets now export a focused summary, complete original report/audit, and optional unverified dated notes. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
+Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with location/condition review and explicitly selected 2024, 2025, or 2026 sales. Evidence packets now export a focused summary, complete original report/audit, and optional unverified dated notes. A local browser notes editor supplies those notes through validated JSON and optional explicit browser drafts. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -55,7 +55,10 @@ flowchart LR
     W --> X[review_view.py: disclosures and evidence questions]
     X --> E
     G --> EP[build_evidence_packet.py: validate frozen report and package]
-    EN[Optional local notes JSON] --> EP
+    G --> NE[build_notes_editor.py: checked report context]
+    NE --> NF[Offline browser form: notes_editor.html and JS]
+    NF --> EN[Downloaded local notes JSON]
+    EN --> EP
     EP --> EV[packet_view.py and evidence_packet.html]
     EV --> EO[Printable summary and portable ZIP with full audit]
 ```
@@ -166,6 +169,7 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `evidence_packet.py` | `validate_report` | Reconcile report identity, year, source/audit counts, displayed review, condition labels, and distance inputs. |
 | `evidence_packet.py` | `read_report` | Freeze exact original HTML/JSON bytes and verify their pair/filename identity. |
 | `evidence_packet.py` | `select_comparisons` | Keep all displayed homes or an explicit ordered subset with disclosed omissions. |
+| `evidence_packet.py` | `validate_notes` | Apply the shared authoritative notes schema to an in-memory document without mutation. |
 | `evidence_packet.py` | `load_notes` | Check bounded dated/referenced notes as unverified data without following references. |
 | `evidence_packet.py` | `packet_data` | Copy organized evidence, notes, questions and selections without mutating the frozen report. |
 | `packet_view.py` | `source_link` | Render safe web citations and escape other references as plain text. |
@@ -175,6 +179,9 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `packet_view.py` | `render_packet` | Fill an offline print summary with explicit coverage, omissions, evidence questions and source dates. |
 | `build_evidence_packet.py` | `build_packet` | Stage and verify a complete versioned folder/ZIP with exact source files and manifest. |
 | `build_evidence_packet.py` | `main` | Parse report/subset/notes/output options and print the resulting paths. |
+| `build_notes_editor.py` | `editor_context` | Build allowed parcel labels, shared schema, defaults, and a report/subset-scoped browser draft identity. |
+| `build_notes_editor.py` | `build_editor` | Safely embed local editor data/script and publish exact adjacent reference files atomically. |
+| `build_notes_editor.py` | `main` | Parse report, subset, preload, and output choices; print the editor path. |
 
 Executable scripts have a `main`; shared helper modules do not. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -219,7 +226,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 109 tests across seventeen modules:
+The current suite has 122 tests across nineteen modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -238,6 +245,8 @@ The current suite has 109 tests across seventeen modules:
 - `test_review_view.py`: unresolved condition/location states, raw-value escaping, distance rounding, evidence checklist, and geometry timestamps.
 - `test_evidence_packet.py`: matching frozen report pairs, consistent identities/accounting, subset disclosure, immutable inputs, note schema/context, and unsupported subjects.
 - `test_packet_export.py`: exact source copies, ZIP extraction/manifest identities, safe relative links, escaped unverified notes, versioned exports, and preserving older packets on failure.
+- `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, and the download JSON payload through packet export.
+- `test_notes_editor.py`: fixed report/subset context, exact reference copies, safe JSON embedding, draft isolation, old-file preservation, and unsupported subjects.
 
 On Windows:
 
@@ -350,3 +359,45 @@ Optional notes are a separate schema with observation date, time context, refere
 `build_packet` creates files in temporary staging. A manifest records byte counts/checksums, and `ZipFile` bundles exact original supporting files plus the rendered summary and instructions. Archive members are read back and reconciled before one complete directory is renamed into place. The manifest and ZIP cannot include their own file identities without a circular dependency, so the manifest explicitly excludes both. Checksums identify files; they do not prove publisher authenticity.
 
 To practice, export all displayed comparisons, then request just the third using `--comparison-taxkey`. Its physical rank should still be three and all omissions should be listed. Extract the ZIP into another directory and open `packet.html`: relative links should reach the unchanged original report/audit. Try a synthetic note with a future date or another parcel ID and confirm export fails without replacing old packets. Read the valid-notes tests before supplying real observations. No PDF library is involved; the browser's print controls produce a PDF when requested locally.
+
+## Learn the browser notes editor
+
+Read [the editor guide](notes-editor.md), the shared schema and `validate_notes` in `evidence_packet.py`, `build_notes_editor.py`, the template, then its JavaScript. Python checks the source report and produces one self-contained HTML page with fixed subject/year and an allowed parcel list. JSON inside an inert script block is escaped against closing-tag breakout; the page parses it as data. The source report/audit remain byte-identical adjacent files.
+
+The browser uses its own in-memory notes object. `textContent`, input `.value`, and created DOM nodes display text without treating references/statements as HTML. Input event listeners update this object; add/remove actions rerender groups with stable indexed labels. JSON import is asynchronous, so request tickets prevent an older read from replacing a more recent file choice. Pending replacements leave current text intact until the user chooses what to do.
+
+Strict browser validation mirrors the Python schema, including Unicode character lengths and whitespace. Draft validation intentionally allows unfinished fields, while keeping structure/context and size bounded. `localStorage` is touched only by explicit draft actions; exceptions preserve the form. Draft identity includes the frozen report's JSON bytes and selected parcel order. Download uses a Blob and a temporary object URL, then revokes that URL. The UI says a download was requested, because JavaScript cannot prove that a browser save step completed.
+
+A dirty fingerprint tracks notes relative to the last initial/imported/draft/prepared copy. Unkept edits trigger an unload warning. After a download request, canceling the browser save can still lose the portable copy; the page says to verify it. This is why explicit browser drafts and real JSON copies have separate labels rather than one ambiguous Save button.
+
+### Browser function inventory
+
+| File | Function or method | Responsibility |
+| --- | --- | --- |
+| `notes_editor.js` | `utcToday` | Supply the current UTC calendar cutoff for browser validation. |
+| `notes_editor.js` | `textLength` | Count Unicode code points, matching Python string lengths. |
+| `notes_editor.js` | `trimNotesText` | Use the shared Python trimming characters before checking text limits. |
+| `notes_editor.js` | `hasExactFields` | Require object fields that match the notes schema. |
+| `notes_editor.js` | `validCalendarDate` | Reject malformed, impossible and future dates for a supplied cutoff. |
+| `notes_editor.js` | `validateNotes` | Check packet-ready notes against fixed subject/year/parcel choices. |
+| `notes_editor.js` | `validateDraft` | Keep unfinished work within a valid context and bounded document structure. |
+| `notes_editor.js` | `NotesEditor.constructor` | Initialize state, controls, draft availability and the unload warning. |
+| `notes_editor.js` | `NotesEditor.isDirty` | Compare current notes with the last kept/prepared fingerprint. |
+| `notes_editor.js` | `NotesEditor.say` | Announce an action result as text. |
+| `notes_editor.js` | `NotesEditor.changed` | Clear stale errors and update the keeping-work message. |
+| `notes_editor.js` | `NotesEditor.showErrors` | Render readable validation errors and focus them. |
+| `notes_editor.js` | `NotesEditor.bindActions` | Connect controls to explicit form/import/download/draft actions. |
+| `notes_editor.js` | `NotesEditor.field` | Create one labeled input and its state update listener. |
+| `notes_editor.js` | `NotesEditor.render` | Rebuild observation/question groups, labels, counts and limit buttons. |
+| `notes_editor.js` | `NotesEditor.downloadNotes` | Validate and prepare only the notes JSON, with an honest save-status message. |
+| `notes_editor.js` | `NotesEditor.importNotes` | Read an explicitly chosen bounded file and preserve current text on failure. |
+| `notes_editor.js` | `NotesEditor.proposeReplacement` | Ask within the page before replacing unkept edits. |
+| `notes_editor.js` | `NotesEditor.applyReplacement` | Load an approved import/draft with its correct kept-copy status. |
+| `notes_editor.js` | `NotesEditor.refreshDraftButtons` | Check scoped draft availability and handle unavailable browser storage. |
+| `notes_editor.js` | `NotesEditor.saveDraft` | Save an explicit unfinished browser copy or retain current text on failure. |
+| `notes_editor.js` | `NotesEditor.restoreDraft` | Check the stored envelope/context and propose a replacement. |
+| `notes_editor.js` | `NotesEditor.deleteDraft` | Remove only this browser draft while preserving the current form. |
+
+The two small `.cjs` test drivers exercise pure validation and isolated controller logic using fake DOM/storage objects, never a browser. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. The file-picker automation stalled; those browser attachment/save integrations remain unverified. Do not confuse isolated controller checks with a completed browser file import.
+
+In the JavaScript class, `this` means one editor instance with its own notes/context. Arrow callbacks keep that same `this` while responding to input and button events. `async`/`await` lets file reading finish without freezing the form; a request counter guards the order of completions. `JSON.parse` reads data and `JSON.stringify` creates the portable notes format. Neither runs text as code. The browser cannot invoke the local Python exporter, so downloading notes and then running the packet command are deliberate separate steps.

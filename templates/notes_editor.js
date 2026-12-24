@@ -283,7 +283,7 @@ class NotesEditor {
   }
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = {...module.exports, validateDraft};
+if (typeof module !== "undefined" && module.exports) module.exports = {...module.exports, validateDraft, NotesEditor};
 if (typeof document !== "undefined") {
   try { new NotesEditor(JSON.parse(document.getElementById("notes-context").textContent)); }
   catch (error) { document.getElementById("status").textContent = "The editor could not start. Rebuild it from a checked property report."; }

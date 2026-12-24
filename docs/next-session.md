@@ -38,7 +38,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 109 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 122 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -105,7 +105,7 @@ The report shows approximate straight-line distances without changing physical r
 
 Reference 2026 results: all six distances are available, ranging approximately 4.50–13.51 miles. Two displayed homes have one disagreement each between recorded sale/current fields. The third ranked example records two full baths in the sale file and one in MPROP. These are questions to investigate, not proof of renovation or an error in either source. Every subject/candidate still has condition marked not established. All 2024/2025/2026 comparison counts and order remain unchanged.
 
-All 109 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
+All 122 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
 
 ## Build the evidence packet
 
@@ -124,7 +124,29 @@ Default packets include all displayed comparisons. A focused subset can repeat `
 
 Optional dated notes require the [notes schema](evidence-packet.md). Copy `content/evidence_notes.example.json` to ignored `data/raw/evidence_notes/`, update its subject/year, and pass `--notes PATH` only when those notes should enter the packet. Supplied statements and references remain unverified; URLs/attachments are not opened. Notes cannot change source facts, physical ranking, or condition status.
 
-All 109 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
+All 122 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
+
+## Use the notes editor
+
+From a checked report, run:
+
+```powershell
+.\.venv\Scripts\python.exe src\build_notes_editor.py --report .\reports\property_0730430000_sales_2026.json
+$editor = Get-ChildItem .\reports\notes_editors -Directory -Filter "notes_0730430000_sales_2026_*" | Sort-Object Name | Select-Object -Last 1
+Start-Process (Join-Path $editor.FullName "notes_editor.html")
+```
+
+The builder prints the exact HTML path as well. The form uses your real subject/year, with choices for the subject and displayed comparisons. Add purpose, dated referenced observations, and questions. `Check notes` explains missing or invalid fields. `Download notes JSON` prepares the existing packet format; finish the browser's save step and keep the file. `Open notes JSON` loads existing valid notes; edited work gets a replacement choice.
+
+You can explicitly save/restore/delete a browser draft. Drafts can contain unfinished fields and are never loaded automatically. Their key depends on the frozen report and included parcel set. A new report, subset, browser/address, or local-file location may not expose the same draft. Keep portable JSON copies. Notes and references remain unverified and are not submitted or opened automatically.
+
+After saving the downloaded file under ignored local data, export it:
+
+```powershell
+.\.venv\Scripts\python.exe src\build_evidence_packet.py --report .\reports\property_0730430000_sales_2026.json --notes .\data\raw\evidence_notes\notes_0730430000_sales_2026.json
+```
+
+Use matching subset options on both builders. `--notes PATH` on the editor builder optionally preloads an existing valid file. All 122 tests pass; Node is optional for three pure JavaScript checks, not required for the app. Browser checks covered editing, partial drafts, replacement choices, validation messages, download-request status and a 390-pixel layout. File-picker attachment automation stalled, so browser import/file-save receipt is unverified; automated controller checks cover preservation on invalid import/storage failure and the download payload through packet export. Read [the full editor guide](notes-editor.md).
 
 ## How we are working
 

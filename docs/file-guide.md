@@ -114,7 +114,7 @@ CSS uses four highlight cards on a wide screen, two on a narrow screen, and stac
 
 ## Lookup checks: [tests/test_property_lookup.py](../tests/test_property_lookup.py)
 
-Nine tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 109 tests.
+Nine tests cover shared-address ambiguity and bounded search results, duplicate/missing parcel records, repeated sales ordered without treating a property ID as a transaction ID, out-of-year sales, missing/invalid number formatting, escaped HTML, recorded assessment year, empty sales, historical integration, a rendered comparison with its complete JSON audit, matching source identities, and report checksums. They use invented facts and a mocked property snapshot loader, with an isolated history-cache path; loaders have separate integrity tests. The full suite now contains 122 tests.
 
 ## 1. [src/hmda.py](../src/hmda.py): shared lending rules
 
@@ -301,13 +301,13 @@ The downloader stores this profile before publishing a completed snapshot. `load
 
 The template now labels the selected year throughout and adds a coverage section showing the published row count, raw observed date endpoints, latest nonfuture date, and excluded future-row count. Source modification and retrieval dates remain separately labeled. Newer reports use `property_TAXKEY_sales_YEAR.html/.json`; 2024 retains `property_TAXKEY.html/.json`. This allows multiple periods to coexist without overwriting the baseline.
 
-JSON format version 2 replaces the old fixed `sales_2024` array with `sales`, adds `sales_period`, and names the actual annual source inside `sources`. The `sales` array excludes future entries; their identities remain in the coverage audit and original source CSV. Consumers must check `format_version` and `sales_period.reporting_year`. Two additional report tests protect selected-source isolation, filenames, raw flags, anomaly exclusion, coverage text, source/checksum identity, and preservation of existing reports when the chosen year is absent. The annual-sales checkpoint passed 81 tests; the current suite passes 109 across seventeen modules.
+JSON format version 2 replaces the old fixed `sales_2024` array with `sales`, adds `sales_period`, and names the actual annual source inside `sources`. The `sales` array excludes future entries; their identities remain in the coverage audit and original source CSV. Consumers must check `format_version` and `sales_period.reporting_year`. Two additional report tests protect selected-source isolation, filenames, raw flags, anomaly exclusion, coverage text, source/checksum identity, and preservation of existing reports when the chosen year is absent. The annual-sales checkpoint passed 81 tests; the current suite passes 122 across nineteen modules.
 
 ## Final newer-sales verification
 
 At the annual-sales checkpoint, all 81 tests passed. Real report generation preserves the original 777 eligible 2024 sale rows / 759 other parcels and produces 773 / 755 for 2025 and 585 / 575 for 2026, with six displayed in each period. The 2026 commercial report retains its unsupported comparison state and history. Browser checks verified separate 2024/2025/2026 labels and counts, visible 2026 coverage/anomaly notes, expanded rules/accounting, and the year-specific JSON target. The 2026 report had no horizontal page overflow at 390 pixels and no captured console warnings/errors. The viewport was restored afterward.
 
-The downloader's terminal summary also distinguishes the raw maximum date from the latest nonfuture date and prints the future-row count. This keeps the command-line freshness summary consistent with the report. The current learning guide inventories all 94 top-level source functions. README, plan, source/method notes, data notes, and Windows checkpoint now describe the same annual workflow and JSON version.
+The downloader's terminal summary also distinguishes the raw maximum date from the latest nonfuture date and prints the future-row count. This keeps the command-line freshness summary consistent with the report. The current learning guide inventories all 98 top-level Python source functions. README, plan, source/method notes, data notes, and Windows checkpoint now describe the same annual workflow and JSON version.
 
 ## Location and condition source review: [docs/location-condition.md](location-condition.md)
 
@@ -335,7 +335,7 @@ Eight checks in [test_comparison_review.py](../tests/test_comparison_review.py) 
 
 `comparison_view.py` accepts an optional review object and attaches its items by exact taxkey to displayed cards. The physical ranking and source-selection module remain unchanged. `property_lookup.py` builds this review from local geometry, saves it as additive `comparison_review` in JSON format version 2, and renders the overview. `property_report.html` adds the section and compact card details, preserving scrollable tables and existing responsive styles. Geometry source versions/checksums, metric centroid coordinates, raw record checks, questions, selected year and comparison-input hashes are retained in JSON.
 
-An additional report integration test verifies geometry provenance and that a corrupt prepared cache leaves the previous HTML/JSON bytes unchanged. The selected-year test also checks the review's year and input hashes against the underlying comparisons. The review checkpoint passed 94 tests; the current suite passes 109 across seventeen modules.
+An additional report integration test verifies geometry provenance and that a corrupt prepared cache leaves the previous HTML/JSON bytes unchanged. The selected-year test also checks the review's year and input hashes against the underlying comparisons. The review checkpoint passed 94 tests; the current suite passes 122 across nineteen modules.
 
 ## Location and condition verification
 
@@ -377,7 +377,7 @@ All 109 tests pass across seventeen modules. Complete real exports succeeded for
 
 Browser checks verified the full-report relative link, coverage/future-date labels, six comparison summaries, the rank-three record disagreement, historical scope/credit, supplied-note wording, and distinct source/geometry/archive/context-check dates. The final layout has ten source rows and no page overflow at 390 pixels. Packet-specific checklist wording accepts supplied unverified notes without claiming to update the original report. The viewport was restored after checks.
 
-README, plan, data notes, source/method notes, Windows checkpoint, and learning guide now describe the implemented export and optional notes schema. The learning inventory covers all 94 top-level source functions. No new libraries, API keys, environment file, automatic PDF generator, browser note editor, or submission service were introduced. Generated packets and working notes remain ignored local files.
+README, plan, data notes, source/method notes, Windows checkpoint, and learning guide now describe the implemented export and optional notes schema. The learning inventory now covers all 98 top-level Python source functions and the browser function/method inventory. At that checkpoint no new libraries, API keys, environment file, automatic PDF generator or submission service were introduced. The later notes editor is described below. Generated packets and working notes remain ignored local files.
 
 ## Notes editor contract: [docs/notes-editor.md](notes-editor.md)
 
@@ -389,7 +389,7 @@ The next layer replaces hand-editing notes JSON with a local form tied to a froz
 
 [templates/notes_editor.js](../templates/notes_editor.js) begins with pure helpers: `utcToday`, `textLength`, `trimNotesText`, `hasExactFields`, `validCalendarDate`, and `validateNotes`. Dates are checked as real nonfuture UTC-calendar dates. Unicode code points and the shared trimming characters keep browser limits consistent with Python rather than counting emoji twice or trimming different whitespace. The module can be loaded by Node solely for pure validation checks; the editor itself runs in the browser.
 
-Four tests in [test_notes_validation.py](../tests/test_notes_validation.py) protect mutation-free validation, integer versions, calendar cutoffs, and Python/JavaScript agreement across 30 documents. [check_notes_editor.cjs](../tests/check_notes_editor.cjs) reads this invented corpus from standard input and returns validation results. It performs no browser automation or network calls. Node is optional on a user's computer; that one parity check is skipped when it is unavailable. Python and the browser editor need no new packages.
+Six tests in [test_notes_validation.py](../tests/test_notes_validation.py) protect mutation-free validation, integer versions, calendar cutoffs, and Python/JavaScript agreement across 30 documents. [check_notes_editor.cjs](../tests/check_notes_editor.cjs) reads this invented corpus from standard input and returns validation results. It performs no browser automation or network calls. Node is optional on a user's computer; the three JavaScript-backed checks are skipped when it is unavailable. Python and the browser editor need no new packages.
 
 ## Local editor builder: [src/build_notes_editor.py](../src/build_notes_editor.py)
 
@@ -405,10 +405,20 @@ This self-contained page has fixed report context, purpose, dated observations, 
 
 ## Editor controller: [templates/notes_editor.js](../templates/notes_editor.js)
 
-`validateDraft` permits unfinished purpose/date/context/reference/statement fields and temporarily over-limit text while keeping the correct schema, parcel set, list limits, real dates, and 2 MiB size cap. Download/import uses the stricter authoritative notes rules. This lets users keep unfinished work without pretending it is packet-ready. A separate pure draft corpus checks seven partial/invalid cases; the full suite passes 121 tests across nineteen modules.
+`validateDraft` permits unfinished purpose/date/context/reference/statement fields and temporarily over-limit text while keeping the correct schema, parcel set, list limits, real dates, and 2 MiB size cap. Download/import uses the stricter authoritative notes rules. This lets users keep unfinished work without pretending it is packet-ready. A separate pure draft corpus checks seven partial/invalid cases; the full suite passes 122 tests across nineteen modules.
 
 `NotesEditor` owns the form state. `bindActions` connects explicit actions; `field` builds labeled DOM controls; `render` rebuilds groups after add/remove while input handlers update state without resetting the caret. User text is assigned only through values/text nodes, never `innerHTML`. `changed`, `isDirty`, `say` and `showErrors` track local changes, announce results and focus readable validation failures.
 
 `downloadNotes` emits only schema-format notes JSON via a Blob download and states that browser saving still needs to complete. `importNotes` reads one explicitly chosen file (below 2 MiB), checks its full context, and preserves current work on failure. Concurrent imports use tickets so an older read cannot overwrite a newer selection. `proposeReplacement` and `applyReplacement` require an in-page choice before replacing unkept edits with an import or saved draft.
 
 `refreshDraftButtons`, `saveDraft`, `restoreDraft` and `deleteDraft` touch only this editor context's browser-storage key. They never auto-load, transmit, or alter source facts. Storage errors preserve the form, and deleting the only kept draft makes remaining edits unkept again. A saved-draft envelope records the context and timestamp; the downloadable JSON retains the existing packet schema. The constructor installs an unload warning for changes not kept or prepared for download. Browser drafts are optional and do not replace portable JSON copies.
+
+## Notes editor verification and current checkpoint
+
+All 122 tests pass across nineteen modules. The JavaScript controller is exported to a Node test driver that uses isolated fake DOM/storage objects. It checks wrong-context import preservation, pending replacements, unfinished draft keeping, storage-failure preservation, restoring/deleting the correct draft kind, and the exact Blob JSON/filename prepared for download. That payload also passes through the real Python packet exporter and remains labeled unverified. These are code-unit checks, not browser file-selection tests.
+
+Browser checks used invented parcels and synthetic notes. They verified add/remove controls, keeping versus replacing edits, partial draft save/restore/delete, required-field errors, valid download-request status and no page overflow at 390 pixels. No captured console warnings/errors were reported. File-chooser attachment automation repeatedly stalled; no end-to-end browser import or saved-file receipt is claimed. The synthetic test draft was deleted and a clean real-subject editor was opened separately.
+
+The learning guide inventories all 98 top-level Python functions plus seven browser helpers and sixteen editor methods. README, Windows checkpoint, plan, data notes, packet instructions and editor guide now explain the implemented workflow and that specific verification limit. Browser drafts remain explicit local copies; the existing packet schema and unverified status are unchanged.
+
+[tests/check_notes_controller.cjs](../tests/check_notes_controller.cjs) is the isolated controller driver. Its fake nodes and storage exercise state transitions without controlling a browser. A captured Blob is parsed back into JSON, checked against the expected document/filename, then sent by the Python test through actual packet export. The remaining browser file-picker limitation is recorded rather than hidden by those unit tests. Final real editor generation also verified seven subject/comparison choices for each residential period and one subject-only choice for the commercial case, with exact unchanged reference copies.

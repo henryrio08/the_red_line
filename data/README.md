@@ -102,3 +102,9 @@ Only prepared local geometry is read by the report builder. Geometry checksums, 
 `build_evidence_packet.py --report reports/property_TAXKEY_sales_YEAR.json` consumes a completed report pair without refreshing any sources. For the default 2024 report, use its original `property_TAXKEY.json` filename. Versioned output folders and portable ZIPs live under ignored `reports/evidence_packets/`.
 
 The ZIP includes the focused summary, complete original HTML/JSON, manifest, reading instructions, and optional explicitly supplied notes. It does not include bulk raw city CSVs or geometry files; their identities/provenance remain in the original audit. `content/evidence_notes.example.json` is an empty invented-ID example; put working notes under ignored `data/raw/evidence_notes/`, update the subject/year, and follow [the notes schema](../docs/evidence-packet.md). Notes are unverified, and references/attachments are not fetched.
+
+## Local notes editors
+
+`build_notes_editor.py --report reports/property_TAXKEY_sales_YEAR.json` creates a versioned, self-contained editor under ignored `reports/notes_editors/`; baseline 2024 reports keep their original filename. Exact report HTML/JSON and optional preloaded notes are copied alongside it. Working form data stays in the browser; JSON downloads are the portable saved copy, and optional drafts use context-scoped local browser storage. Nothing submits notes to a server.
+
+Save downloaded JSON under ignored `data/raw/evidence_notes/` and explicitly pass it to the packet builder with `--notes PATH`. Browser drafts are not automatically exported or read by Python. The authoritative notes schema stays format version 1. See [the editor guide](../docs/notes-editor.md).

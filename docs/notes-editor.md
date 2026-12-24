@@ -1,6 +1,6 @@
 # Evidence notes editor
 
-A local browser form will create the existing evidence-packet notes JSON. It belongs to one checked report, selected sales year, and displayed comparison set (or explicit subset). Subject/year are fixed context rather than editable claims. The editor changes supplied notes only; it does not alter city facts, comparison ranks, condition status, or the original report/audit.
+A local browser form creates the existing evidence-packet notes JSON. It belongs to one checked report, selected sales year, and displayed comparison set (or explicit subset). Subject/year are fixed context rather than editable claims. The editor changes supplied notes only; it does not alter city facts, comparison ranks, condition status, or the original report/audit.
 
 ## Local workflow
 
@@ -17,3 +17,35 @@ Invalid imports and failed storage operations must preserve the current form. Re
 ## Context and provenance
 
 Copy the exact original report HTML/JSON alongside the editor for reference. The editor must not fetch a new year or silently accept notes for another subject or excluded parcel. Supplied dates/references remain unverified. The packet keeps their original notes bytes when explicitly supplied and continues to label them separately from recorded evidence.
+
+## Windows commands
+
+From the repository folder after pulling, with a completed report pair:
+
+```powershell
+.\.venv\Scripts\python.exe src\build_notes_editor.py --report .\reports\property_0730430000_sales_2026.json
+```
+
+Open the generated `notes_editor.html` path. It works as a self-contained page; the adjacent original HTML/JSON are reference copies. For a subset, repeat `--comparison-taxkey` for displayed parcels, then use the same subset options when exporting the packet. `--notes PATH` optionally preloads valid notes. Editors get new timestamped directories and never overwrite older ones.
+
+Use `Add observation` and `Add question` to create rows; remove buttons delete only that form row. Dates must be real and no later than today's UTC date for packet download. Choose the time context explicitly. References remain text. Browser validation and Python use the same field names, time contexts, character/list limits and trimming rules. Emoji count as Unicode characters rather than two JavaScript string units.
+
+Click `Download notes JSON` after validation, complete the browser's save step, and move the file into a local ignored notes folder if desired. The default name is `notes_TAXKEY_sales_YEAR.json`. Then run:
+
+```powershell
+.\.venv\Scripts\python.exe src\build_evidence_packet.py --report .\reports\property_0730430000_sales_2026.json --notes .\data\raw\evidence_notes\notes_0730430000_sales_2026.json
+```
+
+The editor does not generate the ZIP or update source records. Python revalidates notes and the frozen report when creating the packet. The editor's source/year are fixed; imported notes must match that subject/year and its included parcel choices. Draft keys additionally depend on the exact report bytes, so drafts do not silently transfer to a changed report.
+
+## Drafts and imports
+
+`Save browser draft` can retain unfinished fields and over-limit text for later correction, within a 2 MiB document cap. Download/import requires complete packet-valid notes and the same size cap. Real but future draft dates can be kept for correction; they cannot pass packet validation. Drafts are stored in a context-labeled envelope, not submitted or imported automatically. `Restore browser draft` offers a replacement choice if the current form has unkept edits. `Delete browser draft` removes only that context's browser copy and leaves current form text unchanged.
+
+The editor cannot confirm a browser save dialog completed. After a download request, the form's unload warning treats that version as prepared; canceling the browser save step means no portable copy was kept. The status explicitly says to check the saved file. Browser storage may be blocked or cleared, especially across addresses/browsers/local-file pages. Failed storage/import operations preserve current form text. This is a single-editor workflow; simultaneous tabs sharing one context can overwrite the same explicitly saved browser draft, so keep JSON copies.
+
+## Verification
+
+The complete suite passes 122 tests across nineteen Python test modules. Three optional Node-backed checks cover Python/browser validation agreement across 30 documents, seven incomplete/invalid draft documents, and isolated controller state preservation/download JSON through the real packet exporter. These run no browser or network operations. The editor itself requires a modern JavaScript-enabled browser and Python for generation/export, not Node or additional packages.
+
+Browser checks using invented records covered adding/removing observations/questions, partial draft save/restore/delete, keeping edits versus replacing, required-field errors, a valid download request, and no page overflow at 390 pixels. No console warnings/errors were captured. A clean real-subject editor was opened without synthetic notes. The browser tool repeatedly stalled while attaching a local JSON file, so file-picker import and actual browser-save receipt remain unverified end to end. Automated tests cover invalid import preservation, context checks, escaping, failed storage, and the produced Blob payload; they do not stand in for that missing browser integration check. Windows execution and local-file storage behavior remain the user's local step.

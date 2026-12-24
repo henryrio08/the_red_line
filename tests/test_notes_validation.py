@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import date, datetime
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 from evidence_packet import NOTES_SCHEMA, validate_notes
-from test_evidence_packet import SUBJECT, OTHER, notes_example
+from test_evidence_packet import SUBJECT, OTHER, fixture_report, notes_example
 
 
 class NotesValidationTests(unittest.TestCase):
@@ -86,6 +87,26 @@ class NotesValidationTests(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), [True, True, True, False, False, False, False])
         for notes in cases[:3]:
             with self.assertRaises(ValueError): validate_notes(notes, SUBJECT, 2026, {SUBJECT, OTHER}, date(2026, 12, 23))
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for isolated controller checks')
+    def test_controller_preserves_edits_and_download_matches_packet_schema(self):
+        context = {'schema': NOTES_SCHEMA, 'subject_taxkey': SUBJECT, 'sales_year': 2026,
+                   'parcels': [{'taxkey': SUBJECT}, {'taxkey': OTHER}], 'storage_key': 'isolated-unit-test',
+                   'context_id': 'isolated-unit-test', 'download_filename': f'notes_{SUBJECT}_sales_2026.json'}
+        run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_notes_controller.cjs'))],
+                             input=json.dumps({'context': context, 'notes': notes_example()}),
+                             text=True, capture_output=True, check=True)
+        result = json.loads(run.stdout)
+        self.assertEqual(result['checks'], 'passed')
+        validate_notes(result['download'], SUBJECT, 2026, {SUBJECT, OTHER})
+        self.assertEqual(result['download'], notes_example())
+        from build_evidence_packet import build_packet
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); report = fixture_report(root)
+            notes = root/'downloaded-notes.json'; notes.write_text(json.dumps(result['download']))
+            summary, _ = build_packet(report, root/'packets', notes_path=notes)
+            self.assertEqual(json.loads((summary.parent/'user_notes.json').read_text()), result['download'])
+            self.assertIn('User-supplied observations — unverified', summary.read_text())
 
 
 if __name__ == '__main__':

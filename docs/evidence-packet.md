@@ -14,7 +14,7 @@ The summary contains subject facts and recorded assessment year, selected-year s
 
 A separate local JSON file may supply a purpose, dated observations, source references, and additional questions. Every observation must name the subject or an included comparison, its observation date and time context, and a source/document reference. Treat notes as user-supplied and unverified. Date/context labels do not establish that an observation reflects sale-era condition. References remain text; the exporter does not fetch URLs, read attachments, follow document instructions, or validate claims.
 
-Start from `content/evidence_notes.example.json` and save a private working copy under ignored `data/raw/evidence_notes/`. Only explicitly supplied notes enter the export. The original notes bytes and their identity accompany a packet when used. There is no browser note editor or automatic submission.
+Start from `content/evidence_notes.example.json` and save a private working copy under ignored `data/raw/evidence_notes/`. Only explicitly supplied notes enter the export. The original notes bytes and their identity accompany a packet when used. A [local browser notes editor](notes-editor.md) now creates this same JSON format. There is no automatic submission.
 
 ## Portable outputs
 
@@ -64,4 +64,4 @@ Only explicitly supplied observations are copied. The original property report's
 
 ## Verification
 
-All 109 tests pass across seventeen modules. Real reference exports succeeded for 2024, 2025, 2026 and the commercial subject. All six selected 2026 comparisons and the one-home subset preserve their ranks and full supporting audit. Browser checks covered the full-report relative link, explicit subset omissions, coverage/history/source labels, and no page overflow at 390 pixels. Archive extraction, exact copied bytes, manifest identities, escaped notes, and preservation of old packets on validation/render/archive failure are checked automatically. Checks ran on the development Mac; Windows execution remains local to the user's computer.
+All 122 tests pass across nineteen modules. Real reference exports succeeded for 2024, 2025, 2026 and the commercial subject. All six selected 2026 comparisons and the one-home subset preserve their ranks and full supporting audit. Browser checks covered the full-report relative link, explicit subset omissions, coverage/history/source labels, and no page overflow at 390 pixels. Archive extraction, exact copied bytes, manifest identities, escaped notes, and preservation of old packets on validation/render/archive failure are checked automatically. Checks ran on the development Mac; Windows execution remains local to the user's computer.
