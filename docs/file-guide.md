@@ -390,3 +390,25 @@ The next layer replaces hand-editing notes JSON with a local form tied to a froz
 [templates/notes_editor.js](../templates/notes_editor.js) begins with pure helpers: `utcToday`, `textLength`, `trimNotesText`, `hasExactFields`, `validCalendarDate`, and `validateNotes`. Dates are checked as real nonfuture UTC-calendar dates. Unicode code points and the shared trimming characters keep browser limits consistent with Python rather than counting emoji twice or trimming different whitespace. The module can be loaded by Node solely for pure validation checks; the editor itself runs in the browser.
 
 Four tests in [test_notes_validation.py](../tests/test_notes_validation.py) protect mutation-free validation, integer versions, calendar cutoffs, and Python/JavaScript agreement across 30 documents. [check_notes_editor.cjs](../tests/check_notes_editor.cjs) reads this invented corpus from standard input and returns validation results. It performs no browser automation or network calls. Node is optional on a user's computer; that one parity check is skipped when it is unavailable. Python and the browser editor need no new packages.
+
+## Local editor builder: [src/build_notes_editor.py](../src/build_notes_editor.py)
+
+`editor_context` exposes only the real subject, selected year, allowed parcel labels with original physical ranks, shared schema, initial notes, and a draft identity scoped to the exact frozen report bytes and included parcel order. It supplies a real-subject empty document instead of asking users to repair the invented-ID example. Different source bytes or subsets produce different browser-draft keys.
+
+`build_editor` validates a matching original report pair, selects the displayed set/subset, and optionally validates preloaded notes. It safely embeds JSON in an inert script block by escaping HTML delimiters, then includes the owned JavaScript inline. Exact report HTML/JSON and optional initial notes are copied alongside the editor. Files are staged, reconciled, and published as one new versioned directory. Old editors and source reports remain intact. `main` exposes report, subset, preload and output options without network access or new packages.
+
+Seven tests in [test_notes_editor.py](../tests/test_notes_editor.py) cover real context/defaults, exact supporting copies, subset/rank isolation, context-scoped draft identities, hostile-text roundtrips without script breakout, invalid preload/script preservation, failed-write cleanup, and subject-only commercial notes.
+
+## Notes form: [templates/notes_editor.html](../templates/notes_editor.html)
+
+This self-contained page has fixed report context, purpose, dated observations, open questions, JSON import/download, and explicit browser-draft controls. Every input has a label, dynamic groups have legends, status/errors are announced accessibly, and layouts wrap for narrow screens. No form submits to a server. The page clearly distinguishes unverified observations, a requested download, and a browser-only draft. Embedded references are not fetched; the source-report links point to exact adjacent copies.
+
+## Editor controller: [templates/notes_editor.js](../templates/notes_editor.js)
+
+`validateDraft` permits unfinished purpose/date/context/reference/statement fields and temporarily over-limit text while keeping the correct schema, parcel set, list limits, real dates, and 2 MiB size cap. Download/import uses the stricter authoritative notes rules. This lets users keep unfinished work without pretending it is packet-ready. A separate pure draft corpus checks seven partial/invalid cases; the full suite passes 121 tests across nineteen modules.
+
+`NotesEditor` owns the form state. `bindActions` connects explicit actions; `field` builds labeled DOM controls; `render` rebuilds groups after add/remove while input handlers update state without resetting the caret. User text is assigned only through values/text nodes, never `innerHTML`. `changed`, `isDirty`, `say` and `showErrors` track local changes, announce results and focus readable validation failures.
+
+`downloadNotes` emits only schema-format notes JSON via a Blob download and states that browser saving still needs to complete. `importNotes` reads one explicitly chosen file (below 2 MiB), checks its full context, and preserves current work on failure. Concurrent imports use tickets so an older read cannot overwrite a newer selection. `proposeReplacement` and `applyReplacement` require an in-page choice before replacing unkept edits with an import or saved draft.
+
+`refreshDraftButtons`, `saveDraft`, `restoreDraft` and `deleteDraft` touch only this editor context's browser-storage key. They never auto-load, transmit, or alter source facts. Storage errors preserve the form, and deleting the only kept draft makes remaining edits unkept again. A saved-draft envelope records the context and timestamp; the downloadable JSON retains the existing packet schema. The constructor installs an unload warning for changes not kept or prepared for download. Browser drafts are optional and do not replace portable JSON copies.

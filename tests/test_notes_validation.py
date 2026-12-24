@@ -68,6 +68,25 @@ class NotesValidationTests(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), accepted)
         self.assertEqual(len(cases), 30)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for pure browser-draft checks')
+    def test_drafts_keep_unfinished_work_but_reject_another_context(self):
+        partial = notes_example(); partial['purpose'] = ''; partial['observations'][0].update(observed_on='', time_context='', reference='', statement='')
+        future = notes_example(); future['observations'][0]['observed_on'] = '2099-01-01'
+        long = notes_example(); long['observations'][0]['statement'] = 'x'*4001
+        wrong = notes_example(); wrong['subject_taxkey'] = OTHER
+        unknown = notes_example(); unknown['observations'][0]['taxkey'] = '9999999999'
+        invalid_date = notes_example(); invalid_date['observations'][0]['observed_on'] = '2025-02-30'
+        huge = notes_example(); huge['purpose'] = 'x'*(2*1024*1024)
+        cases = [partial, future, long, wrong, unknown, invalid_date, huge]
+        context = {'schema': NOTES_SCHEMA, 'subject_taxkey': SUBJECT, 'sales_year': 2026,
+                   'parcels': [{'taxkey': SUBJECT}, {'taxkey': OTHER}]}
+        run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_notes_editor.cjs'))],
+                             input=json.dumps({'context': context, 'today': '2026-12-23', 'cases': cases, 'mode': 'draft'}),
+                             text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(run.stdout), [True, True, True, False, False, False, False])
+        for notes in cases[:3]:
+            with self.assertRaises(ValueError): validate_notes(notes, SUBJECT, 2026, {SUBJECT, OTHER}, date(2026, 12, 23))
+
 
 if __name__ == '__main__':
     unittest.main()

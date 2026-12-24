@@ -63,3 +63,228 @@ function validateNotes(notes, context, today = utcToday()) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {utcToday, textLength, trimNotesText, hasExactFields, validCalendarDate, validateNotes};
 }
+
+function validateDraft(notes, context) {
+  const schema = context.schema;
+  if (!hasExactFields(notes, schema.fields) || notes.format_version !== schema.format_version ||
+      notes.subject_taxkey !== context.subject_taxkey || notes.sales_year !== context.sales_year) return ["Saved draft belongs to another editor context."];
+  const allowed = new Set(context.parcels.map(parcel => parcel.taxkey));
+  if (typeof notes.purpose !== "string" || !Array.isArray(notes.questions) || notes.questions.length > schema.limits.questions ||
+      !notes.questions.every(question => typeof question === "string") || !Array.isArray(notes.observations) || notes.observations.length > schema.limits.observations) return ["Saved draft has an invalid form structure."];
+  for (const observation of notes.observations) {
+    if (!hasExactFields(observation, schema.observation_fields) || typeof observation.taxkey !== "string" || !allowed.has(observation.taxkey) ||
+        typeof observation.observed_on !== "string" || (observation.observed_on !== "" && !validCalendarDate(observation.observed_on, "9999-12-31")) ||
+        typeof observation.time_context !== "string" || (observation.time_context !== "" && !schema.time_contexts.includes(observation.time_context)) ||
+        typeof observation.reference !== "string" || typeof observation.statement !== "string") return ["Saved draft contains an invalid observation."];
+  }
+  if (new TextEncoder().encode(JSON.stringify(notes)).length > 2 * 1024 * 1024) return ["Draft is too large; keep it below 2 MiB."];
+  return [];
+}
+
+class NotesEditor {
+  constructor(context) {
+    this.context = context;
+    this.notes = structuredClone(context.initial_notes);
+    this.kept = JSON.stringify(this.notes);
+    this.keptKind = "initial";
+    this.pending = null;
+    this.importTicket = 0;
+    this.message = document.getElementById("status");
+    this.errors = document.getElementById("errors");
+    this.bindActions();
+    this.render();
+    this.refreshDraftButtons();
+    this.say("Ready. Add notes or open an existing notes JSON file.");
+    window.addEventListener("beforeunload", event => {
+      if (this.isDirty()) { event.preventDefault(); event.returnValue = ""; }
+    });
+  }
+
+  isDirty() { return this.kept !== JSON.stringify(this.notes); }
+
+  say(message) { this.message.textContent = message; }
+
+  changed() {
+    this.errors.replaceChildren();
+    this.errors.hidden = true;
+    document.getElementById("save-state").textContent = this.isDirty() ? "Changes are only in this form. Download JSON or save a browser draft to keep them." : "Current form matches the last kept or prepared copy.";
+  }
+
+  showErrors(errors) {
+    this.errors.replaceChildren();
+    this.errors.hidden = errors.length === 0;
+    if (errors.length) {
+      const title = document.createElement("strong"); title.textContent = "Please review these fields:";
+      const list = document.createElement("ul");
+      errors.forEach(error => { const item = document.createElement("li"); item.textContent = error; list.append(item); });
+      this.errors.append(title, list); this.errors.focus();
+    }
+    return errors.length === 0;
+  }
+
+  bindActions() {
+    document.getElementById("purpose").addEventListener("input", event => { this.notes.purpose = event.target.value; this.changed(); });
+    document.getElementById("add-observation").addEventListener("click", () => {
+      if (this.notes.observations.length >= this.context.schema.limits.observations) return;
+      this.notes.observations.push({taxkey: this.context.subject_taxkey, observed_on: "", time_context: "", reference: "", statement: ""});
+      this.render(); this.changed(); document.getElementById(`observation-${this.notes.observations.length - 1}-observed_on`).focus();
+    });
+    document.getElementById("add-question").addEventListener("click", () => {
+      if (this.notes.questions.length >= this.context.schema.limits.questions) return;
+      this.notes.questions.push(""); this.render(); this.changed(); document.getElementById(`question-${this.notes.questions.length - 1}`).focus();
+    });
+    document.getElementById("check-notes").addEventListener("click", () => {
+      if (this.showErrors(validateNotes(this.notes, this.context))) this.say("Ready to download. Supplied observations remain unverified.");
+    });
+    document.getElementById("download-notes").addEventListener("click", () => this.downloadNotes());
+    document.getElementById("import-notes").addEventListener("change", event => {
+      const file = event.target.files[0]; event.target.value = "";
+      if (file) this.importNotes(file);
+    });
+    document.getElementById("save-draft").addEventListener("click", () => this.saveDraft());
+    document.getElementById("restore-draft").addEventListener("click", () => this.restoreDraft());
+    document.getElementById("delete-draft").addEventListener("click", () => this.deleteDraft());
+    document.getElementById("replace-form").addEventListener("click", () => {
+      if (this.pending) this.applyReplacement(this.pending.notes, this.pending.label, this.pending.kind);
+    });
+    document.getElementById("keep-editing").addEventListener("click", () => { this.pending = null; document.getElementById("replacement").hidden = true; this.say("Current form kept."); });
+  }
+
+  field(parent, labelText, id, element, value, handler) {
+    const wrapper = document.createElement("div"); wrapper.className = "field";
+    const label = document.createElement("label"); label.htmlFor = id; label.textContent = labelText;
+    element.id = id; element.value = value;
+    element.addEventListener("input", event => { handler(event.target.value); this.changed(); });
+    wrapper.append(label, element); parent.append(wrapper);
+  }
+
+  render() {
+    document.getElementById("purpose").value = this.notes.purpose;
+    const observations = document.getElementById("observations"); observations.replaceChildren();
+    this.notes.observations.forEach((observation, index) => {
+      const box = document.createElement("fieldset"); box.className = "observation";
+      const legend = document.createElement("legend"); legend.textContent = `Observation ${index + 1} · unverified`; box.append(legend);
+      const parcels = document.createElement("select");
+      this.context.parcels.forEach(parcel => { const option = document.createElement("option"); option.value = parcel.taxkey; option.textContent = parcel.label; parcels.append(option); });
+      this.field(box, "Parcel", `observation-${index}-taxkey`, parcels, observation.taxkey, value => { observation.taxkey = value; });
+      const date = document.createElement("input"); date.type = "date"; date.max = utcToday();
+      this.field(box, "Observation date (no later than today, UTC)", `observation-${index}-observed_on`, date, observation.observed_on, value => { observation.observed_on = value; });
+      const contexts = document.createElement("select");
+      [["", "Choose time context"], ["at_sale", "Near the sale — as supplied"], ["current", "Current observation — as supplied"], ["other", "Other time context — as supplied"]].forEach(([value, label]) => {
+        const option = document.createElement("option"); option.value = value; option.textContent = label; contexts.append(option);
+      });
+      this.field(box, "Time context", `observation-${index}-time_context`, contexts, observation.time_context, value => { observation.time_context = value; });
+      const reference = document.createElement("textarea"); reference.rows = 2;
+      this.field(box, `Source URL or document/page reference (up to ${this.context.schema.limits.reference} characters)`, `observation-${index}-reference`, reference, observation.reference, value => { observation.reference = value; });
+      const statement = document.createElement("textarea"); statement.rows = 4;
+      this.field(box, `Your observation (up to ${this.context.schema.limits.statement} characters)`, `observation-${index}-statement`, statement, observation.statement, value => { observation.statement = value; });
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = `Remove observation ${index + 1}`;
+      remove.addEventListener("click", () => { this.notes.observations.splice(index, 1); this.render(); this.changed(); document.getElementById("add-observation").focus(); });
+      box.append(remove); observations.append(box);
+    });
+    const questions = document.getElementById("questions"); questions.replaceChildren();
+    this.notes.questions.forEach((question, index) => {
+      const row = document.createElement("div"); row.className = "question";
+      const input = document.createElement("textarea"); input.rows = 2;
+      this.field(row, `Question ${index + 1} (up to ${this.context.schema.limits.question} characters)`, `question-${index}`, input, question, value => { this.notes.questions[index] = value; });
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = `Remove question ${index + 1}`;
+      remove.addEventListener("click", () => { this.notes.questions.splice(index, 1); this.render(); this.changed(); document.getElementById("add-question").focus(); });
+      row.append(remove); questions.append(row);
+    });
+    document.getElementById("observation-count").textContent = `${this.notes.observations.length} of ${this.context.schema.limits.observations} observations`;
+    document.getElementById("question-count").textContent = `${this.notes.questions.length} of ${this.context.schema.limits.questions} questions`;
+    document.getElementById("add-observation").disabled = this.notes.observations.length >= this.context.schema.limits.observations;
+    document.getElementById("add-question").disabled = this.notes.questions.length >= this.context.schema.limits.questions;
+    this.changed();
+  }
+
+  downloadNotes() {
+    if (!this.showErrors(validateNotes(this.notes, this.context))) return;
+    const raw = JSON.stringify(this.notes, null, 2) + "\n";
+    const blob = new Blob([raw], {type: "application/json;charset=utf-8"});
+    if (blob.size > 2 * 1024 * 1024) { this.showErrors(["Notes are too large. Keep the JSON below 2 MiB."]); return; }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url; link.download = this.context.download_filename;
+    document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.kept = JSON.stringify(this.notes); this.keptKind = "download"; this.changed();
+    this.say("Download requested. Check that your browser saved the JSON file; canceling its save step does not keep a copy.");
+  }
+
+  async importNotes(file) {
+    const ticket = ++this.importTicket;
+    this.pending = null; document.getElementById("replacement").hidden = true;
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("Notes files must be below 2 MiB.");
+      const incoming = JSON.parse(await file.text());
+      if (ticket !== this.importTicket) return;
+      const errors = validateNotes(incoming, this.context);
+      if (!this.showErrors(errors)) { this.say("Import rejected; current form kept."); return; }
+      this.proposeReplacement(incoming, `Imported ${file.name}`);
+    } catch (error) {
+      if (ticket !== this.importTicket) return;
+      this.showErrors(["Could not import valid notes JSON. " + error.message]); this.say("Import rejected; current form kept.");
+    }
+  }
+
+  proposeReplacement(notes, label, kind = "import") {
+    if (this.isDirty()) {
+      this.pending = {notes: structuredClone(notes), label, kind};
+      document.getElementById("replacement-label").textContent = `${label} is ready. Replace the edited form or keep editing?`;
+      document.getElementById("replacement").hidden = false;
+      document.getElementById("keep-editing").focus();
+    } else this.applyReplacement(notes, label, kind);
+  }
+
+  applyReplacement(notes, label, kind) {
+    this.notes = structuredClone(notes); this.kept = JSON.stringify(this.notes); this.keptKind = kind;
+    this.pending = null; document.getElementById("replacement").hidden = true; this.render(); this.say(label + " loaded. Observations remain unverified.");
+  }
+
+  refreshDraftButtons() {
+    try {
+      const exists = window.localStorage.getItem(this.context.storage_key) !== null;
+      document.getElementById("save-draft").disabled = false;
+      document.getElementById("restore-draft").disabled = !exists;
+      document.getElementById("delete-draft").disabled = !exists;
+      document.getElementById("draft-state").textContent = exists ? "A draft is available for this report and parcel set. It is not loaded automatically." : "No browser draft for this report and parcel set.";
+    } catch (error) {
+      ["save-draft", "restore-draft", "delete-draft"].forEach(id => { document.getElementById(id).disabled = true; });
+      document.getElementById("draft-state").textContent = "Browser storage is unavailable here. Download/import JSON to keep your notes.";
+    }
+  }
+
+  saveDraft() {
+    if (!this.showErrors(validateDraft(this.notes, this.context))) return;
+    try {
+      window.localStorage.setItem(this.context.storage_key, JSON.stringify({format_version: 1, context_id: this.context.context_id, saved_at_utc: new Date().toISOString(), notes: this.notes}));
+      this.kept = JSON.stringify(this.notes); this.keptKind = "draft"; this.changed(); this.refreshDraftButtons();
+      this.say("Browser draft saved, including unfinished fields. Check notes before downloading for a packet.");
+    } catch (error) { this.say("Draft could not be saved; current form kept. Download validated JSON to keep a portable copy."); }
+  }
+
+  restoreDraft() {
+    try {
+      const raw = window.localStorage.getItem(this.context.storage_key);
+      if (raw === null) throw new Error("No saved draft is available.");
+      if (new TextEncoder().encode(raw).length > 2 * 1024 * 1024 + 2048) throw new Error("Saved draft is too large.");
+      const draft = JSON.parse(raw);
+      if (!draft || draft.format_version !== 1 || draft.context_id !== this.context.context_id) throw new Error("Saved draft belongs to another context.");
+      if (!this.showErrors(validateDraft(draft.notes, this.context))) { this.say("Draft rejected; current form kept."); return; }
+      this.proposeReplacement(draft.notes, "Saved browser draft", "draft");
+    } catch (error) { this.say("Draft could not be restored; current form kept. " + error.message); }
+  }
+
+  deleteDraft() {
+    try {
+      window.localStorage.removeItem(this.context.storage_key);
+      if (this.keptKind === "draft") this.kept = null;
+      this.changed(); this.refreshDraftButtons(); this.say("Browser draft deleted. The current form is unchanged.");
+    } catch (error) { this.say("Draft could not be deleted; current form kept."); }
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = {...module.exports, validateDraft};
+if (typeof document !== "undefined") {
+  try { new NotesEditor(JSON.parse(document.getElementById("notes-context").textContent)); }
+  catch (error) { document.getElementById("status").textContent = "The editor could not start. Rebuild it from a checked property report."; }
+}
