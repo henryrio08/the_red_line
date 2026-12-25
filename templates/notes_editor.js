@@ -107,7 +107,7 @@ class NotesEditor {
   changed() {
     this.errors.replaceChildren();
     this.errors.hidden = true;
-    document.getElementById("save-state").textContent = this.isDirty() ? "Changes are only in this form. Download JSON or save a browser draft to keep them." : "Current form matches the last kept or prepared copy.";
+    document.getElementById("save-state").textContent = this.isDirty() ? "This form has unconfirmed changes. Save a browser draft or check the downloaded JSON before leaving." : "Current form matches the initial, imported, or saved browser draft copy.";
   }
 
   showErrors(errors) {
@@ -203,15 +203,24 @@ class NotesEditor {
     const raw = JSON.stringify(this.notes, null, 2) + "\n";
     const blob = new Blob([raw], {type: "application/json;charset=utf-8"});
     if (blob.size > 2 * 1024 * 1024) { this.showErrors(["Notes are too large. Keep the JSON below 2 MiB."]); return; }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url; link.download = this.context.download_filename;
-    document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    this.kept = JSON.stringify(this.notes); this.keptKind = "download"; this.changed();
-    this.say("Download requested. Check that your browser saved the JSON file; canceling its save step does not keep a copy.");
+    let url, link;
+    try {
+      url = URL.createObjectURL(blob);
+      link = document.createElement("a"); link.href = url; link.download = this.context.download_filename;
+      document.body.append(link); link.click(); this.changed();
+      this.say("Download requested. Check the saved JSON file. The leave-page warning stays active for edits because this page cannot confirm the save completed.");
+    } catch (error) {
+      this.showErrors(["The download could not start. Your form is unchanged. " + error.message]);
+      this.say("Download could not start; current form kept.");
+    } finally {
+      if (link) link.remove();
+      if (url) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   }
 
   async importNotes(file) {
     const ticket = ++this.importTicket;
+    const startedNotes = JSON.stringify(this.notes);
     this.pending = null; document.getElementById("replacement").hidden = true;
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error("Notes files must be below 2 MiB.");
@@ -219,15 +228,15 @@ class NotesEditor {
       if (ticket !== this.importTicket) return;
       const errors = validateNotes(incoming, this.context);
       if (!this.showErrors(errors)) { this.say("Import rejected; current form kept."); return; }
-      this.proposeReplacement(incoming, `Imported ${file.name}`);
+      this.proposeReplacement(incoming, `Imported ${file.name}`, "import", startedNotes !== JSON.stringify(this.notes));
     } catch (error) {
       if (ticket !== this.importTicket) return;
       this.showErrors(["Could not import valid notes JSON. " + error.message]); this.say("Import rejected; current form kept.");
     }
   }
 
-  proposeReplacement(notes, label, kind = "import") {
-    if (this.isDirty()) {
+  proposeReplacement(notes, label, kind = "import", forceChoice = false) {
+    if (this.isDirty() || forceChoice) {
       this.pending = {notes: structuredClone(notes), label, kind};
       document.getElementById("replacement-label").textContent = `${label} is ready. Replace the edited form or keep editing?`;
       document.getElementById("replacement").hidden = false;
@@ -236,6 +245,7 @@ class NotesEditor {
   }
 
   applyReplacement(notes, label, kind) {
+    this.importTicket++;
     this.notes = structuredClone(notes); this.kept = JSON.stringify(this.notes); this.keptKind = kind;
     this.pending = null; document.getElementById("replacement").hidden = true; this.render(); this.say(label + " loaded. Observations remain unverified.");
   }
@@ -263,6 +273,8 @@ class NotesEditor {
   }
 
   restoreDraft() {
+    this.importTicket++;
+    this.pending = null; document.getElementById("replacement").hidden = true;
     try {
       const raw = window.localStorage.getItem(this.context.storage_key);
       if (raw === null) throw new Error("No saved draft is available.");

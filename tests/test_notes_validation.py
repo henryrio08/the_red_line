@@ -108,6 +108,20 @@ class NotesValidationTests(unittest.TestCase):
             self.assertEqual(json.loads((summary.parent/'user_notes.json').read_text()), result['download'])
             self.assertIn('User-supplied observations — unverified', summary.read_text())
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for isolated transfer regression checks')
+    def test_import_and_download_edge_cases(self):
+        context = {'schema': NOTES_SCHEMA, 'subject_taxkey': SUBJECT, 'sales_year': 2026,
+                   'parcels': [{'taxkey': SUBJECT}, {'taxkey': OTHER}], 'storage_key': 'isolated-transfer-test',
+                   'context_id': 'isolated-transfer-test', 'download_filename': f'notes_{SUBJECT}_sales_2026.json'}
+        for scenario in ('read_errors', 'size_boundary', 'stale_import', 'restore_cancels',
+                         'edits_kept_during_read', 'download_preserves', 'download_failures'):
+            with self.subTest(scenario=scenario):
+                run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_notes_transfers.cjs'))],
+                                     input=json.dumps({'context': context, 'notes': notes_example(), 'scenario': scenario}),
+                                     text=True, capture_output=True)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(json.loads(run.stdout)['result'], 'passed')
+
 
 if __name__ == '__main__':
     unittest.main()

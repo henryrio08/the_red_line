@@ -426,3 +426,15 @@ The learning guide inventories all 98 top-level Python functions plus seven brow
 ## Saved notes transfer check: [docs/notes-transfer-checks.md](notes-transfer-checks.md)
 
 The December 25 check confirmed an actual Chrome download on disk, including a dated synthetic observation, reference, emoji and literal markup. That saved JSON passed Python validation and packet export; the ZIP kept its exact bytes and the manifest identified them correctly. The summary escaped markup and kept observations unverified. Picker attachment automation still stalled, so that result is recorded separately instead of treating code-unit import checks as browser proof.
+
+## Transfer fixes: [templates/notes_editor.js](../templates/notes_editor.js)
+
+The transfer checks reproduced four failures before the fixes. A delayed import could overwrite a restored draft, or edits saved as a draft while the file was still being read. Restoring/applying a replacement now invalidates older import tickets. Each file read also remembers the form at its start; if that form changes during the read, the result requires an explicit replacement choice even when the newer work has been saved as a draft. This prevents a slow read from silently deciding which work wins.
+
+Requesting a download no longer marks edits as kept. The page cannot observe whether the browser actually saved the file, so the leave-page warning stays active until a browser draft is saved or a valid saved file is imported. Download setup errors now show a readable message, preserve the form, and clean up any temporary link/object URL. [notes_editor.html](../templates/notes_editor.html) explains this behavior beside the download button so the extra warning is understandable.
+
+## Transfer regression checks
+
+[tests/notes_controller_fixture.cjs](../tests/notes_controller_fixture.cjs) centralizes the small in-memory DOM, storage and download doubles. It deliberately avoids a real browser; it can simulate read/storage/URL/click failures and inspect cleanup without accessing user files. [check_notes_controller.cjs](../tests/check_notes_controller.cjs) now reuses that fixture while retaining its original state-preservation and packet-payload checks.
+
+[tests/check_notes_transfers.cjs](../tests/check_notes_transfers.cjs) runs seven independent scenarios: malformed/unreadable/wrong-context input, the exact 2 MiB boundary, out-of-order reads, restoring a draft during a read, saving newer edits during a read, unconfirmed-download state, and failed download setup/cleanup. [test_notes_validation.py](../tests/test_notes_validation.py) invokes each scenario with invented notes and reports its name on failure. These checks caught the four failures above before the controller was changed and pass after the fixes. The complete suite passes 123 tests across nineteen Python modules, including four optional Node-backed checks. No runtime dependency or notes-schema change was needed.
