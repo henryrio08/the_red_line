@@ -4,7 +4,7 @@ Updated December 23, 2026.
 
 Build a tool that helps Milwaukee residents and advocates examine valuations and the legacy of redlining. The [product vision](docs/product-vision.md) sets the product priorities: an address report with property facts, sourced history, transparent comparisons, and evidence people can use. The audited lending map below is its first completed analytical foundation. The assistant records explanations in the [file guide](docs/file-guide.md) and [learning guide](docs/learning-guide.md), so the user can learn and modify the finished code.
 
-**Current checkpoint: the lending map, property reports, history cards, and first physical comparison cohort are implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. The reference subject shows six homes from 759 eligible other parcels, with dates, differences, rules, and a full JSON audit. The suite has 122 tests. Separate 2024, 2025, and 2026 published-sales periods are available with coverage/anomaly audits; current valuation modeling and automatic updates remain later work.
+**Current checkpoint: the lending map, property reports, history cards, and first physical comparison cohort are implemented and checked.** See [Resume here](docs/next-session.md) for Windows commands. The reference subject shows six homes from 759 eligible other parcels, with dates, differences, rules, and a full JSON audit. The suite has 123 tests. Separate 2024, 2025, and 2026 published-sales periods are available with coverage/anomaly audits; current valuation modeling and automatic updates remain later work.
 
 ## Product roadmap after the lending baseline
 

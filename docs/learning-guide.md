@@ -226,7 +226,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 122 tests across nineteen modules:
+The current suite has 123 tests across nineteen modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -245,7 +245,7 @@ The current suite has 122 tests across nineteen modules:
 - `test_review_view.py`: unresolved condition/location states, raw-value escaping, distance rounding, evidence checklist, and geometry timestamps.
 - `test_evidence_packet.py`: matching frozen report pairs, consistent identities/accounting, subset disclosure, immutable inputs, note schema/context, and unsupported subjects.
 - `test_packet_export.py`: exact source copies, ZIP extraction/manifest identities, safe relative links, escaped unverified notes, versioned exports, and preserving older packets on failure.
-- `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, and the download JSON payload through packet export.
+- `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, transfer failures/races/size boundaries, and the download JSON payload through packet export.
 - `test_notes_editor.py`: fixed report/subset context, exact reference copies, safe JSON embedding, draft isolation, old-file preservation, and unsupported subjects.
 
 On Windows:
@@ -368,7 +368,9 @@ The browser uses its own in-memory notes object. `textContent`, input `.value`, 
 
 Strict browser validation mirrors the Python schema, including Unicode character lengths and whitespace. Draft validation intentionally allows unfinished fields, while keeping structure/context and size bounded. `localStorage` is touched only by explicit draft actions; exceptions preserve the form. Draft identity includes the frozen report's JSON bytes and selected parcel order. Download uses a Blob and a temporary object URL, then revokes that URL. The UI says a download was requested, because JavaScript cannot prove that a browser save step completed.
 
-A dirty fingerprint tracks notes relative to the last initial/imported/draft/prepared copy. Unkept edits trigger an unload warning. After a download request, canceling the browser save can still lose the portable copy; the page says to verify it. This is why explicit browser drafts and real JSON copies have separate labels rather than one ambiguous Save button.
+A dirty fingerprint tracks notes relative to the last initial/imported/browser-draft copy. Unkept edits trigger an unload warning. A download request leaves this fingerprint unchanged, since the browser may cancel or fail to save. The warning remains active even after a successful download; explicitly save a browser draft or import the saved JSON to establish a matching kept copy. Download setup failures preserve text and clean up the temporary URL/link.
+
+File reads also snapshot the starting form. If newer edits are saved as a draft before a read finishes, the changed fingerprint still forces a replacement choice. Restoring or applying a replacement invalidates earlier read tickets. This matters because checking only whether a form is dirty at completion would miss newer work that has already been saved.
 
 ### Browser function inventory
 
@@ -382,22 +384,22 @@ A dirty fingerprint tracks notes relative to the last initial/imported/draft/pre
 | `notes_editor.js` | `validateNotes` | Check packet-ready notes against fixed subject/year/parcel choices. |
 | `notes_editor.js` | `validateDraft` | Keep unfinished work within a valid context and bounded document structure. |
 | `notes_editor.js` | `NotesEditor.constructor` | Initialize state, controls, draft availability and the unload warning. |
-| `notes_editor.js` | `NotesEditor.isDirty` | Compare current notes with the last kept/prepared fingerprint. |
+| `notes_editor.js` | `NotesEditor.isDirty` | Compare current notes with the initial/imported/browser-draft fingerprint. |
 | `notes_editor.js` | `NotesEditor.say` | Announce an action result as text. |
 | `notes_editor.js` | `NotesEditor.changed` | Clear stale errors and update the keeping-work message. |
 | `notes_editor.js` | `NotesEditor.showErrors` | Render readable validation errors and focus them. |
 | `notes_editor.js` | `NotesEditor.bindActions` | Connect controls to explicit form/import/download/draft actions. |
 | `notes_editor.js` | `NotesEditor.field` | Create one labeled input and its state update listener. |
 | `notes_editor.js` | `NotesEditor.render` | Rebuild observation/question groups, labels, counts and limit buttons. |
-| `notes_editor.js` | `NotesEditor.downloadNotes` | Validate and prepare only the notes JSON, with an honest save-status message. |
-| `notes_editor.js` | `NotesEditor.importNotes` | Read an explicitly chosen bounded file and preserve current text on failure. |
-| `notes_editor.js` | `NotesEditor.proposeReplacement` | Ask within the page before replacing unkept edits. |
-| `notes_editor.js` | `NotesEditor.applyReplacement` | Load an approved import/draft with its correct kept-copy status. |
+| `notes_editor.js` | `NotesEditor.downloadNotes` | Request validated notes JSON, retain the edit warning, and clean up on success/failure. |
+| `notes_editor.js` | `NotesEditor.importNotes` | Read a bounded file, reject stale reads, and protect edits made during the read. |
+| `notes_editor.js` | `NotesEditor.proposeReplacement` | Ask before replacing unkept edits or work changed during a read. |
+| `notes_editor.js` | `NotesEditor.applyReplacement` | Load an approved import/draft and invalidate older reads. |
 | `notes_editor.js` | `NotesEditor.refreshDraftButtons` | Check scoped draft availability and handle unavailable browser storage. |
 | `notes_editor.js` | `NotesEditor.saveDraft` | Save an explicit unfinished browser copy or retain current text on failure. |
-| `notes_editor.js` | `NotesEditor.restoreDraft` | Check the stored envelope/context and propose a replacement. |
+| `notes_editor.js` | `NotesEditor.restoreDraft` | Invalidate older reads, check the stored envelope/context, and propose a replacement. |
 | `notes_editor.js` | `NotesEditor.deleteDraft` | Remove only this browser draft while preserving the current form. |
 
-The two small `.cjs` test drivers exercise pure validation and isolated controller logic using fake DOM/storage objects, never a browser. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. The file-picker automation stalled; those browser attachment/save integrations remain unverified. Do not confuse isolated controller checks with a completed browser file import.
+Three `.cjs` test drivers exercise pure validation and isolated controller logic, with shared DOM/storage/download doubles in `notes_controller_fixture.cjs`. Four optional Node-backed Python methods invoke these drivers. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, delayed reads, download setup cleanup, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. A saved Chrome download also passed through packet export on December 25. File-picker automation stalled, so successful browser file import remains unverified. Read [the transfer checks](notes-transfer-checks.md) for the distinction and a manual repeat procedure.
 
 In the JavaScript class, `this` means one editor instance with its own notes/context. Arrow callbacks keep that same `this` while responding to input and button events. `async`/`await` lets file reading finish without freezing the form; a request counter guards the order of completions. `JSON.parse` reads data and `JSON.stringify` creates the portable notes format. Neither runs text as code. The browser cannot invoke the local Python exporter, so downloading notes and then running the packet command are deliberate separate steps.

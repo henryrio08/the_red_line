@@ -77,7 +77,7 @@ function validateDraft(notes, context) {
         typeof observation.time_context !== "string" || (observation.time_context !== "" && !schema.time_contexts.includes(observation.time_context)) ||
         typeof observation.reference !== "string" || typeof observation.statement !== "string") return ["Saved draft contains an invalid observation."];
   }
-  if (new TextEncoder().encode(JSON.stringify(notes)).length > 2 * 1024 * 1024) return ["Draft is too large; keep it below 2 MiB."];
+  if (new TextEncoder().encode(JSON.stringify(notes)).length > 2 * 1024 * 1024) return ["Draft is too large; keep it at most 2 MiB."];
   return [];
 }
 
@@ -202,7 +202,7 @@ class NotesEditor {
     if (!this.showErrors(validateNotes(this.notes, this.context))) return;
     const raw = JSON.stringify(this.notes, null, 2) + "\n";
     const blob = new Blob([raw], {type: "application/json;charset=utf-8"});
-    if (blob.size > 2 * 1024 * 1024) { this.showErrors(["Notes are too large. Keep the JSON below 2 MiB."]); return; }
+    if (blob.size > 2 * 1024 * 1024) { this.showErrors(["Notes are too large. Keep the JSON at most 2 MiB."]); return; }
     let url, link;
     try {
       url = URL.createObjectURL(blob);
@@ -223,7 +223,7 @@ class NotesEditor {
     const startedNotes = JSON.stringify(this.notes);
     this.pending = null; document.getElementById("replacement").hidden = true;
     try {
-      if (file.size > 2 * 1024 * 1024) throw new Error("Notes files must be below 2 MiB.");
+      if (file.size > 2 * 1024 * 1024) throw new Error("Notes files must be at most 2 MiB.");
       const incoming = JSON.parse(await file.text());
       if (ticket !== this.importTicket) return;
       const errors = validateNotes(incoming, this.context);

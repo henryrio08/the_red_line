@@ -6,10 +6,32 @@ Checked December 25, 2026. Tests use invented parcels and synthetic observations
 
 A dedicated Chrome tab opened the generated notes editor. A synthetic purpose, dated observation, source reference, emoji and literal markup were entered through the UI. Clicking Download notes JSON produced an actual file in the local Downloads folder, not just a status message. The file parsed as format-version-1 notes for the correct subject/year. Emoji and literal markup survived unchanged.
 
-The saved file then passed the authoritative Python validator and the real packet exporter. The packet ZIP contained exactly the saved notes bytes, and their manifest checksum matched. The summary escaped markup as text and retained the unverified-observation label. This confirms one Chrome-on-Mac download-to-packet path; it does not establish that every browser or canceled save dialog succeeds.
+The saved file then passed the authoritative Python validator and the real packet exporter. The packet ZIP contained exactly the saved notes bytes, and their manifest checksum matched. The summary escaped markup as text and retained the unverified-observation label. After the transfer fixes, a newly generated synthetic editor was checked in Chrome again: its edited form retained the unconfirmed-changes message after requesting the download. That second saved JSON also passed Python validation and exact-byte ZIP/manifest checks. These checks establish Chrome-on-Mac download-to-packet examples; they do not establish that every browser or canceled save dialog succeeds.
 
 ## File-picker limit
 
 The browser automation attachment call also stalled in Chrome. The previous in-app attachment failure was therefore not resolved by changing test browsers. No successful picker import is claimed. Browser-extension file-URL access was not changed automatically. Native-window focus did not provide a reliable isolated picker during this run. The application-level import logic remains separately testable with synthetic File-like objects.
 
-Further checks focus on malformed/wrong-context/oversized files, canceled save state, asynchronous imports, failed download setup, and preserving the current form. Record code-unit results separately from actual browser file selection and saved-file observations.
+## Code-unit results and fixes
+
+The complete suite passes 123 tests across nineteen Python modules. Four optional Node-backed test methods run validation and controller checks without a browser. The new transfer driver runs seven named scenarios covering:
+
+- Malformed JSON, rejected file reads, wrong year and excluded-parcel imports; existing tests also reject another subject.
+- Acceptance of a valid JSON document padded to exactly 2 MiB and rejection one byte above it before reading.
+- Older file reads or errors finishing after a newer selected file.
+- A draft restoration taking priority over an earlier pending file read.
+- Edits saved as a draft while an earlier file read is still pending.
+- A requested download retaining the dirty fingerprint and producing the expected JSON/filename.
+- URL creation or click failure preserving text, showing an error, and cleaning up allocated links/URLs.
+
+Four scenarios failed before the controller changes. The fixes invalidate stale reads when restoring/applying replacements, require a choice if the form changed during a file read, keep the unload warning after requesting a download, and handle failed download setup. A requested download cannot prove that a file was saved, so even a successful save leaves edited work's warning active until an explicit draft save or saved-file import establishes the matching copy. These unit checks protect that rule; they do not simulate a native save dialog or prove picker integration.
+
+## Manual repeat checklist
+
+Use a generated editor tied to the same frozen report/subset you will export. Keep synthetic test notes separate from real evidence. On Windows, the generation/export commands are in [the editor guide](notes-editor.md); rebuild an editor after pulling code changes because older generated HTML contains its previous JavaScript.
+
+1. Add a purpose and a dated, referenced observation. Include an emoji and literal `<b>plain text</b>` in a synthetic statement. Click `Check notes`; expect no errors. Download, complete the browser save step, and confirm the actual JSON exists. The form should still show unconfirmed changes. If a save dialog offers Cancel, cancel a separate request and confirm the same warning remains.
+2. Save a browser draft, edit the purpose, and select the downloaded file with `Open notes JSON`. Expect a replacement choice and unchanged edited text. Choose `Keep editing`. Select it again and choose `Replace form`; expect the downloaded purpose and a matching-copy message. Selecting the same file twice should work.
+3. Make a local copy of that JSON, change only its subject or selected year, and try opening it. Also try a malformed copy, such as one missing its final brace. Expect a readable rejection and unchanged current notes. Leave the original downloaded file intact.
+4. Export the original downloaded file with `build_evidence_packet.py --report ... --notes ...`. Extract the ZIP, open `packet.html`, and confirm unverified notes, literal markup, and working original-report links. `user_notes.json` should match the supplied file exactly; its byte count and SHA-256 should match `manifest.json`. This validates packet ingestion, independently of browser picker behavior.
+5. Record browser/OS, date, whether saving/picker loading actually completed, and any failure. Automated race/failure checks complement these observed results. Until a picker completes successfully, keep that item marked unverified.
