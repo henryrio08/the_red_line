@@ -37,3 +37,7 @@ The broad project remains in development. The local release is a concrete checkp
 ## Final December 28 verification
 
 The expanded 155-test suite passed on both Windows and Linux in [GitHub run 52394064385](https://github.com/henryrio08/the_red_line/actions/runs/52394064385) for code checkpoint `776b3bd`. A clean `git archive` extraction also passed all 155 tests and exposed the expected missing-data/empty-library states without ignored files or credentials. The pre-refresh browser-generated packet still matches every manifest entry and the exact original report bytes after later refresh/rebuild operations. All 108 top-level Python functions and 30 Python methods are present in the learning inventory, and local documentation links/fences were checked.
+
+## Resumed notes check
+
+The native picker still did not deliver an import to the handed-off editor. The alternative paste path is now implemented and browser-verified in both the editor and packet app: guarded preservation/replacement, repeated imports, wrong-context/malformed rejection, Unicode/plain-text handling, an actual saved download and exact matching packet/manifest bytes. A selected file and a pasted copy remain explicitly distinguished. The local suite is now 156 tests with five optional Node-backed methods. Native picker selection remains the separate unresolved integration check; the text path no longer requires that dialog to import or export notes.

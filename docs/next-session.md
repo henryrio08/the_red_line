@@ -14,7 +14,7 @@ git pull --ff-only
 
 Open [the local workspace](http://127.0.0.1:8767/). Its source controls can obtain missing city snapshots, then you can search, build/reopen a report, prepare map context, open a notes editor and export a packet. Add `--check-updates-hours 24` at startup for optional publisher checks while the server runs. Old reports and packets remain frozen. Read [the full app guide](local-app.md) and [release status](release-status.md).
 
-The current local suite has 155 tests across twenty-four modules. GitHub's Linux and Windows runs passed for the app checkpoint; that is code verification, not Windows native-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
+The current local suite has 156 tests across twenty-four modules. GitHub's Linux and Windows runs passed for the app checkpoint; that is code verification, not Windows native-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
 
 ## Reproduce the separate lending map
 
@@ -54,7 +54,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 155 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 156 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -121,7 +121,7 @@ The report shows approximate straight-line distances without changing physical r
 
 Reference 2026 results: all six distances are available, ranging approximately 4.50–13.51 miles. Two displayed homes have one disagreement each between recorded sale/current fields. The third ranked example records two full baths in the sale file and one in MPROP. These are questions to investigate, not proof of renovation or an error in either source. Every subject/candidate still has condition marked not established. All 2024/2025/2026 comparison counts and order remain unchanged.
 
-All 155 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
+All 156 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
 
 ## Build the evidence packet
 
@@ -140,7 +140,7 @@ Default packets include all displayed comparisons. A focused subset can repeat `
 
 Optional dated notes require the [notes schema](evidence-packet.md). Copy `content/evidence_notes.example.json` to ignored `data/raw/evidence_notes/`, update its subject/year, and pass `--notes PATH` only when those notes should enter the packet. Supplied statements and references remain unverified; URLs/attachments are not opened. Notes cannot change source facts, physical ranking, or condition status.
 
-All 155 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
+All 156 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
 
 ## Use the notes editor
 
@@ -152,7 +152,7 @@ $editor = Get-ChildItem .\reports\notes_editors -Directory -Filter "notes_073043
 Start-Process (Join-Path $editor.FullName "notes_editor.html")
 ```
 
-The builder prints the exact HTML path as well. The form uses your real subject/year, with choices for the subject and displayed comparisons. Add purpose, dated referenced observations, and questions. `Check notes` explains missing or invalid fields. `Download notes JSON` prepares the existing packet format; finish the browser's save step and keep the file. `Open notes JSON` loads existing valid notes; edited work gets a replacement choice.
+The builder prints the exact HTML path as well. The form uses your real subject/year, with choices for the subject and displayed comparisons. Rebuild older generated editors to obtain the paste-import controls. Add purpose, dated referenced observations, and questions. `Check notes` explains missing or invalid fields. `Download notes JSON` prepares the existing packet format; finish the browser's save step and keep the file. `Import notes file` selects existing valid notes; `Or paste notes JSON` accepts the complete document directly. Edited work gets a replacement choice.
 
 You can explicitly save/restore/delete a browser draft. Drafts can contain unfinished fields and are never loaded automatically. Their key depends on the frozen report and included parcel set. A new report, subset, browser/address, or local-file location may not expose the same draft. Keep portable JSON copies. Notes and references remain unverified and are not submitted or opened automatically.
 
@@ -164,7 +164,7 @@ After saving the downloaded file under ignored local data, export it:
 
 Use matching subset options on both builders. `--notes PATH` on the editor builder optionally preloads an existing valid file. Rebuild the editor after pulling: each generated HTML embeds the browser code from its creation time. Download requests retain the edit warning because the page cannot confirm saving; check the JSON, then explicitly save a browser draft or import the saved copy to establish matching kept work.
 
-All 155 tests pass; Node is optional for four JavaScript-backed checks, not required for the app. Browser checks covered editing, partial drafts, replacement choices, validation messages, download-request status and a 390-pixel layout. December 25 Chrome-on-Mac downloads were found on disk and passed Python validation, exact-byte packet export and manifest checks. File-picker attachment automation still stalled, so successful browser import remains unverified. Transfer regressions now protect delayed reads, newer saved edits, the size boundary, failed setup/cleanup, and unconfirmed-download state. Read [the full editor guide](notes-editor.md) and [transfer results/manual checklist](notes-transfer-checks.md). Windows execution remains a local check on your computer.
+All 156 tests pass; Node is optional for five JavaScript-backed checks, not required for the app. Browser checks covered editing, partial drafts, replacement choices, validation messages, download-request status and a 390-pixel layout. December 25 Chrome-on-Mac downloads were found on disk and passed Python validation, exact-byte packet export and manifest checks. File-picker attachment automation still stalled, so successful browser import remains unverified. Transfer regressions now protect delayed reads, newer saved edits, the size boundary, failed setup/cleanup, and unconfirmed-download state. Read [the full editor guide](notes-editor.md) and [transfer results/manual checklist](notes-transfer-checks.md). Windows execution remains a local check on your computer.
 
 ## How we are working
 

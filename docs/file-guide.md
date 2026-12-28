@@ -551,3 +551,9 @@ The app script now exports those two pure transport helpers for Node while attac
 ## Readable invalid-document errors
 
 `evidence_packet.load_notes` now identifies malformed JSON/encoding with a direct notes-specific message before running the unchanged schema/context validator. The browser packet check exposed a raw parser message that did not explain which input needed correction. Valid source bytes are still retained exactly. The existing app preservation test now includes malformed JSON and undecodable bytes, checks the readable error, and confirms the prior packet remains the only completed export.
+
+## Browser proof and teaching checkpoint for pasted notes
+
+The separate synthetic browser workflow passed both preservation choices, repeated pasted imports and malformed/wrong-subject/wrong-year/excluded-parcel rejection. Its actual in-app JSON download matched the pasted packet's 520-byte notes exactly, including Unicode and literal markup. ZIP bytes and the manifest identity reconciled; invalid packet text preserved old links and created no extra packet. Both controller and packet source paths were exercised through real UI controls, while native file selection remains unverified.
+
+The editor/app guides, transfer log, release record, README and Windows checkpoint now explain the text alternative and distinguish original file bytes from a newly pasted UTF-8 copy. The learning inventory adds `NotesEditor.importPasted` and `app.js`'s `notesSource`. Source function counts remain 108 Python functions and 30 Python methods; the browser inventory now covers twelve app helpers, seven notes-editor helpers and seventeen notes-editor methods. No package or notes-schema change was introduced.

@@ -166,7 +166,7 @@ The first cohort supports one-unit residential parcels with usable physical inpu
 
 Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
 
-Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 155 tests.
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 156 tests.
 
 ## Newer sales periods
 
@@ -219,9 +219,9 @@ Generate an offline editor from the same checked report you will use for the pac
 .\.venv\Scripts\python.exe src\build_notes_editor.py --report .\reports\property_0730430000_sales_2026.json
 ```
 
-Open the printed `notes_editor.html` path. Add dated observations/questions, open existing notes JSON, and download validated notes. Optional browser drafts keep unfinished fields only in that browser/address. A download request still needs the browser's save step to finish and keeps the edit warning active; check the saved file. No notes are submitted to a server. Rebuild the editor after pulling changes to pick up updated browser code.
+Open the printed `notes_editor.html` path. Add dated observations/questions, import a notes file or paste complete JSON, and download validated notes. Optional browser drafts keep unfinished fields only in that browser/address. A download request still needs the browser's save step to finish and keeps the edit warning active; check the saved file. No notes are submitted to a server. Rebuild the editor after pulling changes to pick up updated browser code.
 
-Use the downloaded file with `build_evidence_packet.py --notes PATH`. Repeat matching `--comparison-taxkey` options on both commands for a subset. Subject/year and permitted parcel choices are fixed to the checked report. The editor includes exact adjacent copies of the original report/audit for reference and preserves unverified labels. See [notes-editor instructions](docs/notes-editor.md) for Windows setup and draft limits, and [transfer checks](docs/notes-transfer-checks.md) for confirmed saved-download results and the remaining browser-picker check.
+Use the downloaded file with `build_evidence_packet.py --notes PATH`, or select/paste notes in the local app packet form. Repeat matching `--comparison-taxkey` options on both commands for a subset. Subject/year and permitted parcel choices are fixed to the checked report. The editor includes exact adjacent copies of the original report/audit for reference and preserves unverified labels. See [notes-editor instructions](docs/notes-editor.md) for Windows setup and draft limits, and [transfer checks](docs/notes-transfer-checks.md) for confirmed saved-download results and the remaining browser-picker check.
 
 ## Project layout
 
@@ -254,4 +254,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the local property-evidence workflow and lending-map baseline are implemented, with source revision audits, optional publisher checks and national weekly rate context. The local suite has 155 tests; Linux and Windows CI passed for the app checkpoint. Native file-picker automation remains uncompleted. See [release status](docs/release-status.md) for the full remaining source-access, review, hosting and research work; the broader product vision is not declared complete.
+Project status: the local property-evidence workflow and lending-map baseline are implemented, with source revision audits, optional publisher checks and national weekly rate context. The local suite has 156 tests; Linux and Windows CI passed for the app checkpoint. Native file-picker automation remains uncompleted. See [release status](docs/release-status.md) for the full remaining source-access, review, hosting and research work; the broader product vision is not declared complete.
