@@ -84,6 +84,7 @@ async function showData(announceReady = true) {
     paragraph(ui('local-rate-overview'), `2024 county product group: ${group.n_product_records.toLocaleString()} records; ${group.n_reported_rates.toLocaleString()} reported rates.`);
     paragraph(ui('local-rate-overview'), `Mean: ${group.mean_percent === null ? 'not displayed' : group.mean_percent+'%'} · Median: ${group.median_percent === null ? 'not displayed' : group.median_percent+'%'}`);
     paragraph(ui('local-rate-overview'), `Display minimum: ${localRateSummary.minimum_reported_rates} reported rates per area. Unlocated product records: ${localRateSummary.unlocated.n_product_records}. Summary built ${localRateSummary.generated_at_utc} (UTC); source year remains 2024.`);
+    if (data.historical_rates.audit_url) link(ui('local-rate-overview'),'Read historical-rate audit',data.historical_rates.audit_url);
     renderLocalRates();
   } else paragraph(ui('local-rate-overview'), data.historical_rates.error || (data.historical_rates.input_available ? 'Local HMDA input is present. Build the historical summary to inspect rates and counts.' : 'Save the 2024 Milwaukee HMDA download first, then build this separate historical summary.'));
   const library = await request('/api/reports');

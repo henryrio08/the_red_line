@@ -221,7 +221,13 @@ class LocalApp:
     def local_rates_status(self):
         """Expose only verified historical aggregates with their fixed year/product context."""
         try:
-            return {'state':'ready','summary':load_local_rates(self.hmda_file,self.local_rates)}
+            summary=load_local_rates(self.hmda_file,self.local_rates)
+            result={'state':'ready','summary':summary}
+            audit=self.output/'historical_rates'/summary['snapshot_id']/'summary.json'
+            if (audit.is_file() and not audit.is_symlink() and audit.resolve().is_relative_to(self.output)
+                    and audit.read_bytes() == (self.local_rates/summary['snapshot_id']/'summary.json').read_bytes()):
+                result['audit_url']=self.url(audit)
+            return result
         except FileNotFoundError:
             return {'state':'missing','input_available':self.hmda_file.is_file()}
         except (OSError,ValueError,KeyError) as error:
@@ -231,5 +237,12 @@ class LocalApp:
         """Prepare the fixed 2024 local summary from existing raw data, without a publisher request."""
         require(not payload, 'The historical summary uses its fixed 2024 product definition')
         require(self.hmda_file.is_file(), 'Save the 2024 Milwaukee HMDA CSV as data/raw/hmda_2024_milwaukee.csv first; see the data setup guide')
-        build_local_rates(self.hmda_file,self.local_rates)
+        summary=build_local_rates(self.hmda_file,self.local_rates)
+        raw=(self.local_rates/summary['snapshot_id']/'summary.json').read_bytes()
+        parent=self.output/'historical_rates';parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='.local-rate-export-',dir=parent) as directory:
+            staged=Path(directory)/summary['snapshot_id'];staged.mkdir()
+            (staged/'summary.json').write_bytes(raw)
+            require((staged/'summary.json').read_bytes()==raw,'Historical summary copy did not reconcile')
+            staged.rename(parent/summary['snapshot_id'])
         return self.local_rates_status()

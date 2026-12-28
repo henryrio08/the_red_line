@@ -204,6 +204,7 @@ class LocalAppTests(unittest.TestCase):
         self.assertEqual(result['state'],'ready')
         self.assertEqual(result['summary']['year'],'2024')
         self.assertEqual(result['summary']['county']['mean_percent'],'6.000')
+        self.assertEqual(json.loads(self.path_from_url(result['audit_url']).read_bytes()),result['summary'])
         write_rows(self.app.hmda_file,[rate_row('8') for _ in range(20)])
         self.assertEqual(self.app.local_rates_status()['state'],'invalid')
         with self.assertRaises(ValueError):self.app.build_historical_rates({'year':2026})
