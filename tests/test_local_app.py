@@ -95,6 +95,9 @@ class LocalAppTests(unittest.TestCase):
                       {'notes_base64':'!bad-base64!'}, {'notes_base64':'a'*2796205},
                       {'comparison_taxkeys':OTHER}, {'comparison_taxkeys':['9999999999']}):
             with self.assertRaises(ValueError): self.app.create_packet({'report':self.relative, **extra})
+        for raw in (b'{bad', b'\xff'):
+            with self.assertRaisesRegex(ValueError, 'Notes must contain a valid JSON document'):
+                self.app.create_packet({'report':self.relative,'notes_base64':base64.b64encode(raw).decode()})
         self.assertEqual(self.path_from_url(initial['zip_url']).read_bytes(), before)
         self.assertEqual(len(list((self.app.output/'packets').iterdir())), 1)
 

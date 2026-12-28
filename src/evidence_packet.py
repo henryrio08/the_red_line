@@ -164,7 +164,11 @@ def validate_notes(notes, subject, year, allowed_keys, as_of=None):
 def load_notes(path, subject, year, allowed_keys, as_of=None):
     """Read the original notes bytes and apply the shared authoritative validation."""
     raw = path.read_bytes()
-    notes = validate_notes(json.loads(raw), subject, year, allowed_keys, as_of)
+    try:
+        decoded = json.loads(raw)
+    except (UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError('Notes must contain a valid JSON document. Check the complete pasted text or selected file.') from error
+    notes = validate_notes(decoded, subject, year, allowed_keys, as_of)
     return notes, raw
 
 
