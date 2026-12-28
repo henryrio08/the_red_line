@@ -421,3 +421,13 @@ footer {
     scroll-behavior:auto
   }
 }
+
+.workflow textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b8beb3;
+  border-radius: 5px;
+  font: 13px/1.5 ui-monospace, Consolas, monospace;
+  margin-top: 8px;
+  resize: vertical;
+}

@@ -99,7 +99,7 @@ function displayReport(report) {
   link(ui('report-links'), 'Open property report', report.report_url);
   link(ui('report-links'), 'Read complete JSON audit', report.audit_url);
   ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
-  ui('packet-notes').value = ''; showNotesSelection();
+  ui('packet-notes').value = ''; ui('packet-notes-text').value = ''; showNotesSelection();
   ui('workspace').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 
@@ -113,7 +113,17 @@ async function buildReport(match) {
 
 function showNotesSelection() {
   const file = ui('packet-notes').files[0];
-  ui('notes-selection').textContent = file ? `Selected: ${file.name} · ${file.size.toLocaleString()} bytes. Python will validate its report context.` : 'No notes selected. A packet can be exported without them.';
+  const pasted = ui('packet-notes-text').value.trim().length > 0;
+  ui('notes-selection').textContent = file && pasted ? 'Both a file and pasted text are present. Clear one before exporting.' :
+    file ? `Selected: ${file.name} · ${file.size.toLocaleString()} bytes. Python will validate its report context.` :
+    pasted ? 'Pasted JSON selected. It will be saved as a new UTF-8 notes file and validated by Python.' :
+    'No notes selected. A packet can be exported without them.';
+}
+
+function notesSource(file, pasted) {
+  const hasText = pasted.trim().length > 0;
+  if (file && hasText) throw new Error('Use a notes file or pasted JSON, then clear the other input.');
+  return file || (hasText ? new Blob([pasted], {type:'application/json;charset=utf-8'}) : null);
 }
 
 async function notesBytes(file) {
@@ -124,76 +134,82 @@ async function notesBytes(file) {
   return btoa(binary);
 }
 
-ui('search-form').addEventListener('submit', event => {
-  event.preventDefault();
-  work('Searching verified local property records…', async () => {
-    const result = await request('/api/search?q='+encodeURIComponent(ui('address').value));
-    ui('search-results').replaceChildren();
-    paragraph(ui('search-results'), `${result.total.toLocaleString()} matching parcels; showing ${result.matches.length}.`);
-    const list = document.createElement('ul'); list.className = 'match-list';
-    for (const match of result.matches) {
-      const item = document.createElement('li'), details = document.createElement('div');
-      paragraph(details, match.address, 'strong');
-      paragraph(details, `Parcel ${match.taxkey} · assessment year ${match.assessment_year || 'not recorded'}`, 'small');
-      const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Build this report';
-      button.addEventListener('click', () => buildReport(match));
-      item.append(details,button); list.append(item);
-    }
-    ui('search-results').append(list);
-    announce(result.total ? 'Choose the exact parcel from the results.' : 'No matching city parcels. Try a shorter address fragment.');
+if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes};
+
+if (typeof document !== 'undefined') {
+  ui('search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    work('Searching verified local property records…', async () => {
+      const result = await request('/api/search?q='+encodeURIComponent(ui('address').value));
+      ui('search-results').replaceChildren();
+      paragraph(ui('search-results'), `${result.total.toLocaleString()} matching parcels; showing ${result.matches.length}.`);
+      const list = document.createElement('ul'); list.className = 'match-list';
+      for (const match of result.matches) {
+        const item = document.createElement('li'), details = document.createElement('div');
+        paragraph(details, match.address, 'strong');
+        paragraph(details, `Parcel ${match.taxkey} · assessment year ${match.assessment_year || 'not recorded'}`, 'small');
+        const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Build this report';
+        button.addEventListener('click', () => buildReport(match));
+        item.append(details,button); list.append(item);
+      }
+      ui('search-results').append(list);
+      announce(result.total ? 'Choose the exact parcel from the results.' : 'No matching city parcels. Try a shorter address fragment.');
+    });
   });
-});
 
-ui('prepare-context').addEventListener('click', () => work('Preparing official historical and parcel geography…', async () => {
-  if (!currentReport) throw new Error('Build or reopen a report first.');
-  const result = await request('/api/context', {report:currentReport.report});
-  displayReport(result);
-  announce('Map context checked in a new report. The original report is preserved; inspect its coverage and ambiguity labels.');
-}));
+  ui('prepare-context').addEventListener('click', () => work('Preparing official historical and parcel geography…', async () => {
+    if (!currentReport) throw new Error('Build or reopen a report first.');
+    const result = await request('/api/context', {report:currentReport.report});
+    displayReport(result);
+    announce('Map context checked in a new report. The original report is preserved; inspect its coverage and ambiguity labels.');
+  }));
 
-ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
-  if (!currentReport) throw new Error('Build a report first.');
-  const result = await request('/api/editors', {report:currentReport.report});
-  ui('editor-result').replaceChildren(); link(ui('editor-result'), 'Open notes editor', result.editor_url);
-  announce('Notes editor ready. Download your JSON there, then select it here for a packet.');
-}));
-
-ui('packet-notes').addEventListener('change', showNotesSelection);
-ui('clear-notes').addEventListener('click', () => { ui('packet-notes').value = ''; showNotesSelection(); });
-ui('packet-form').addEventListener('submit', event => {
-  event.preventDefault();
-  work('Validating notes and building your evidence packet…', async () => {
+  ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
     if (!currentReport) throw new Error('Build a report first.');
-    const payload = {report:currentReport.report}, file = ui('packet-notes').files[0];
-    if (file) payload.notes_base64 = await notesBytes(file);
-    const result = await request('/api/packets', payload);
-    ui('packet-result').replaceChildren();
-    link(ui('packet-result'), 'Open evidence summary', result.packet_url);
-    link(ui('packet-result'), 'Download packet ZIP', result.zip_url);
-    announce('Packet ready'+(result.notes_included ? ' with unverified supplied notes.' : ' without supplied notes.')+' Extract the ZIP before opening its links.');
-  });
-});
+    const result = await request('/api/editors', {report:currentReport.report});
+    ui('editor-result').replaceChildren(); link(ui('editor-result'), 'Open notes editor', result.editor_url);
+    announce('Notes editor ready. Download your JSON there, then select it here for a packet.');
+  }));
 
-ui('refresh-form').addEventListener('submit', event => {
-  event.preventDefault();
-  work('Downloading and verifying the selected official source…', async () => {
-    const result = await request('/api/refresh', {dataset:ui('refresh-dataset').value});
-    ui('refresh-result').replaceChildren();
-    paragraph(ui('refresh-result'), result.counts ? `${result.counts.added} added, ${result.counts.removed} removed, ${result.counts.changed} revised and ${result.counts.unchanged} unchanged source rows.` : 'First local snapshot acquired; no previous version to compare.');
-    paragraph(ui('refresh-result'), result.timing_note);
-    link(ui('refresh-result'), 'Read full change audit', result.audit_url);
+  ui('packet-notes').addEventListener('change', showNotesSelection);
+  ui('packet-notes-text').addEventListener('input', showNotesSelection);
+  ui('clear-notes').addEventListener('click', () => { ui('packet-notes').value = ''; ui('packet-notes-text').value = ''; showNotesSelection(); });
+  ui('packet-form').addEventListener('submit', event => {
+    event.preventDefault();
+    work('Validating notes and building your evidence packet…', async () => {
+      if (!currentReport) throw new Error('Build a report first.');
+      const payload = {report:currentReport.report};
+      const source = notesSource(ui('packet-notes').files[0], ui('packet-notes-text').value);
+      if (source) payload.notes_base64 = await notesBytes(source);
+      const result = await request('/api/packets', payload);
+      ui('packet-result').replaceChildren();
+      link(ui('packet-result'), 'Open evidence summary', result.packet_url);
+      link(ui('packet-result'), 'Download packet ZIP', result.zip_url);
+      announce('Packet ready'+(result.notes_included ? ' with unverified supplied notes.' : ' without supplied notes.')+' Extract the ZIP before opening its links.');
+    });
+  });
+
+  ui('refresh-form').addEventListener('submit', event => {
+    event.preventDefault();
+    work('Downloading and verifying the selected official source…', async () => {
+      const result = await request('/api/refresh', {dataset:ui('refresh-dataset').value});
+      ui('refresh-result').replaceChildren();
+      paragraph(ui('refresh-result'), result.counts ? `${result.counts.added} added, ${result.counts.removed} removed, ${result.counts.changed} revised and ${result.counts.unchanged} unchanged source rows.` : 'First local snapshot acquired; no previous version to compare.');
+      paragraph(ui('refresh-result'), result.timing_note);
+      link(ui('refresh-result'), 'Read full change audit', result.audit_url);
+      await showData(false);
+      announce('New snapshot checked. Build a new report to use it; your existing report remains frozen.');
+    });
+  });
+
+  ui('refresh-rates').addEventListener('click', () => work('Checking the official national benchmark…', async () => {
+    await request('/api/rates/refresh', {});
     await showData(false);
-    announce('New snapshot checked. Build a new report to use it; your existing report remains frozen.');
-  });
-});
+    announce('Dated national benchmark checked. It remains separate from neighborhood or borrower quotes.');
+  }));
 
-ui('refresh-rates').addEventListener('click', () => work('Checking the official national benchmark…', async () => {
-  await request('/api/rates/refresh', {});
-  await showData(false);
-  announce('Dated national benchmark checked. It remains separate from neighborhood or borrower quotes.');
-}));
+  work('Checking local source snapshots…', showData);
 
-work('Checking local source snapshots…', showData);
-
-// Poll local state only; the optional Python worker owns publisher requests.
-window.setInterval(() => { if (automaticEnabled && !busy) showData(false).catch(error => announce(error.message, true)); }, 60000);
+  // Poll local state only; the optional Python worker owns publisher requests.
+  window.setInterval(() => { if (automaticEnabled && !busy) showData(false).catch(error => announce(error.message, true)); }, 60000);
+}

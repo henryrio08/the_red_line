@@ -2,6 +2,8 @@
 
 import base64
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -177,6 +179,17 @@ class LocalAppTests(unittest.TestCase):
         self.assertEqual(result['benchmark']['as_of_date'], '2026-12-24')
         self.assertIn('No verified current neighborhood quote feed', result['local_quotes'])
         with self.assertRaises(ValueError): self.app.refresh_rates({'address':'should not be sent'})
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for file/text transport checks')
+    def test_browser_file_and_paste_payloads_keep_their_declared_bytes_through_export(self):
+        run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_app_notes.cjs'))],
+                             input=json.dumps({'notes':notes_example()}), text=True, capture_output=True, check=True)
+        result = json.loads(run.stdout)
+        for kind in ('file','pasted'):
+            packet = self.app.create_packet({'report':self.relative,'notes_base64':result[kind+'_base64']})
+            with zipfile.ZipFile(self.path_from_url(packet['zip_url'])) as archive:
+                self.assertEqual(archive.read('user_notes.json'), result[kind+'_text'].encode('utf-8'))
+                self.assertIn('User-supplied observations — unverified', archive.read('packet.html').decode('utf-8'))
 
 
 if __name__ == '__main__':
