@@ -27,7 +27,7 @@ Freddie Mac's [PMMS page and methodology](https://www.freddiemac.com/pmms) suppo
 
 1. Complete the native picker check in a browser/dialog environment that allows actual file selection, including valid/repeated/rejected imports and preservation choices. Do not change application claims based only on the automation bridge failure.
 2. Expand verified archival excerpts and practical packet review with attributable evidence. Actual condition remains unverified until supporting observations are supplied; no inspection was invented.
-3. Design historical local-rate groups with product, period, denominator, missing/exempt values and counts before adding a rate map/table. Keep those results separate from current quotes and claims about discrimination.
+3. The first historical local-rate table is now implemented for a fixed 2024 product with explicit missing/exempt/zero counts and low-count suppression. Review its interpretation before broadening product groups or adding a map; see [the method](historical-local-rates.md).
 4. Add Census context, historical tract overlays and any lending-model work only with their recorded methods, uncertainty and sensitivity checks. They remain analytical extensions rather than blockers to using the property-evidence workflow.
 5. Prepare public deployment after choosing its audience, host, data storage/update process and notes privacy behavior. The current loopback development server is intentionally not exposed publicly. No hosting provider, billable service or public data publication was configured.
 6. Treat valuation modeling as optional research: define the target, compare transparent baselines, use time/geographic holdouts, report uncertainty/group errors, and obtain domain review before presenting individual fair-value claims. Physically similar observed sale prices alone do not identify an amount of discrimination removed.
@@ -41,3 +41,8 @@ The expanded 155-test suite passed on both Windows and Linux in [GitHub run 5239
 ## Resumed notes check
 
 The native picker still did not deliver an import to the handed-off editor. The alternative paste path is now implemented and browser-verified in both the editor and packet app: guarded preservation/replacement, repeated imports, wrong-context/malformed rejection, Unicode/plain-text handling, an actual saved download and exact matching packet/manifest bytes. A selected file and a pasted copy remain explicitly distinguished. The local suite is now 156 tests with five optional Node-backed methods. Native picker selection remains the separate unresolved integration check; the text path no longer requires that dialog to import or export notes.
+
+
+## Historical rate extension
+
+The local suite now passes 165 tests across twenty-five modules. A defined 2024 product group is summarized by reported tract with means/medians, counts, suppressed low-count cells, exact raw input identity and an immutable aggregate audit. Source rows, first exclusions and county/tract/unlocated counts reconcile. It does not report current local quotes, infer parcel tracts or export application rows. Browser checks covered a displayed tract, a low-count tract, no-match filtering and contained mobile table scrolling. [The method](historical-local-rates.md) records the official coding sources and reference calculation.

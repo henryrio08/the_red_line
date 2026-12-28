@@ -577,3 +577,7 @@ A service regression checks missing-input guidance, a valid fixed-year build, re
 ## Historical aggregate audit export
 
 The historical build now copies the checked aggregate summary byte for byte into a new app output folder, and `local_rates_status` links it only when the exported bytes still match the verified derived cache. The browser offers “Read historical-rate audit” beside the county result. The audit contains definitions, exclusions, counts, source identity and suppressed/eligible aggregate estimates, never application rows. The service regression verifies the exact copy. [docs/historical-local-rates.md](historical-local-rates.md) records the fixed product, official coding sources, units, threshold, reference calculation and limits.
+
+## Historical-rate learning checkpoint
+
+The new method guide and README/plan/app/Windows/data/release notes now describe the implemented fixed 2024 product and keep it distinct from current PMMS, local quotes and the denial-rate denominator. The learning inventory covers 114 top-level Python functions, 32 Python methods, thirteen app helpers, seven notes-editor helpers and seventeen notes-editor methods. The full suite passes 165 tests across twenty-five modules. Real browser checks confirmed the twenty-rate boundary behavior, tract filtering, no-match clearing and a 390-pixel page with the wide table contained inside its own scroll region.

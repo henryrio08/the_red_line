@@ -1,6 +1,6 @@
 # Run the local property-evidence app
 
-Updated December 28, 2026. The local app connects address search, frozen property/history/comparison reports, map preparation, notes editors, evidence ZIPs, source changes and a dated national mortgage benchmark. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
+Updated December 28, 2026. The local app connects address search, frozen property/history/comparison reports, map preparation, notes editors, evidence ZIPs, source changes and a dated national mortgage benchmark plus a separate historical local-rate view. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
 
 ## Windows start
 
@@ -58,14 +58,19 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 156 tests across twenty-four modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 165 tests across twenty-five modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 
 ## What the full product still needs
 
-This is a usable local release, not completion of every longer-term product goal. A verified timely public-transfer ingestion route, current comparable neighborhood mortgage quotes, broader reviewed local histories, historical local-rate analysis, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
+This is a usable local release, not completion of every longer-term product goal. A verified timely public-transfer ingestion route, current comparable neighborhood mortgage quotes, broader reviewed local histories, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
 
 The opt-in 24-hour mode was also started for a real check: both pinned city catalogs were checked and the national benchmark was retrieved successfully; the UI displayed the completed UTC check time. A long-running 24-hour wait was not used as a test. The final expanded page, including saved-report and periodic-mode sections, had no horizontal overflow at 390 pixels and no captured console warnings/errors.
 
 The December 28 paste follow-up verified the alternative in a separate synthetic workspace: keep/edit versus replace choices, repeated valid imports, rejection of malformed/wrong-subject/wrong-year/excluded-parcel documents, Unicode/plain-text markup, a saved browser download, and a successful pasted-notes packet. The packet kept the exact 520-byte downloaded JSON and matching manifest identity. A subsequent invalid paste preserved the existing packet links and created no extra packet. Native file selection remains unverified separately.
+
+
+## Historical local-rate table
+
+With the 2024 HMDA raw CSV present, choose `Build 2024 local-rate summary`. This reads local data only and keeps a separate immutable aggregate audit. Filter reported 2020 tract IDs; at most twenty matching rows display. The default product is conforming conventional 30-year fixed, one-unit purchase originations with the stated amortization exclusions. Counts below twenty reported rates have no mean/median in the table or its audit. This is county-wide historical data, separate from city property coverage and current national quotes. It does not assign a tract to the selected parcel or update a packet. Read [the method and reference result](historical-local-rates.md).

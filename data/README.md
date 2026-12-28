@@ -116,3 +116,8 @@ Save downloaded JSON under ignored `data/raw/evidence_notes/` and explicitly pas
 `src/snapshot_changes.py DATASET --before SNAPSHOT_ID --after SNAPSHOT_ID` compares two explicit checked versions. Property rows match exact taxkeys; sales rows compare API IDs within a pinned annual resource, with publisher-reassignment limitations disclosed. Repeated-parcel sales remain separate rows. Event, source modification and retrieval dates remain separate.
 
 `src/mortgage_rates.py --refresh` retrieves the official Freddie Mac PMMS page into ignored `data/raw/mortgage_rates/`, preserving original bytes, a checksum, the labeled national fixed-term values, publication date and retrieval time. It is national weekly context, not current local quotes. The app has an explicit benchmark refresh and optional periodic publisher checks while its server runs. See [the local app guide](../docs/local-app.md) for setup and [release status](../docs/release-status.md) for data-access limits.
+
+
+## Historical local mortgage rates
+
+`local_mortgage_rates.py` reads the existing 2024 HMDA CSV without changing or downloading it, selects an explicit conforming conventional 30-year fixed one-unit origination group, and saves versioned aggregate summaries under ignored `data/processed/local_mortgage_rates/`. The local app copies a checked aggregate audit to `reports/app/historical_rates/`. No application rows are exported by this branch. The cache verifies both summary bytes and the raw input hash; replacing the raw file requires a rebuild. See [definitions, counts and limitations](../docs/historical-local-rates.md).

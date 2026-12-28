@@ -192,6 +192,12 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `mortgage_rates.py` | `download_pmms` | Keep a new immutable benchmark only after structure/date/value validation. |
 | `mortgage_rates.py` | `main` | Print the dated national benchmark or explicitly refresh it. |
 | `serve.py` | `main` | Start the loopback app with local paths and optional publisher-check interval. |
+| `local_mortgage_rates.py` | `reported_rate` | Separate numeric zero, missing, exempt, NA and invalid/out-of-range rates. |
+| `local_mortgage_rates.py` | `summarize_group` | Calculate unweighted means/medians only at the chosen reported-rate minimum. |
+| `local_mortgage_rates.py` | `summarize_local_rates` | Audit a fixed 2024 product and reconcile county/tract/unlocated counts. |
+| `local_mortgage_rates.py` | `build_local_rates` | Publish an immutable derived summary and checksum pointer. |
+| `local_mortgage_rates.py` | `load_local_rates` | Verify cached bytes, product identity and unchanged raw input. |
+| `local_mortgage_rates.py` | `main` | Select local paths and display minimum for historical analysis. |
 
 Executable scripts have a `main`; shared helper modules do not. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -236,7 +242,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 156 tests across twenty-four modules:
+The current suite has 165 tests across twenty-five modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -262,6 +268,7 @@ The current suite has 156 tests across twenty-four modules:
 - `test_snapshot_changes.py`: row-total reconciliation, repeated parcels, source identities, explicit versions, corruption and immutable audits.
 - `test_mortgage_rates.py`: visible labeled values, dates, changed/ambiguous source rejection, cache integrity and failed refresh.
 - `test_update_worker.py`: metadata-only skips, changed/missing source refresh, partial failure, stop/interval rules and advancing future-sale cutoffs.
+- `test_local_mortgage_rates.py`: product/outcome exclusions, missing/exempt/zero rates, weighted-versus-record summaries, inclusive suppression, geographic reconciliation, source changes and immutable caches.
 
 On Windows:
 
@@ -448,7 +455,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 108 top-level Python functions plus the following 30 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 114 top-level Python functions plus the following 32 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -468,6 +475,8 @@ The complete source inventory is 108 top-level Python functions plus the followi
 | `local_app.py` | `LocalApp.prepare_context` | Check source hashes, prepare exact geography, and build a separate report. |
 | `local_app.py` | `LocalApp.describe_report` | Give reopened/new reports the same browser context. |
 | `local_app.py` | `LocalApp.library` | Verify and offer the ten most recent frozen report pairs. |
+| `local_app.py` | `LocalApp.local_rates_status` | Expose verified historical aggregates and an exact audit copy, or missing/stale states. |
+| `local_app.py` | `LocalApp.build_historical_rates` | Build the fixed 2024 product from local raw data without a publisher request. |
 | `serve.py` | `AppServer.__init__` | Bind loopback, hold the service, and initialize build/update state. |
 | `serve.py` | `AppHandler.allowed_host` | Limit requests to the expected local host/port. |
 | `serve.py` | `AppHandler.send_bytes` | Return typed bytes and bounded-response metadata. |
@@ -492,17 +501,27 @@ The complete source inventory is 108 top-level Python functions plus the followi
 | `app.js` | `link` | Create only generated-app output links. |
 | `app.js` | `paragraph` | Insert supplied strings as text instead of markup. |
 | `app.js` | `showData` | Display checked sources, benchmark, worker state and saved reports. |
+| `app.js` | `renderLocalRates` | Filter reported tract IDs and display counts without exposing suppressed estimates. |
 | `app.js` | `displayReport` | Establish a frozen context and clear controls for the previous report. |
 | `app.js` | `buildReport` | Request a new selected-year parcel report. |
 | `app.js` | `showNotesSelection` | Identify the explicit optional notes file and byte count. |
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total twelve; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total thirteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
 The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).
 
 
-The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now twelve app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now thirteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+
+
+## Learn the historical local-rate branch
+
+`local_mortgage_rates.py` reads the existing raw HMDA CSV and reuses `is_cohort_member`. It then applies an explicit narrower origination/product filter, classifies rate values, and collects only aggregate lists/counters by reported tract. Decimal arithmetic keeps percentages such as 6.875 in percentage units; it does not turn them into 0.06875 or an APR. Means are per record, not loan-balance weighted. Median sorts the group's numeric rates. Below the display minimum, both results remain null, including in JSON.
+
+First exclusions partition source rows; county product/reporting counts reconcile to tract plus unlocated counts. A checksum before/after reading catches source changes during work. Immutable derived versions retain their source hash and product definition. `LocalApp.local_rates_status` refuses stale summaries and exposes an exact aggregate audit copy only when it matches the checked cache. The browser renders those aggregates through text nodes, not individual application records. National current-week PMMS and historical 2024 tract estimates stay visibly separate.
+
+To practice, run `src/local_mortgage_rates.py --minimum 10 --output-dir data/processed/rate-experiment-10` and compare with a separate minimum-30 output. Differences in display coverage are not changes to the underlying loans or evidence of discrimination. Read [the historical-rate method](historical-local-rates.md) before changing product flags or interpreting geographic differences.
