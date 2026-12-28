@@ -1,0 +1,140 @@
+"""Run The Red Line's private local browser app on the loopback interface."""
+
+import argparse
+import json
+import mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Lock
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from hmda import PROJECT_ROOT
+from local_app import LocalApp
+
+
+class AppServer(ThreadingHTTPServer):
+    """Serialize local builds and carry the service shared by request handlers."""
+
+    def __init__(self, port, app):
+        self.app = app
+        self.build_lock = Lock()
+        super().__init__(('127.0.0.1', port), AppHandler)
+
+
+class AppHandler(BaseHTTPRequestHandler):
+    """Expose a small same-origin API and only explicitly allowed static files."""
+
+    server_version = 'TheRedLine/1'
+
+    def allowed_host(self):
+        port = self.server.server_address[1]
+        return self.headers.get('Host') in {f'127.0.0.1:{port}', f'localhost:{port}'}
+
+    def send_bytes(self, status, raw, content_type, attachment=None):
+        self.send_response(status)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length', str(len(raw)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('X-Frame-Options', 'DENY')
+        if attachment:
+            self.send_header('Content-Disposition', f'attachment; filename="{attachment}"')
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def send_json(self, status, value):
+        self.send_bytes(status, (json.dumps(value, allow_nan=False)+'\n').encode('utf-8'),
+                        'application/json; charset=utf-8')
+
+    def do_GET(self):
+        if not self.allowed_host():
+            self.send_json(403, {'error':'Use this app through its localhost address.'})
+            return
+        parsed = urlsplit(self.path)
+        route = parsed.path
+        try:
+            if route == '/api/status':
+                self.send_json(200, self.server.app.data_status())
+            elif route == '/api/search':
+                query = parse_qs(parsed.query)
+                if set(query) != {'q'} or len(query['q']) != 1:
+                    raise ValueError('Enter one address search')
+                self.send_json(200, self.server.app.search(query['q'][0]))
+            elif route in {'/', '/assets/app.js', '/assets/app.css'}:
+                name = {'/':'app.html', '/assets/app.js':'app.js', '/assets/app.css':'app.css'}[route]
+                path = PROJECT_ROOT/'templates'/name
+                content_type = {'app.html':'text/html; charset=utf-8', 'app.js':'text/javascript; charset=utf-8',
+                                'app.css':'text/css; charset=utf-8'}[name]
+                self.send_bytes(200, path.read_bytes(), content_type)
+            elif route.startswith('/files/'):
+                path = self.server.app.file_path(unquote(route.removeprefix('/files/')))
+                content_type = mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
+                self.send_bytes(200, path.read_bytes(), content_type, path.name if path.suffix == '.zip' else None)
+            else:
+                self.send_json(404, {'error':'Page not found.'})
+        except FileNotFoundError:
+            self.send_json(400, {'error':'Local data is missing. Download the property and selected sales snapshots first.'})
+        except (ValueError, OSError, KeyError) as error:
+            self.send_json(400, {'error':str(error)})
+
+    def do_POST(self):
+        self.close_connection = True
+        origin = self.headers.get('Origin')
+        if (not self.allowed_host() or origin != 'http://' + self.headers.get('Host', '')
+                or self.headers.get('Sec-Fetch-Site') not in {None, 'same-origin'}):
+            self.send_json(403, {'error':'Open this app directly on localhost before making changes.'})
+            return
+        try:
+            if self.headers.get('Transfer-Encoding') is not None:
+                raise ValueError('Use a bounded JSON request')
+            if self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json':
+                raise ValueError('Send a JSON request')
+            length = self.headers.get('Content-Length', '')
+            if not length.isdecimal() or not 0 < int(length) <= 3 * 1024 * 1024:
+                self.send_json(413, {'error':'Request is empty or too large; notes must be at most 2 MiB.'})
+                return
+            raw = self.rfile.read(int(length))
+            if len(raw) != int(length):
+                raise ValueError('The request was incomplete')
+            payload = json.loads(raw)
+            if not isinstance(payload, dict):
+                raise ValueError('Send one JSON object')
+            routes = {'/api/reports':self.server.app.create_report, '/api/editors':self.server.app.create_editor,
+                      '/api/packets':self.server.app.create_packet}
+            action = routes.get(self.path)
+            if action is None:
+                self.send_json(404, {'error':'Action not found.'})
+                return
+            with self.server.build_lock:
+                result = action(payload)
+            self.send_json(201, result)
+        except FileNotFoundError:
+            self.send_json(400, {'error':'Local data is missing. Download the property and selected sales snapshots first.'})
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            self.send_json(400, {'error':str(error)})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', type=int, default=8767, help='Local port; default 8767')
+    parser.add_argument('--reports-dir', type=Path)
+    parser.add_argument('--snapshot-dir', type=Path)
+    parser.add_argument('--history-dir', type=Path)
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error('Use a port between 1 and 65535')
+    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir')
+               if getattr(args, name) is not None}
+    try:
+        with AppServer(args.port, LocalApp(**options)) as server:
+            print(f'The Red Line: http://127.0.0.1:{args.port}\nKeep this terminal open. Press Ctrl+C to stop.', flush=True)
+            server.serve_forever()
+    except KeyboardInterrupt:
+        print('\nLocal app stopped.')
+    except OSError as error:
+        parser.exit(1, f'Could not start the local app: {error}\n')
+
+
+if __name__ == '__main__':
+    main()

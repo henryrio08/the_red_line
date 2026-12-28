@@ -1,0 +1,92 @@
+"""Check HTTP routing and local-origin boundaries without opening a network listener."""
+
+import io
+import json
+import sys
+import unittest
+from email.message import Message
+from pathlib import Path
+from threading import Lock
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from serve import AppHandler
+
+
+class ServerTests(unittest.TestCase):
+    def handler(self, path, raw=b'{}', **headers):
+        handler = object.__new__(AppHandler)
+        handler.path = path
+        handler.server = SimpleNamespace(server_address=('127.0.0.1',8767), app=Mock(), build_lock=Lock())
+        handler.headers = Message()
+        for name, value in {'Host':'127.0.0.1:8767','Origin':'http://127.0.0.1:8767',
+                            'Content-Type':'application/json','Content-Length':str(len(raw)),**headers}.items():
+            if value is not None: handler.headers[name] = value
+        handler.rfile = io.BytesIO(raw)
+        handler.send_json = Mock()
+        handler.send_bytes = Mock()
+        return handler
+
+    def test_foreign_hosts_and_post_origins_are_rejected_before_services_run(self):
+        for extra in ({'Host':'other.example:8767'}, {'Origin':None}, {'Origin':'https://other.example'},
+                      {'Sec-Fetch-Site':'cross-site'}, {'Host':'localhost:8767'}):
+            handler = self.handler('/api/reports', **extra); handler.do_POST()
+            self.assertEqual(handler.send_json.call_args.args[0], 403)
+            self.assertEqual(handler.server.app.mock_calls, [])
+        handler = self.handler('/api/status', Host='other.example:8767'); handler.do_GET()
+        self.assertEqual(handler.send_json.call_args.args[0], 403)
+        self.assertEqual(handler.server.app.mock_calls, [])
+
+    def test_post_limits_and_malformed_input_do_not_reach_builders(self):
+        for raw, extra, expected in ((b'{}',{'Content-Type':'text/plain'},400),
+                                    (b'{}',{'Content-Length':'99999999'},413),
+                                    (b'{}',{'Content-Length':'-1'},413),
+                                    (b'{}',{'Transfer-Encoding':'chunked'},400),
+                                    (b'{}',{'Content-Length':'3'},400), (b'{bad',{},400), (b'[]',{},400)):
+            handler = self.handler('/api/reports', raw, **extra); handler.do_POST()
+            self.assertEqual(handler.send_json.call_args.args[0], expected)
+            self.assertEqual(handler.server.app.mock_calls, [])
+            self.assertTrue(handler.close_connection)
+
+    def test_each_valid_action_uses_its_own_service_and_returns_created(self):
+        for route, name in (('/api/reports','create_report'),('/api/editors','create_editor'),('/api/packets','create_packet')):
+            handler = self.handler(route, b'{"report":"invented"}')
+            getattr(handler.server.app, name).return_value = {'result':'example'}
+            handler.do_POST()
+            getattr(handler.server.app, name).assert_called_once_with({'report':'invented'})
+            handler.send_json.assert_called_once_with(201, {'result':'example'})
+
+    def test_errors_are_readable_and_missing_sources_are_distinct(self):
+        for error in (ValueError('invented bad data'), FileNotFoundError('invented missing data')):
+            handler = self.handler('/api/reports')
+            handler.server.app.create_report.side_effect = error
+            handler.do_POST()
+            code, result = handler.send_json.call_args.args
+            self.assertEqual(code, 400)
+            self.assertIn('Local data is missing' if isinstance(error, FileNotFoundError) else 'invented bad data', result['error'])
+
+    def test_search_queries_are_decoded_but_not_silently_merged(self):
+        handler = self.handler('/api/search?q=N%20EXAMPLE')
+        handler.server.app.search.return_value = {'matches':[]}
+        handler.do_GET()
+        handler.server.app.search.assert_called_once_with('N EXAMPLE')
+        handler.send_json.assert_called_once_with(200, {'matches':[]})
+        for path in ('/api/search', '/api/search?q=one&q=two', '/api/search?q=one&extra=two'):
+            handler = self.handler(path); handler.do_GET()
+            self.assertEqual(handler.send_json.call_args.args[0], 400)
+            self.assertEqual(handler.server.app.mock_calls, [])
+
+    def test_generated_file_requests_go_through_the_restricted_resolver(self):
+        handler = self.handler('/files/app/%2e%2e/outside.json')
+        handler.server.app.file_path.side_effect = ValueError('Invalid generated-file path')
+        handler.do_GET()
+        handler.server.app.file_path.assert_called_once_with('app/../outside.json')
+        self.assertEqual(handler.send_json.call_args.args[0], 400)
+        handler = self.handler('/data/raw/private.csv'); handler.do_GET()
+        self.assertEqual(handler.send_json.call_args.args[0], 404)
+        self.assertEqual(handler.server.app.mock_calls, [])
+
+
+if __name__ == '__main__':
+    unittest.main()
