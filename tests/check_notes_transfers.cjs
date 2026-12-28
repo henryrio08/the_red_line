@@ -8,6 +8,22 @@ const file=(raw,name='notes.json')=>({name,size:new TextEncoder().encode(raw).le
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 const edited=()=>{const value=editor(input.notes);value.notes.purpose='Current edited work';return value;};
 const cases={
+  async pasted_json(){
+    const incoming={...input.notes,purpose:'Pasted notes 😀 <b>plain text</b>'};
+    const value=edited(),before=JSON.stringify(value.notes),kept=value.kept;
+    await value.importPasted('\ufeff'+JSON.stringify(incoming));
+    assert.equal(JSON.stringify(value.notes),before);assert.equal(value.kept,kept);
+    assert.deepEqual(value.pending.notes,incoming);assert.equal(value.pending.label,'Imported pasted JSON');
+    value.applyReplacement(value.pending.notes,value.pending.label,value.pending.kind);
+    assert.deepEqual(value.notes,incoming);
+    await value.importPasted(JSON.stringify(incoming));assert.deepEqual(value.notes,incoming);assert.equal(value.pending,null);
+    for(const raw of ['{bad',JSON.stringify({...incoming,subject_taxkey:'9999999999'}),' '.repeat(2*1024*1024+1)]){
+      await value.importPasted(raw);assert.deepEqual(value.notes,incoming);assert.match(value.lastMessage,/rejected/);
+    }
+    const late=deferred(),pending=value.importNotes({name:'slow.json',size:100,text:()=>late.promise});
+    await value.importPasted(JSON.stringify(incoming));late.resolve(JSON.stringify({...incoming,purpose:'Stale file'}));await pending;
+    assert.deepEqual(value.notes,incoming);
+  },
   async utf8_file(){
     const expected={...input.notes,purpose:'Windows UTF-8 notes 😀'};
     const incoming=new Blob(['\ufeff'+JSON.stringify(expected)],{type:'application/json'});

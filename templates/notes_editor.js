@@ -94,7 +94,7 @@ class NotesEditor {
     this.bindActions();
     this.render();
     this.refreshDraftButtons();
-    this.say("Ready. Add notes or open an existing notes JSON file.");
+    this.say("Ready. Add notes, import a notes file, or paste existing notes JSON.");
     window.addEventListener("beforeunload", event => {
       if (this.isDirty()) { event.preventDefault(); event.returnValue = ""; }
     });
@@ -140,6 +140,9 @@ class NotesEditor {
     document.getElementById("import-notes").addEventListener("change", event => {
       const file = event.target.files[0]; event.target.value = "";
       if (file) this.importNotes(file);
+    });
+    document.getElementById("import-pasted-notes").addEventListener("click", () => {
+      this.importPasted(document.getElementById("pasted-notes").value);
     });
     document.getElementById("save-draft").addEventListener("click", () => this.saveDraft());
     document.getElementById("restore-draft").addEventListener("click", () => this.restoreDraft());
@@ -216,6 +219,11 @@ class NotesEditor {
       if (link) link.remove();
       if (url) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+  }
+
+  importPasted(raw) {
+    const blob = new Blob([raw], {type: "application/json;charset=utf-8"});
+    return this.importNotes({name: "pasted JSON", size: blob.size, text: () => blob.text()});
   }
 
   async importNotes(file) {
