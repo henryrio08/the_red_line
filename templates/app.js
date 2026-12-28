@@ -4,6 +4,7 @@
 const ui = id => document.getElementById(id);
 let currentReport = null;
 let busy = false;
+let automaticEnabled = false;
 
 function announce(message, error = false) {
   ui('status').textContent = message;
@@ -69,6 +70,11 @@ async function showData(announceReady = true) {
     paragraph(ui('rate-context'), 'Retrieved (UTC): '+rates.benchmark.retrieved_at_utc);
     if (rates.older_than_two_weeks) paragraph(ui('rate-context'), 'This saved benchmark is more than two weeks old. Refresh before treating it as recent context.');
   } else paragraph(ui('rate-context'), rates.error || 'No saved national benchmark yet. Refresh to retrieve the official dated series.');
+  automaticEnabled = data.automatic_updates.enabled;
+  ui('automatic-status').textContent = automaticEnabled ? `Checks every ${data.automatic_updates.interval_hours} hour(s). State: ${data.automatic_updates.state}. Last finished (UTC): ${data.automatic_updates.checked_at_utc || 'not yet'}.` : 'Off. Use explicit refresh, or enable periodic publisher checks when starting the app.';
+  if (automaticEnabled) for (const result of data.automatic_updates.results) {
+    if (result.state === 'error') paragraph(ui('automatic-status'), `${result.dataset}: ${result.error}`);
+  }
   const library = await request('/api/reports');
   ui('report-library').replaceChildren();
   if (!library.reports.length) paragraph(ui('report-library'), 'Build your first report from an address above.');
@@ -188,3 +194,6 @@ ui('refresh-rates').addEventListener('click', () => work('Checking the official 
 }));
 
 work('Checking local source snapshots…', showData);
+
+// Poll local state only; the optional Python worker owns publisher requests.
+window.setInterval(() => { if (automaticEnabled && !busy) showData(false).catch(error => announce(error.message, true)); }, 60000);

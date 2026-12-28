@@ -5,11 +5,12 @@ import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from hmda import PROJECT_ROOT
 from local_app import LocalApp
+from update_worker import UpdateWorker
 
 
 class AppServer(ThreadingHTTPServer):
@@ -18,6 +19,7 @@ class AppServer(ThreadingHTTPServer):
     def __init__(self, port, app):
         self.app = app
         self.build_lock = Lock()
+        self.updates = None
         super().__init__(('127.0.0.1', port), AppHandler)
 
 
@@ -55,7 +57,9 @@ class AppHandler(BaseHTTPRequestHandler):
         route = parsed.path
         try:
             if route == '/api/status':
-                self.send_json(200, self.server.app.data_status())
+                data = self.server.app.data_status()
+                worker = getattr(self.server, 'updates', None)
+                self.send_json(200, {**data, 'automatic_updates':worker.status if worker else {'enabled':False}})
             elif route == '/api/reports':
                 self.send_json(200, self.server.app.library())
             elif route == '/api/search':
@@ -125,15 +129,25 @@ def main():
     parser.add_argument('--snapshot-dir', type=Path)
     parser.add_argument('--history-dir', type=Path)
     parser.add_argument('--rates-dir', type=Path)
+    parser.add_argument('--check-updates-hours', type=int, default=0,
+                        help='Opt in to publisher checks every 1–168 hours while running; 0 disables them')
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error('Use a port between 1 and 65535')
+    if not 0 <= args.check_updates_hours <= 168:
+        parser.error('Use 0 to disable automatic checks, or an interval of 1–168 hours')
     options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir')
                if getattr(args, name) is not None}
     try:
         with AppServer(args.port, LocalApp(**options)) as server:
+            if args.check_updates_hours:
+                server.updates = UpdateWorker(server.app, server.build_lock, args.check_updates_hours)
+                Thread(target=server.updates.run, daemon=True, name='publisher-checks').start()
             print(f'The Red Line: http://127.0.0.1:{args.port}\nKeep this terminal open. Press Ctrl+C to stop.', flush=True)
-            server.serve_forever()
+            try:
+                server.serve_forever()
+            finally:
+                if server.updates: server.updates.stop.set()
     except KeyboardInterrupt:
         print('\nLocal app stopped.')
     except OSError as error:
