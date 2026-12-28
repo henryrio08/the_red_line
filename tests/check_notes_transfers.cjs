@@ -8,6 +8,14 @@ const file=(raw,name='notes.json')=>({name,size:new TextEncoder().encode(raw).le
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 const edited=()=>{const value=editor(input.notes);value.notes.purpose='Current edited work';return value;};
 const cases={
+  async utf8_file(){
+    const expected={...input.notes,purpose:'Windows UTF-8 notes 😀'};
+    const incoming=new Blob(['\ufeff'+JSON.stringify(expected)],{type:'application/json'});
+    Object.defineProperty(incoming,'name',{value:'windows-utf8-notes.json'});
+    const value=editor(input.notes);await value.importNotes(incoming);
+    assert.deepEqual(value.notes,expected);assert.equal(value.keptKind,'import');
+    await value.importNotes(incoming);assert.deepEqual(value.notes,expected);
+  },
   async read_errors(){
     for(const incoming of [file('{bad'),{name:'unreadable.json',size:10,text:async()=>{throw new Error('invented read failure');}},
       file(JSON.stringify({...input.notes,sales_year:2025})),file(JSON.stringify({...input.notes,observations:[{...input.notes.observations[0],taxkey:'9999999999'}]}))]){

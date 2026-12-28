@@ -444,3 +444,7 @@ The editor/transfer guides now include a manual repeat checklist and distinguish
 ## December 28 file-picker follow-up
 
 [The transfer-check log](notes-transfer-checks.md) now records the native-picker attempt separately from the existing controller tests and saved-download proofs. A fresh preview worked, but Chrome's active focus changed during the native attempt and Codex's native-dialog surface was explicitly unavailable to computer use. No application change or successful picker claim was made from these observations. This keeps the learning record clear about what the tools actually verified while other project work continues.
+
+## Windows notes encoding check
+
+`tests/check_notes_transfers.cjs` now adds an eighth scenario using an actual Blob rather than a hand-written `text()` stand-in. It contains a UTF-8 byte-order mark and an emoji, as can occur in Windows-saved text. The standard Blob/File text decoder already handles that mark correctly; both initial and repeated imports preserve the expected notes. `test_notes_validation.py` runs this scenario with the existing transfer cases. No production workaround was necessary, and this remains a controller/decoder check rather than native picker proof.

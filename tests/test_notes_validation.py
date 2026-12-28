@@ -113,7 +113,7 @@ class NotesValidationTests(unittest.TestCase):
         context = {'schema': NOTES_SCHEMA, 'subject_taxkey': SUBJECT, 'sales_year': 2026,
                    'parcels': [{'taxkey': SUBJECT}, {'taxkey': OTHER}], 'storage_key': 'isolated-transfer-test',
                    'context_id': 'isolated-transfer-test', 'download_filename': f'notes_{SUBJECT}_sales_2026.json'}
-        for scenario in ('read_errors', 'size_boundary', 'stale_import', 'restore_cancels',
+        for scenario in ('utf8_file', 'read_errors', 'size_boundary', 'stale_import', 'restore_cancels',
                          'edits_kept_during_read', 'download_preserves', 'download_failures'):
             with self.subTest(scenario=scenario):
                 run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_notes_transfers.cjs'))],
