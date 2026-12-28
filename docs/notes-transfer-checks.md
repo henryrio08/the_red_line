@@ -35,3 +35,9 @@ Use a generated editor tied to the same frozen report/subset you will export. Ke
 3. Make a local copy of that JSON, change only its subject or selected year, and try opening it. Also try a malformed copy, such as one missing its final brace. Expect a readable rejection and unchanged current notes. Leave the original downloaded file intact.
 4. Export the original downloaded file with `build_evidence_packet.py --report ... --notes ...`. Extract the ZIP, open `packet.html`, and confirm unverified notes, literal markup, and working original-report links. `user_notes.json` should match the supplied file exactly; its byte count and SHA-256 should match `manifest.json`. This validates packet ingestion, independently of browser picker behavior.
 5. Record browser/OS, date, whether saving/picker loading actually completed, and any failure. Automated race/failure checks complement these observed results. Until a picker completes successfully, keep that item marked unverified.
+
+## December 28 picker follow-up
+
+A fresh local preview loaded successfully after moving the test server from port 8765 to 8766. The test remained limited to invented parcels. Native Chrome focus changed away from the dedicated test tab before a file could be selected, so no successful import is claimed. The isolated in-app browser reached the same file input, but computer use explicitly denied access to Codex's native dialog. No extension permissions were changed and the previously stalled file-attachment method was not repeated. Both temporary test tabs were closed.
+
+The application controller checks still pass separately. Completing the browser picker integration check requires a supported attachment bridge or a person selecting the synthetic file. This is a verification gap, not evidence that users' native pickers fail. Remaining application work continues independently of that gap.
