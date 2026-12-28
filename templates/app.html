@@ -20,9 +20,11 @@
       <p class="note">Each report uses one annual sales resource. Publication can lag a sale, and current-year coverage can be incomplete.</p>
       <div id="search-results" aria-live="polite"></div>
     </form>
+    <section class="panel"><h2>Reopen a saved report</h2><p class="note">Your ten most recent checked reports. Reopening keeps their original source versions even after a refresh.</p><div id="report-library"></div></section>
     <section id="workspace" class="panel" hidden>
       <div class="section-heading"><span class="step">02</span><div><p class="eyebrow">Your frozen report</p><h2 id="report-address"></h2><p id="report-context"></p></div></div>
       <div id="report-links" class="actions"></div>
+      <p><button type="button" id="prepare-context">Prepare map context and rebuild</button></p><p class="note">Download the historical map and exact subject/comparison parcel shapes, then keep a new report. Unmapped or ambiguous cases stay labeled as such.</p>
       <div class="workflow-grid">
         <div class="workflow"><h3>Add your observations</h3><p>Open the notes editor for this report. Add dates, references, and questions, then download your notes JSON. Supplied observations remain unverified.</p><button type="button" id="build-editor">Prepare notes editor</button><div id="editor-result" class="result"></div></div>
         <form id="packet-form" class="workflow"><h3>Keep an evidence packet</h3><p>Export the summary, complete original report/audit, source manifest, and optional notes in one ZIP. All displayed comparisons are included.</p><label for="packet-notes">Downloaded notes JSON <span class="optional">(optional, up to 2 MiB)</span></label><input type="file" id="packet-notes" accept=".json,application/json"><button type="button" id="clear-notes">Clear selected notes</button><p id="notes-selection" class="note">No notes selected. A packet can be exported without them.</p><button type="submit" class="primary">Build evidence packet</button><div id="packet-result" class="result"></div></form>

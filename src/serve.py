@@ -56,6 +56,8 @@ class AppHandler(BaseHTTPRequestHandler):
         try:
             if route == '/api/status':
                 self.send_json(200, self.server.app.data_status())
+            elif route == '/api/reports':
+                self.send_json(200, self.server.app.library())
             elif route == '/api/search':
                 query = parse_qs(parsed.query)
                 if set(query) != {'q'} or len(query['q']) != 1:
@@ -102,7 +104,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 raise ValueError('Send one JSON object')
             routes = {'/api/reports':self.server.app.create_report, '/api/editors':self.server.app.create_editor,
                       '/api/packets':self.server.app.create_packet, '/api/refresh':self.server.app.refresh,
-                      '/api/rates/refresh':self.server.app.refresh_rates}
+                      '/api/rates/refresh':self.server.app.refresh_rates, '/api/context':self.server.app.prepare_context}
             action = routes.get(self.path)
             if action is None:
                 self.send_json(404, {'error':'Action not found.'})

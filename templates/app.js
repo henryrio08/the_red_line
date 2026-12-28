@@ -69,23 +69,39 @@ async function showData(announceReady = true) {
     paragraph(ui('rate-context'), 'Retrieved (UTC): '+rates.benchmark.retrieved_at_utc);
     if (rates.older_than_two_weeks) paragraph(ui('rate-context'), 'This saved benchmark is more than two weeks old. Refresh before treating it as recent context.');
   } else paragraph(ui('rate-context'), rates.error || 'No saved national benchmark yet. Refresh to retrieve the official dated series.');
+  const library = await request('/api/reports');
+  ui('report-library').replaceChildren();
+  if (!library.reports.length) paragraph(ui('report-library'), 'Build your first report from an address above.');
+  for (const report of library.reports) {
+    const row = document.createElement('div'); row.className = 'saved-report';
+    paragraph(row, `${report.address || report.subject_taxkey} · ${report.sales_year} sales · ${report.generated_at_utc} (UTC)`);
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Reopen saved report';
+    button.addEventListener('click', () => { if (!busy) { displayReport(report); announce('Saved report reopened with its original source versions.'); } });
+    row.append(button); ui('report-library').append(row);
+  }
+  if (library.unavailable) paragraph(ui('report-library'), `${library.unavailable} recent report(s) could not be verified. Build a new report from checked data.`);
   if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
+}
+
+function displayReport(report) {
+  currentReport = report;
+  ui('sales-year').value = String(report.sales_year);
+  ui('workspace').hidden = false;
+  ui('report-address').textContent = report.address || 'Address not recorded';
+  ui('report-context').textContent = `Parcel ${report.subject_taxkey} · ${report.sales_year} sales · Generated ${report.generated_at_utc} (UTC)`;
+  ui('report-links').replaceChildren();
+  link(ui('report-links'), 'Open property report', report.report_url);
+  link(ui('report-links'), 'Read complete JSON audit', report.audit_url);
+  ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
+  ui('packet-notes').value = ''; showNotesSelection();
+  ui('workspace').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 
 async function buildReport(match) {
   await work('Building a checked property report. This can take a moment…', async () => {
     const report = await request('/api/reports', {taxkey:match.taxkey, sales_year:Number(ui('sales-year').value)});
-    currentReport = report;
-    ui('workspace').hidden = false;
-    ui('report-address').textContent = report.address || 'Address not recorded';
-    ui('report-context').textContent = `Parcel ${report.subject_taxkey} · ${report.sales_year} sales · Generated ${report.generated_at_utc} (UTC)`;
-    ui('report-links').replaceChildren();
-    link(ui('report-links'), 'Open property report', report.report_url);
-    link(ui('report-links'), 'Read complete JSON audit', report.audit_url);
-    ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
-    ui('packet-notes').value = ''; showNotesSelection();
+    displayReport(report);
     announce('Report ready. Open it to inspect facts, history, comparisons and coverage.');
-    ui('workspace').scrollIntoView({block:'start',behavior:'smooth'});
   });
 }
 
@@ -121,6 +137,13 @@ ui('search-form').addEventListener('submit', event => {
     announce(result.total ? 'Choose the exact parcel from the results.' : 'No matching city parcels. Try a shorter address fragment.');
   });
 });
+
+ui('prepare-context').addEventListener('click', () => work('Preparing official historical and parcel geography…', async () => {
+  if (!currentReport) throw new Error('Build or reopen a report first.');
+  const result = await request('/api/context', {report:currentReport.report});
+  displayReport(result);
+  announce('Map context checked in a new report. The original report is preserved; inspect its coverage and ambiguity labels.');
+}));
 
 ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
   if (!currentReport) throw new Error('Build a report first.');

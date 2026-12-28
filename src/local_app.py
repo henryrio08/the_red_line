@@ -12,8 +12,9 @@ from build_evidence_packet import build_packet
 from build_notes_editor import build_editor
 from download_properties import DEFAULT_SNAPSHOTS, download, load_snapshot
 from evidence_packet import read_report, require
-from history_sources import DEFAULT_HISTORY
+from history_sources import DEFAULT_HISTORY, download_archive
 from mortgage_rates import DEFAULT_RATES, download_pmms, load_pmms
+from prepare_comparison_locations import prepare_locations
 from property_lookup import DEFAULT_REPORTS, build_report, search_properties
 from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
 from snapshot_changes import compare_snapshots, save_changes
@@ -84,10 +85,7 @@ class LocalApp:
             report, _ = read_report(audit)
             staged.rename(destination)
         audit = destination / audit.name
-        return {'report': audit.relative_to(self.reports).as_posix(),
-                'report_url': self.url(audit.with_suffix('.html')), 'audit_url': self.url(audit),
-                'subject_taxkey': key, 'sales_year': year, 'address': site_address(report['property']),
-                'generated_at_utc': report['generated_at_utc']}
+        return self.describe_report(audit, report)
 
     def checked_report(self, relative):
         """Accept only frozen original report pairs generated through this app."""
@@ -173,3 +171,44 @@ class LocalApp:
         require(not payload, 'The national benchmark needs no address or borrower details')
         download_pmms(self.rates, refresh=True)
         return self.rates_status()
+
+    def prepare_context(self, payload):
+        """Prepare exact archival/parcel geography, then publish a separate rebuilt report."""
+        require(set(payload) == {'report'}, 'Choose the report whose map context should be prepared')
+        report, _ = read_report(self.checked_report(payload['report']))
+        year = report['sales_period']['reporting_year']
+        expected = report['comparison_homes']['inputs']
+        for name, field in (('mprop','mprop_csv_sha256'), (f'sales_{year}','sales_csv_sha256')):
+            _, metadata = load_snapshot(name, self.snapshots)
+            require(metadata['csv_sha256'] == expected[field], 'Source data changed; build a new report before preparing its map context')
+        download_archive(self.history)
+        prepare_locations(report['comparison_homes'], self.history)
+        for name, field in (('mprop','mprop_csv_sha256'), (f'sales_{year}','sales_csv_sha256')):
+            _, metadata = load_snapshot(name, self.snapshots)
+            require(metadata['csv_sha256'] == expected[field], 'Source data changed during preparation; build a new report')
+        return self.create_report({'taxkey':report['taxkey'], 'sales_year':year})
+
+    def describe_report(self, path, report):
+        """Return the same frozen context for a newly built or reopened report."""
+        return {'report':path.relative_to(self.reports).as_posix(), 'report_url':self.url(path.with_suffix('.html')),
+                'audit_url':self.url(path), 'subject_taxkey':report['taxkey'],
+                'sales_year':report['sales_period']['reporting_year'], 'address':site_address(report['property']),
+                'generated_at_utc':report['generated_at_utc']}
+
+    def library(self):
+        """Offer the ten most recent checked app reports without changing their sources."""
+        parent = self.output/'reports'
+        candidates = []
+        if parent.is_dir():
+            for folder in parent.iterdir():
+                if folder.is_dir() and not folder.is_symlink() and not folder.name.startswith('.'):
+                    candidates.extend(path for path in folder.glob('property_*.json') if not path.is_symlink())
+        candidates.sort(key=lambda path:path.stat().st_mtime_ns, reverse=True)
+        reports, unavailable = [], 0
+        for path in candidates[:10]:
+            try:
+                report, _ = read_report(self.checked_report(path.relative_to(self.reports).as_posix()))
+                reports.append(self.describe_report(path, report))
+            except (OSError, ValueError):
+                unavailable += 1
+        return {'reports':reports, 'unavailable':unavailable}

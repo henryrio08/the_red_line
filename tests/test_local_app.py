@@ -136,6 +136,48 @@ class LocalAppTests(unittest.TestCase):
         self.assertEqual(len(list((self.app.output/'updates').glob('*.json'))), 2)
         with self.assertRaises(ValueError): self.app.refresh({'dataset':'outside'})
 
+    def test_context_preparation_uses_frozen_comparisons_and_rejects_changed_sources(self):
+        original = json.loads(self.report.read_text())
+        def source(name, unused):
+            field = 'mprop_csv_sha256' if name == 'mprop' else 'sales_csv_sha256'
+            return self.root/'unused', {'csv_sha256':original['comparison_homes']['inputs'][field]}
+        with patch('local_app.load_snapshot', side_effect=source), patch('local_app.download_archive') as archive, \
+             patch('local_app.prepare_locations') as locations, patch.object(self.app,'create_report',return_value={'result':'new report'}) as build:
+            result = self.app.prepare_context({'report':self.relative})
+            self.assertEqual(result, {'result':'new report'})
+            archive.assert_called_once_with(self.app.history)
+            locations.assert_called_once_with(original['comparison_homes'], self.app.history)
+            build.assert_called_once_with({'taxkey':SUBJECT,'sales_year':2026})
+        with patch('local_app.load_snapshot', return_value=(self.root/'unused',{'csv_sha256':'changed'})), \
+             patch('local_app.download_archive') as archive:
+            with self.assertRaisesRegex(ValueError,'Source data changed'): self.app.prepare_context({'report':self.relative})
+            archive.assert_not_called()
+
+    def test_library_reopens_exact_context_and_counts_invalid_pairs(self):
+        for name in ('valid','broken'):
+            folder = self.app.output/'reports'/name; folder.mkdir()
+            for source in (self.report,self.report.with_suffix('.html')):
+                (folder/source.name).write_bytes(source.read_bytes())
+        (self.app.output/'reports'/'broken'/self.report.with_suffix('.html').name).write_text('corrupt')
+        result = self.app.library()
+        self.assertEqual(len(result['reports']), 1)
+        self.assertEqual(result['reports'][0]['subject_taxkey'], SUBJECT)
+        self.assertEqual(result['reports'][0]['sales_year'], 2026)
+        self.assertEqual(result['unavailable'], 1)
+        self.assertEqual(self.path_from_url(result['reports'][0]['audit_url']).read_bytes(), self.report.read_bytes())
+
+    def test_national_benchmark_is_dated_and_missing_is_distinct(self):
+        self.assertEqual(self.app.rates_status(), {'state':'missing'})
+        from test_mortgage_rates import EXAMPLE
+        from mortgage_rates import download_pmms
+        def acquire(root, refresh): return download_pmms(root, refresh, fetch=lambda:EXAMPLE)
+        with patch('local_app.download_pmms',side_effect=acquire):
+            result = self.app.refresh_rates({})
+        self.assertEqual(result['state'], 'ready')
+        self.assertEqual(result['benchmark']['as_of_date'], '2026-12-24')
+        self.assertIn('No verified current neighborhood quote feed', result['local_quotes'])
+        with self.assertRaises(ValueError): self.app.refresh_rates({'address':'should not be sent'})
+
 
 if __name__ == '__main__':
     unittest.main()
