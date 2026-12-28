@@ -1,0 +1,140 @@
+'use strict';
+
+// The service returns data only. All supplied strings enter the page as text.
+const ui = id => document.getElementById(id);
+let currentReport = null;
+let busy = false;
+
+function announce(message, error = false) {
+  ui('status').textContent = message;
+  ui('status').classList.toggle('error', error);
+  if (error) ui('status').focus();
+}
+
+async function request(path, payload) {
+  const response = await fetch(path, payload === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'The local request could not finish.');
+  return result;
+}
+
+async function work(message, action) {
+  if (busy) return;
+  busy = true;
+  const controls = [...document.querySelectorAll('button,input,select')];
+  controls.forEach(control => { control.disabled = true; });
+  announce(message);
+  try { await action(); }
+  catch (error) { announce(error.message, true); }
+  finally { busy = false; controls.forEach(control => { control.disabled = false; }); }
+}
+
+function link(parent, text, url) {
+  if (typeof url !== 'string' || !url.startsWith('/files/app/') || url.includes('\\')) throw new Error('Invalid local output link');
+  const anchor = document.createElement('a');
+  anchor.textContent = text; anchor.href = url; anchor.target = '_blank'; anchor.rel = 'noopener';
+  parent.append(anchor);
+}
+
+function paragraph(parent, text, tag = 'p') {
+  const node = document.createElement(tag); node.textContent = text; parent.append(node); return node;
+}
+
+async function showData() {
+  const data = await request('/api/status');
+  ui('coverage').textContent = data.coverage;
+  ui('datasets').replaceChildren();
+  for (const source of data.datasets) {
+    const card = document.createElement('article'); card.className = 'dataset';
+    paragraph(card, source.dataset === 'mprop' ? 'Property records' : source.dataset.replace('sales_', '') + ' sales', 'h3');
+    const badge = paragraph(card, source.state, 'span'); badge.className = 'badge '+source.state;
+    if (source.state === 'ready') {
+      paragraph(card, source.row_count.toLocaleString()+' source rows');
+      paragraph(card, 'Source modified: '+(source.source_modified || 'Not reported'));
+      paragraph(card, 'Retrieved (UTC): '+source.retrieved_at_utc);
+      if (source.coverage) {
+        paragraph(card, 'Latest accepted sale: '+(source.coverage.latest_nonfuture_sale_date || 'None'));
+        if (source.coverage.future_dated_rows.length) paragraph(card, source.coverage.future_dated_rows.length+' future-dated row(s) excluded from reports.');
+      }
+    } else paragraph(card, source.error || 'Download this snapshot before using it.');
+    ui('datasets').append(card);
+  }
+  announce('Ready. Search an address to choose its exact parcel.');
+}
+
+async function buildReport(match) {
+  await work('Building a checked property report. This can take a moment…', async () => {
+    const report = await request('/api/reports', {taxkey:match.taxkey, sales_year:Number(ui('sales-year').value)});
+    currentReport = report;
+    ui('workspace').hidden = false;
+    ui('report-address').textContent = report.address || 'Address not recorded';
+    ui('report-context').textContent = `Parcel ${report.subject_taxkey} · ${report.sales_year} sales · Generated ${report.generated_at_utc} (UTC)`;
+    ui('report-links').replaceChildren();
+    link(ui('report-links'), 'Open property report', report.report_url);
+    link(ui('report-links'), 'Read complete JSON audit', report.audit_url);
+    ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
+    ui('packet-notes').value = ''; showNotesSelection();
+    announce('Report ready. Open it to inspect facts, history, comparisons and coverage.');
+    ui('workspace').scrollIntoView({block:'start',behavior:'smooth'});
+  });
+}
+
+function showNotesSelection() {
+  const file = ui('packet-notes').files[0];
+  ui('notes-selection').textContent = file ? `Selected: ${file.name} · ${file.size.toLocaleString()} bytes. Python will validate its report context.` : 'No notes selected. A packet can be exported without them.';
+}
+
+async function notesBytes(file) {
+  if (file.size > 2*1024*1024) throw new Error('Notes must be at most 2 MiB. Your report is unchanged.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset+32768));
+  return btoa(binary);
+}
+
+ui('search-form').addEventListener('submit', event => {
+  event.preventDefault();
+  work('Searching verified local property records…', async () => {
+    const result = await request('/api/search?q='+encodeURIComponent(ui('address').value));
+    ui('search-results').replaceChildren();
+    paragraph(ui('search-results'), `${result.total.toLocaleString()} matching parcels; showing ${result.matches.length}.`);
+    const list = document.createElement('ul'); list.className = 'match-list';
+    for (const match of result.matches) {
+      const item = document.createElement('li'), details = document.createElement('div');
+      paragraph(details, match.address, 'strong');
+      paragraph(details, `Parcel ${match.taxkey} · assessment year ${match.assessment_year || 'not recorded'}`, 'small');
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Build this report';
+      button.addEventListener('click', () => buildReport(match));
+      item.append(details,button); list.append(item);
+    }
+    ui('search-results').append(list);
+    announce(result.total ? 'Choose the exact parcel from the results.' : 'No matching city parcels. Try a shorter address fragment.');
+  });
+});
+
+ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
+  if (!currentReport) throw new Error('Build a report first.');
+  const result = await request('/api/editors', {report:currentReport.report});
+  ui('editor-result').replaceChildren(); link(ui('editor-result'), 'Open notes editor', result.editor_url);
+  announce('Notes editor ready. Download your JSON there, then select it here for a packet.');
+}));
+
+ui('packet-notes').addEventListener('change', showNotesSelection);
+ui('clear-notes').addEventListener('click', () => { ui('packet-notes').value = ''; showNotesSelection(); });
+ui('packet-form').addEventListener('submit', event => {
+  event.preventDefault();
+  work('Validating notes and building your evidence packet…', async () => {
+    if (!currentReport) throw new Error('Build a report first.');
+    const payload = {report:currentReport.report}, file = ui('packet-notes').files[0];
+    if (file) payload.notes_base64 = await notesBytes(file);
+    const result = await request('/api/packets', payload);
+    ui('packet-result').replaceChildren();
+    link(ui('packet-result'), 'Open evidence summary', result.packet_url);
+    link(ui('packet-result'), 'Download packet ZIP', result.zip_url);
+    announce('Packet ready'+(result.notes_included ? ' with unverified supplied notes.' : ' without supplied notes.')+' Extract the ZIP before opening its links.');
+  });
+});
+
+work('Checking local source snapshots…', showData);

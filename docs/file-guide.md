@@ -464,3 +464,17 @@ The editor/transfer guides now include a manual repeat checklist and distinguish
 POST routes build reports, editors and packets. They require a matching browser origin, bounded JSON bodies, and an explicit known action; foreign origins, chunked/unbounded bodies, malformed objects and unknown actions fail before a builder runs. `send_json` and `send_bytes` return declared content types, no-cache/no-sniff headers, and ZIP attachment names. Missing data gets a setup message rather than a successful empty report. `main` supplies the port and optional local data directories, prints the address, and stops with Ctrl+C. This is a local development app, not an internet-facing deployment server.
 
 Six checks in [tests/test_serve.py](../tests/test_serve.py) exercise actual handler methods with in-memory requests: host/origin boundaries, size/type/encoding limits, route dispatch, readable failure, exact query handling, and the restricted file resolver. They open no listener and do not substitute for the browser checks that follow once the interface exists.
+
+## Browser app page: [templates/app.html](../templates/app.html)
+
+The page turns the CLI sequence into three visible steps: choose an exact address/parcel and annual sales period; open its frozen report and prepare notes/packet outputs; inspect local source coverage and dates. Matching-address ambiguity, partial-year coverage, optional supplied notes and unverified status are explained where the user acts. Links open the unchanged full report/audit and newly generated supporting tools. Setup commands remain available for missing local snapshots; no source refresh happens just because the page opens.
+
+## Browser app layout: [templates/app.css](../templates/app.css)
+
+The app uses a restrained paper/red/green palette, readable source cards, visible focus outlines, and wrapping controls. Desktop results keep address and parcel details beside the build action; narrow screens stack them and the notes/packet panels. Labels, status regions and hidden-state rules support keyboard and screen-reader use. There are no downloaded fonts, images, or new UI libraries.
+
+## Browser app interactions: [templates/app.js](../templates/app.js)
+
+`ui`, `announce`, `request` and `work` provide element lookup, readable status/errors, JSON requests and one active operation at a time. `link` restricts output links to generated app files; `paragraph` assigns text rather than interpreting source strings as markup. `showData` displays verified source states, row counts, publication/retrieval dates and annual coverage. `buildReport` creates a new frozen report and clears notes/output controls when its context changes. Search results retain every returned parcel choice and never automatically select an address match.
+
+`showNotesSelection` explains which optional file will be used. `notesBytes` checks the size and base64-encodes the original bytes in bounded chunks, so a packet retains the exact uploaded file rather than a reserialized approximation. Event handlers build an offline editor or validated packet for the current report and show direct result links. Errors preserve the current report and previous successful output links. The app submits notes only to the local Python process when a packet is explicitly requested; it sends nothing to an outside service. JavaScript syntax checks and all 135 Python tests pass before browser integration checks.
