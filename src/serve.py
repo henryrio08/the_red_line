@@ -108,7 +108,8 @@ class AppHandler(BaseHTTPRequestHandler):
                 raise ValueError('Send one JSON object')
             routes = {'/api/reports':self.server.app.create_report, '/api/editors':self.server.app.create_editor,
                       '/api/packets':self.server.app.create_packet, '/api/refresh':self.server.app.refresh,
-                      '/api/rates/refresh':self.server.app.refresh_rates, '/api/context':self.server.app.prepare_context}
+                      '/api/rates/refresh':self.server.app.refresh_rates, '/api/context':self.server.app.prepare_context,
+                      '/api/rates/historical':self.server.app.build_historical_rates}
             action = routes.get(self.path)
             if action is None:
                 self.send_json(404, {'error':'Action not found.'})
@@ -129,6 +130,8 @@ def main():
     parser.add_argument('--snapshot-dir', type=Path)
     parser.add_argument('--history-dir', type=Path)
     parser.add_argument('--rates-dir', type=Path)
+    parser.add_argument('--hmda-file', type=Path)
+    parser.add_argument('--local-rates-dir', type=Path)
     parser.add_argument('--check-updates-hours', type=int, default=0,
                         help='Opt in to publisher checks every 1–168 hours while running; 0 disables them')
     args = parser.parse_args()
@@ -136,7 +139,7 @@ def main():
         parser.error('Use a port between 1 and 65535')
     if not 0 <= args.check_updates_hours <= 168:
         parser.error('Use 0 to disable automatic checks, or an interval of 1–168 hours')
-    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir')
+    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir','hmda_file','local_rates_dir')
                if getattr(args, name) is not None}
     try:
         with AppServer(args.port, LocalApp(**options)) as server:

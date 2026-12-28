@@ -431,3 +431,9 @@ footer {
   margin-top: 8px;
   resize: vertical;
 }
+
+.rates-table { overflow-x: auto; margin-top: 12px; }
+.rates-table table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 12px; }
+.rates-table th, .rates-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.rates-table th { color: var(--muted); }
+#local-rate-table-area { margin-top: 20px; }

@@ -13,6 +13,8 @@ from build_notes_editor import build_editor
 from download_properties import DEFAULT_SNAPSHOTS, download, load_snapshot
 from evidence_packet import read_report, require
 from history_sources import DEFAULT_HISTORY, download_archive
+from hmda import DEFAULT_CSV
+from local_mortgage_rates import DEFAULT_LOCAL_RATES, build_local_rates, load_local_rates
 from mortgage_rates import DEFAULT_RATES, download_pmms, load_pmms
 from prepare_comparison_locations import prepare_locations
 from property_lookup import DEFAULT_REPORTS, build_report, search_properties
@@ -24,11 +26,13 @@ class LocalApp:
     """Keep all browser-generated files under one local, ignored output tree."""
 
     def __init__(self, reports_dir=DEFAULT_REPORTS, snapshot_dir=DEFAULT_SNAPSHOTS, history_dir=DEFAULT_HISTORY,
-                 rates_dir=DEFAULT_RATES):
+                 rates_dir=DEFAULT_RATES, hmda_file=DEFAULT_CSV, local_rates_dir=DEFAULT_LOCAL_RATES):
         self.reports = Path(reports_dir).resolve()
         self.snapshots = Path(snapshot_dir)
         self.history = Path(history_dir)
         self.rates = Path(rates_dir)
+        self.hmda_file = Path(hmda_file)
+        self.local_rates = Path(local_rates_dir)
         self.output = self.reports / 'app'
 
     def url(self, path):
@@ -60,6 +64,7 @@ class LocalApp:
             except (OSError, ValueError, KeyError) as error:
                 datasets.append({'dataset': name, 'state': 'invalid', 'error': str(error)})
         return {'datasets': datasets, 'sales_years': list(SUPPORTED_SALES_YEARS), 'national_rates':self.rates_status(),
+                'historical_rates':self.local_rates_status(),
                 'coverage': 'City of Milwaukee property records; the lending map covers Milwaukee County.'}
 
     def search(self, query):
@@ -212,3 +217,19 @@ class LocalApp:
             except (OSError, ValueError):
                 unavailable += 1
         return {'reports':reports, 'unavailable':unavailable}
+
+    def local_rates_status(self):
+        """Expose only verified historical aggregates with their fixed year/product context."""
+        try:
+            return {'state':'ready','summary':load_local_rates(self.hmda_file,self.local_rates)}
+        except FileNotFoundError:
+            return {'state':'missing','input_available':self.hmda_file.is_file()}
+        except (OSError,ValueError,KeyError) as error:
+            return {'state':'invalid','error':str(error)}
+
+    def build_historical_rates(self, payload):
+        """Prepare the fixed 2024 local summary from existing raw data, without a publisher request."""
+        require(not payload, 'The historical summary uses its fixed 2024 product definition')
+        require(self.hmda_file.is_file(), 'Save the 2024 Milwaukee HMDA CSV as data/raw/hmda_2024_milwaukee.csv first; see the data setup guide')
+        build_local_rates(self.hmda_file,self.local_rates)
+        return self.local_rates_status()

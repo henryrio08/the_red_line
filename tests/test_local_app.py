@@ -27,7 +27,8 @@ class LocalAppTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.app = LocalApp(self.root/'reports', self.root/'snapshots', self.root/'history', self.root/'rates')
+        self.app = LocalApp(self.root/'reports', self.root/'snapshots', self.root/'history', self.root/'rates',
+                            self.root/'hmda.csv',self.root/'local-rates')
         original = self.app.output/'reports'/'original'
         original.mkdir(parents=True)
         self.report = fixture_report(original)
@@ -193,6 +194,19 @@ class LocalAppTests(unittest.TestCase):
             with zipfile.ZipFile(self.path_from_url(packet['zip_url'])) as archive:
                 self.assertEqual(archive.read('user_notes.json'), result[kind+'_text'].encode('utf-8'))
                 self.assertIn('User-supplied observations — unverified', archive.read('packet.html').decode('utf-8'))
+
+    def test_historical_rates_require_local_input_and_never_relabel_a_stale_summary(self):
+        self.assertEqual(self.app.local_rates_status(),{'state':'missing','input_available':False})
+        with self.assertRaisesRegex(ValueError,'Save the 2024 Milwaukee'):self.app.build_historical_rates({})
+        from test_local_mortgage_rates import rate_row, write_rows
+        write_rows(self.app.hmda_file,[rate_row('6') for _ in range(20)])
+        result=self.app.build_historical_rates({})
+        self.assertEqual(result['state'],'ready')
+        self.assertEqual(result['summary']['year'],'2024')
+        self.assertEqual(result['summary']['county']['mean_percent'],'6.000')
+        write_rows(self.app.hmda_file,[rate_row('8') for _ in range(20)])
+        self.assertEqual(self.app.local_rates_status()['state'],'invalid')
+        with self.assertRaises(ValueError):self.app.build_historical_rates({'year':2026})
 
 
 if __name__ == '__main__':

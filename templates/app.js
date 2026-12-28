@@ -5,6 +5,7 @@ const ui = id => document.getElementById(id);
 let currentReport = null;
 let busy = false;
 let automaticEnabled = false;
+let localRateSummary = null;
 
 function announce(message, error = false) {
   ui('status').textContent = message;
@@ -75,6 +76,16 @@ async function showData(announceReady = true) {
   if (automaticEnabled) for (const result of data.automatic_updates.results) {
     if (result.state === 'error') paragraph(ui('automatic-status'), `${result.dataset}: ${result.error}`);
   }
+  localRateSummary = data.historical_rates.state === 'ready' ? data.historical_rates.summary : null;
+  ui('local-rate-overview').replaceChildren();
+  ui('local-rate-table-area').hidden = !localRateSummary;
+  if (localRateSummary) {
+    const group = localRateSummary.county;
+    paragraph(ui('local-rate-overview'), `2024 county product group: ${group.n_product_records.toLocaleString()} records; ${group.n_reported_rates.toLocaleString()} reported rates.`);
+    paragraph(ui('local-rate-overview'), `Mean: ${group.mean_percent === null ? 'not displayed' : group.mean_percent+'%'} · Median: ${group.median_percent === null ? 'not displayed' : group.median_percent+'%'}`);
+    paragraph(ui('local-rate-overview'), `Display minimum: ${localRateSummary.minimum_reported_rates} reported rates per area. Unlocated product records: ${localRateSummary.unlocated.n_product_records}. Summary built ${localRateSummary.generated_at_utc} (UTC); source year remains 2024.`);
+    renderLocalRates();
+  } else paragraph(ui('local-rate-overview'), data.historical_rates.error || (data.historical_rates.input_available ? 'Local HMDA input is present. Build the historical summary to inspect rates and counts.' : 'Save the 2024 Milwaukee HMDA download first, then build this separate historical summary.'));
   const library = await request('/api/reports');
   ui('report-library').replaceChildren();
   if (!library.reports.length) paragraph(ui('report-library'), 'Build your first report from an address above.');
@@ -87,6 +98,20 @@ async function showData(announceReady = true) {
   }
   if (library.unavailable) paragraph(ui('report-library'), `${library.unavailable} recent report(s) could not be verified. Build a new report from checked data.`);
   if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
+}
+
+function renderLocalRates() {
+  ui('local-rate-rows').replaceChildren();
+  if (!localRateSummary) return;
+  const query = ui('local-rate-filter').value.trim();
+  const matches = localRateSummary.tracts.filter(row => row.geoid.includes(query));
+  ui('local-rate-count').textContent = `${matches.length} matching reported tracts; showing ${Math.min(matches.length,20)}. Minimum ${localRateSummary.minimum_reported_rates} reported rates to display an estimate.`;
+  for (const row of matches.slice(0,20)) {
+    const tr = document.createElement('tr');
+    const status = row.display_status === 'enough_data' ? 'Shown' : row.display_status === 'low_count' ? 'Low count' : 'No reported rates';
+    for (const value of [row.geoid,row.n_product_records,row.n_reported_rates,row.mean_percent === null ? 'Not displayed' : row.mean_percent+'%',row.median_percent === null ? 'Not displayed' : row.median_percent+'%',status]) paragraph(tr,String(value),'td');
+    ui('local-rate-rows').append(tr);
+  }
 }
 
 function displayReport(report) {
@@ -206,6 +231,13 @@ if (typeof document !== 'undefined') {
     await request('/api/rates/refresh', {});
     await showData(false);
     announce('Dated national benchmark checked. It remains separate from neighborhood or borrower quotes.');
+  }));
+
+  ui('local-rate-filter').addEventListener('input', renderLocalRates);
+  ui('build-local-rates').addEventListener('click', () => work('Summarizing the fixed 2024 local mortgage product…', async () => {
+    await request('/api/rates/historical', {});
+    await showData(false);
+    announce('Historical 2024 local rates checked. Counts and product definitions remain separate from current national or borrower quotes.');
   }));
 
   work('Checking local source snapshots…', showData);
