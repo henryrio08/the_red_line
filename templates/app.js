@@ -42,7 +42,7 @@ function paragraph(parent, text, tag = 'p') {
   const node = document.createElement(tag); node.textContent = text; parent.append(node); return node;
 }
 
-async function showData() {
+async function showData(announceReady = true) {
   const data = await request('/api/status');
   ui('coverage').textContent = data.coverage;
   ui('datasets').replaceChildren();
@@ -61,7 +61,7 @@ async function showData() {
     } else paragraph(card, source.error || 'Download this snapshot before using it.');
     ui('datasets').append(card);
   }
-  announce('Ready. Search an address to choose its exact parcel.');
+  if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
 }
 
 async function buildReport(match) {
@@ -134,6 +134,19 @@ ui('packet-form').addEventListener('submit', event => {
     link(ui('packet-result'), 'Open evidence summary', result.packet_url);
     link(ui('packet-result'), 'Download packet ZIP', result.zip_url);
     announce('Packet ready'+(result.notes_included ? ' with unverified supplied notes.' : ' without supplied notes.')+' Extract the ZIP before opening its links.');
+  });
+});
+
+ui('refresh-form').addEventListener('submit', event => {
+  event.preventDefault();
+  work('Downloading and verifying the selected official source…', async () => {
+    const result = await request('/api/refresh', {dataset:ui('refresh-dataset').value});
+    ui('refresh-result').replaceChildren();
+    paragraph(ui('refresh-result'), result.counts ? `${result.counts.added} added, ${result.counts.removed} removed, ${result.counts.changed} revised and ${result.counts.unchanged} unchanged source rows.` : 'First local snapshot acquired; no previous version to compare.');
+    paragraph(ui('refresh-result'), result.timing_note);
+    link(ui('refresh-result'), 'Read full change audit', result.audit_url);
+    await showData(false);
+    announce('New snapshot checked. Build a new report to use it; your existing report remains frozen.');
   });
 });
 

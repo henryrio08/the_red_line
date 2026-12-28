@@ -13,7 +13,9 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 from local_app import LocalApp
+from download_properties import download
 from property_sources import PROPERTY_FIELDS
+from test_property_download import FakeAPI
 from test_evidence_packet import SUBJECT, OTHER, fixture_report, notes_example
 from test_property_lookup import property_row, write_csv
 
@@ -113,6 +115,26 @@ class LocalAppTests(unittest.TestCase):
             result = self.app.data_status()
         states = {item['dataset']:item['state'] for item in result['datasets']}
         self.assertEqual(states, {'mprop':'ready','sales_2024':'invalid','sales_2025':'missing','sales_2026':'missing'})
+
+    def test_refresh_audits_changes_and_failed_acquisition_preserves_prior_state(self):
+        api = FakeAPI()
+        def acquire(name, root, refresh):
+            return download(name, root, refresh, fetch=api, page_size=2)
+        with patch('local_app.download', side_effect=acquire):
+            first = self.app.refresh({'dataset':'mprop'})
+            self.assertIsNone(first['counts'])
+            api.rows[0]['YR_ASSMT'] = '2026'
+            second = self.app.refresh({'dataset':'mprop'})
+        self.assertEqual(second['counts'], {'added':0,'removed':0,'changed':1,'unchanged':2})
+        self.assertTrue(self.path_from_url(second['audit_url']).is_file())
+        pointer = (self.app.snapshots/'mprop/latest.json').read_bytes()
+        before = self.report.read_bytes()
+        with patch('local_app.download', side_effect=ValueError('invented source failure')):
+            with self.assertRaises(ValueError): self.app.refresh({'dataset':'mprop'})
+        self.assertEqual((self.app.snapshots/'mprop/latest.json').read_bytes(), pointer)
+        self.assertEqual(self.report.read_bytes(), before)
+        self.assertEqual(len(list((self.app.output/'updates').glob('*.json'))), 2)
+        with self.assertRaises(ValueError): self.app.refresh({'dataset':'outside'})
 
 
 if __name__ == '__main__':

@@ -101,7 +101,7 @@ class AppHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError('Send one JSON object')
             routes = {'/api/reports':self.server.app.create_report, '/api/editors':self.server.app.create_editor,
-                      '/api/packets':self.server.app.create_packet}
+                      '/api/packets':self.server.app.create_packet, '/api/refresh':self.server.app.refresh}
             action = routes.get(self.path)
             if action is None:
                 self.send_json(404, {'error':'Action not found.'})

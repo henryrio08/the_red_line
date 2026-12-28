@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+from datetime import datetime, timezone
 import tempfile
 import uuid
 from pathlib import Path
@@ -9,11 +10,12 @@ from urllib.parse import quote
 
 from build_evidence_packet import build_packet
 from build_notes_editor import build_editor
-from download_properties import DEFAULT_SNAPSHOTS, load_snapshot
+from download_properties import DEFAULT_SNAPSHOTS, download, load_snapshot
 from evidence_packet import read_report, require
 from history_sources import DEFAULT_HISTORY
 from property_lookup import DEFAULT_REPORTS, build_report, search_properties
 from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
+from snapshot_changes import compare_snapshots, save_changes
 
 
 class LocalApp:
@@ -129,3 +131,23 @@ class LocalApp:
                 notes.write_bytes(raw)
             summary, archive = build_packet(path, self.output / 'packets', requested=requested, notes_path=notes)
         return {'packet_url': self.url(summary), 'zip_url': self.url(archive), 'notes_included': raw is not None}
+
+    def refresh(self, payload):
+        """Explicitly acquire one source, retain previous versions, and reconcile its changes."""
+        require(set(payload) == {'dataset'} and isinstance(payload['dataset'], str)
+                and payload['dataset'] in SOURCES, 'Choose one supported source to refresh')
+        name = payload['dataset']
+        try:
+            _, before = load_snapshot(name, self.snapshots)
+        except FileNotFoundError:
+            before = None
+        _, after = download(name, self.snapshots, refresh=True)
+        if before is None:
+            result = {'format_version':1, 'dataset':name, 'created_at_utc':datetime.now(timezone.utc).isoformat(),
+                      'state':'first_snapshot', 'after':after, 'counts':None,
+                      'timing_note':'First local acquisition; rows are not identified as sales that occurred today.'}
+        else:
+            result = compare_snapshots(name, before['snapshot_id'], after['snapshot_id'], self.snapshots)
+        audit = save_changes(result, self.output/'updates')
+        return {'dataset':name, 'snapshot_id':after['snapshot_id'], 'counts':result['counts'],
+                'audit_url':self.url(audit), 'timing_note':result['timing_note']}
