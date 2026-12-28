@@ -51,7 +51,7 @@ class ServerTests(unittest.TestCase):
 
     def test_each_valid_action_uses_its_own_service_and_returns_created(self):
         for route, name in (('/api/reports','create_report'),('/api/editors','create_editor'),
-                            ('/api/packets','create_packet'),('/api/refresh','refresh')):
+                            ('/api/packets','create_packet'),('/api/refresh','refresh'),('/api/rates/refresh','refresh_rates')):
             handler = self.handler(route, b'{"report":"invented"}')
             getattr(handler.server.app, name).return_value = {'result':'example'}
             handler.do_POST()

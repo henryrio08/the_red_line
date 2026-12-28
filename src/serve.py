@@ -101,7 +101,8 @@ class AppHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError('Send one JSON object')
             routes = {'/api/reports':self.server.app.create_report, '/api/editors':self.server.app.create_editor,
-                      '/api/packets':self.server.app.create_packet, '/api/refresh':self.server.app.refresh}
+                      '/api/packets':self.server.app.create_packet, '/api/refresh':self.server.app.refresh,
+                      '/api/rates/refresh':self.server.app.refresh_rates}
             action = routes.get(self.path)
             if action is None:
                 self.send_json(404, {'error':'Action not found.'})
@@ -121,10 +122,11 @@ def main():
     parser.add_argument('--reports-dir', type=Path)
     parser.add_argument('--snapshot-dir', type=Path)
     parser.add_argument('--history-dir', type=Path)
+    parser.add_argument('--rates-dir', type=Path)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error('Use a port between 1 and 65535')
-    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir')
+    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir')
                if getattr(args, name) is not None}
     try:
         with AppServer(args.port, LocalApp(**options)) as server:

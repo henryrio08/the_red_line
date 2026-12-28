@@ -13,6 +13,7 @@ from build_notes_editor import build_editor
 from download_properties import DEFAULT_SNAPSHOTS, download, load_snapshot
 from evidence_packet import read_report, require
 from history_sources import DEFAULT_HISTORY
+from mortgage_rates import DEFAULT_RATES, download_pmms, load_pmms
 from property_lookup import DEFAULT_REPORTS, build_report, search_properties
 from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
 from snapshot_changes import compare_snapshots, save_changes
@@ -21,10 +22,12 @@ from snapshot_changes import compare_snapshots, save_changes
 class LocalApp:
     """Keep all browser-generated files under one local, ignored output tree."""
 
-    def __init__(self, reports_dir=DEFAULT_REPORTS, snapshot_dir=DEFAULT_SNAPSHOTS, history_dir=DEFAULT_HISTORY):
+    def __init__(self, reports_dir=DEFAULT_REPORTS, snapshot_dir=DEFAULT_SNAPSHOTS, history_dir=DEFAULT_HISTORY,
+                 rates_dir=DEFAULT_RATES):
         self.reports = Path(reports_dir).resolve()
         self.snapshots = Path(snapshot_dir)
         self.history = Path(history_dir)
+        self.rates = Path(rates_dir)
         self.output = self.reports / 'app'
 
     def url(self, path):
@@ -55,7 +58,7 @@ class LocalApp:
                 datasets.append({'dataset': name, 'state': 'missing'})
             except (OSError, ValueError, KeyError) as error:
                 datasets.append({'dataset': name, 'state': 'invalid', 'error': str(error)})
-        return {'datasets': datasets, 'sales_years': list(SUPPORTED_SALES_YEARS),
+        return {'datasets': datasets, 'sales_years': list(SUPPORTED_SALES_YEARS), 'national_rates':self.rates_status(),
                 'coverage': 'City of Milwaukee property records; the lending map covers Milwaukee County.'}
 
     def search(self, query):
@@ -151,3 +154,22 @@ class LocalApp:
         audit = save_changes(result, self.output/'updates')
         return {'dataset':name, 'snapshot_id':after['snapshot_id'], 'counts':result['counts'],
                 'audit_url':self.url(audit), 'timing_note':result['timing_note']}
+
+    def rates_status(self):
+        """Keep a dated national benchmark distinct from missing current local quotes."""
+        try:
+            benchmark = load_pmms(self.rates)
+            age = (datetime.now(timezone.utc).date() - datetime.fromisoformat(benchmark['as_of_date']).date()).days
+            require(age >= 0, 'The national benchmark date is in the future')
+            return {'state':'ready', 'benchmark':benchmark, 'days_since_publication':age, 'older_than_two_weeks':age > 14,
+                    'local_quotes':'No verified current neighborhood quote feed is connected.'}
+        except FileNotFoundError:
+            return {'state':'missing'}
+        except (OSError, ValueError, KeyError) as error:
+            return {'state':'invalid', 'error':str(error)}
+
+    def refresh_rates(self, payload):
+        """Explicitly retrieve and verify the official national series, without estimating local rates."""
+        require(not payload, 'The national benchmark needs no address or borrower details')
+        download_pmms(self.rates, refresh=True)
+        return self.rates_status()

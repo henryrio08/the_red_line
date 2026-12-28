@@ -61,6 +61,14 @@ async function showData(announceReady = true) {
     } else paragraph(card, source.error || 'Download this snapshot before using it.');
     ui('datasets').append(card);
   }
+  ui('rate-context').replaceChildren();
+  const rates = data.national_rates;
+  if (rates.state === 'ready') {
+    paragraph(ui('rate-context'), 'U.S. weekly averages as of '+rates.benchmark.as_of_date, 'h3');
+    paragraph(ui('rate-context'), `30-year fixed: ${rates.benchmark.rates_percent.fixed_30_year}% · 15-year fixed: ${rates.benchmark.rates_percent.fixed_15_year}%`);
+    paragraph(ui('rate-context'), 'Retrieved (UTC): '+rates.benchmark.retrieved_at_utc);
+    if (rates.older_than_two_weeks) paragraph(ui('rate-context'), 'This saved benchmark is more than two weeks old. Refresh before treating it as recent context.');
+  } else paragraph(ui('rate-context'), rates.error || 'No saved national benchmark yet. Refresh to retrieve the official dated series.');
   if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
 }
 
@@ -149,5 +157,11 @@ ui('refresh-form').addEventListener('submit', event => {
     announce('New snapshot checked. Build a new report to use it; your existing report remains frozen.');
   });
 });
+
+ui('refresh-rates').addEventListener('click', () => work('Checking the official national benchmark…', async () => {
+  await request('/api/rates/refresh', {});
+  await showData(false);
+  announce('Dated national benchmark checked. It remains separate from neighborhood or borrower quotes.');
+}));
 
 work('Checking local source snapshots…', showData);

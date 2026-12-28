@@ -25,7 +25,7 @@ class LocalAppTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.app = LocalApp(self.root/'reports', self.root/'snapshots', self.root/'history')
+        self.app = LocalApp(self.root/'reports', self.root/'snapshots', self.root/'history', self.root/'rates')
         original = self.app.output/'reports'/'original'
         original.mkdir(parents=True)
         self.report = fixture_report(original)
