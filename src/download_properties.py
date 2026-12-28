@@ -45,11 +45,14 @@ def validate_page(result, fields, previous_id, expected_total, page_size):
     return records, total, previous_id
 
 
-def load_snapshot(name, root=DEFAULT_SNAPSHOTS):
-    """Resolve the last completed local snapshot and verify its identity and CSV bytes."""
+def load_snapshot(name, root=DEFAULT_SNAPSHOTS, snapshot_id=None):
+    """Verify a completed explicit version or the latest local snapshot without changing its pointer."""
+    if name not in SOURCES:
+        raise ValueError('Select a supported property source')
     directory = root / name
-    pointer = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
-    snapshot_id = pointer.get("snapshot_id") if isinstance(pointer, dict) else None
+    if snapshot_id is None:
+        pointer = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
+        snapshot_id = pointer.get("snapshot_id") if isinstance(pointer, dict) else None
     if not isinstance(snapshot_id, str) or not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z", snapshot_id):
         raise ValueError("Invalid property snapshot pointer")
     snapshot = directory / snapshot_id
