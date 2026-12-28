@@ -89,6 +89,17 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(handler.send_json.call_args.args[0], 404)
         self.assertEqual(handler.server.app.mock_calls, [])
 
+    def test_status_shows_automatic_mode_without_enabling_it_from_a_browser_request(self):
+        handler = self.handler('/api/status')
+        handler.server.app.data_status.return_value = {'datasets':[]}
+        handler.do_GET()
+        handler.send_json.assert_called_once_with(200, {'datasets':[],'automatic_updates':{'enabled':False}})
+        handler = self.handler('/api/status')
+        handler.server.app.data_status.return_value = {'datasets':[]}
+        handler.server.updates = SimpleNamespace(status={'enabled':True,'state':'partial','results':[]})
+        handler.do_GET()
+        self.assertEqual(handler.send_json.call_args.args[1]['automatic_updates']['state'], 'partial')
+
 
 if __name__ == '__main__':
     unittest.main()

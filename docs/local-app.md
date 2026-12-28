@@ -1,0 +1,69 @@
+# Run the local property-evidence app
+
+Updated December 28, 2026. The local app connects address search, frozen property/history/comparison reports, map preparation, notes editors, evidence ZIPs, source changes and a dated national mortgage benchmark. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
+
+## Windows start
+
+From the repository folder containing `README.md`:
+
+```powershell
+git pull --ff-only
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe src\serve.py
+```
+
+Create the environment only if you do not already have it. Keep the server terminal open. In a browser, open [the local app](http://127.0.0.1:8767/). Each computer runs its own server and keeps its own ignored data. The address points to the computer where you open it, not the development Mac. Stop the server with Ctrl+C. `--port 8768` selects another port if 8767 is occupied.
+
+On macOS/Linux:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python src/serve.py
+```
+
+## First use and complete workflow
+
+1. Inspect the source cards. If missing, choose `City property records` under the download/compare control, then download the annual sales source you intend to use. Downloads use only the pinned public resources, omit owner/mailing fields, and preserve checked immutable snapshots. Network access is needed for publisher requests.
+2. Search an address fragment, choose a sales year, and select the exact parcel. Search preserves shared-address ambiguity and returns at most twenty matches. Reports use one explicit year; missing data never falls back to another year.
+3. Open the property report/audit. For an address without prepared map context, use `Prepare map context and rebuild`. This obtains/reuses the historical archive and exact subject/displayed-comparison parcel shapes, then keeps a separate report. Unmapped, ambiguous and missing cases stay distinct. The original report is retained.
+4. Prepare and open the offline notes editor. Download validated notes JSON there. Native file selection is a browser operation; the controller checks pass, but the automation bridge/native-dialog check remains [uncompleted](notes-transfer-checks.md). You can still export a packet without notes.
+5. Optionally select the downloaded notes in the workspace, then build the packet. Python validates the subject/year/included parcels and retains the exact file bytes. Invalid notes do not replace the report or previous packets. Open the summary or download/extract the ZIP before using its relative links. Browser Print / Save as PDF prints the summary.
+6. Reopen one of the ten most recent checked reports after reloading the app. These retain their original source versions; refresh/build actions never silently update them. Notes/editor/packet controls clear when the selected report changes so the next action has explicit context.
+
+HMDA raw data and map generation are a separate analytical branch. They are not prerequisites for the property app. The CLI commands in the README remain available for custom comparison subsets, alternate output folders, source review and reproducing individual steps.
+
+## Updates and rate context
+
+`Download and compare` saves a new source snapshot and a full change audit. Property revisions match exact parcel keys. Sales revisions compare API row IDs within one pinned annual resource; IDs may be reassigned when the publisher replaces a file. Added rows do not establish a sale today, and removed rows do not by themselves establish a reversed transaction. Event dates, publication/modification dates and retrieval times remain separate.
+
+Optional publisher checks run only while the server is running:
+
+```powershell
+.\.venv\Scripts\python.exe src\serve.py --check-updates-hours 24
+```
+
+The first check runs at startup, then every 24 hours. MPROP and the pinned active 2026 sales resource are checked against catalog modification times before redownloading changed sources. Previously future-dated sales are retrieved again when their cutoff advances. The national weekly benchmark is also checked. Partial failures stay visible. Old evidence is never rebuilt automatically. The browser polls local status once a minute when this mode is enabled. Default startup disables periodic checks; explicit refresh remains available. These checks do not create a live transfer feed from a publisher's annual/lagged file.
+
+`Refresh national benchmark` obtains [Freddie Mac PMMS](https://www.freddiemac.com/pmms). The page displays 30-year and 15-year fixed percentages with their publication and retrieval dates, attribution and methodology link. It flags a saved release older than two weeks. It is a U.S. weekly application-based benchmark, not a current Milwaukee-neighborhood average or borrower quote. It does not adjust comparison prices or enter a property's frozen packet. The original official source page and parsed fields are kept in a verified local snapshot.
+
+## Files and boundaries
+
+Generated app reports, editors, packets and update audits live under ignored `reports/app/`. City snapshots stay in `data/raw/property_snapshots/`, geographic snapshots in `data/raw/history_snapshots/`, and benchmark snapshots in `data/raw/mortgage_rates/`. Working notes may contain private observations; they remain local and outside Git.
+
+The server binds only to `127.0.0.1`. It rejects foreign host/origin writes, bounded-request violations, arbitrary repository paths and generated-file traversal/symlink escapes. It serves only the owned app assets and generated app files. It is not configured as a public hosting server. The notes editor itself is self-contained and has no network submission; packet creation explicitly sends the chosen notes file to the local Python process.
+
+If a publisher changes its schema, year label, reuse conditions or source structure, acquisition fails visibly and retains the previous checked data. No new year is added automatically. Restart the server after changing Python and reload the page after changing HTML/CSS/JavaScript. Previously generated offline editors contain their old scripts; rebuild them to get new behavior.
+
+## Verification checkpoint
+
+The local suite passes 155 tests across twenty-four modules. Node enables four optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+
+December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
+
+## What the full product still needs
+
+This is a usable local release, not completion of every longer-term product goal. A verified timely public-transfer ingestion route, current comparable neighborhood mortgage quotes, broader reviewed local histories, historical local-rate analysis, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
+
+The opt-in 24-hour mode was also started for a real check: both pinned city catalogs were checked and the national benchmark was retrieved successfully; the UI displayed the completed UTC check time. A long-running 24-hour wait was not used as a test. The final expanded page, including saved-report and periodic-mode sections, had no horizontal overflow at 390 pixels and no captured console warnings/errors.

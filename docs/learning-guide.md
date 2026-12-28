@@ -1,12 +1,12 @@
 # Learn the current code
 
-Updated December 23, 2026. This guide describes the lending map, property snapshots, address lookup, historical cards, and city-wide physical comparison homes with location/condition review and explicitly selected 2024, 2025, or 2026 sales. Evidence packets now export a focused summary, complete original report/audit, and optional unverified dated notes. A local browser notes editor supplies those notes through validated JSON and optional explicit browser drafts. Automatic updates and a valuation model remain planned. The comparison cohort currently covers one-unit residential parcels. One local archival description, D5, has been individually reviewed; other areas receive their geographic match and clearly scoped broader context.
+Updated December 28, 2026. This guide describes the local property-evidence app and the separate lending-map pipeline: versioned city snapshots, address lookup, historical cards, physical comparison homes, location/condition review, notes and evidence ZIPs. The app adds saved reports, map preparation, snapshot changes, optional publisher checks and a dated national mortgage benchmark. The comparison cohort covers one-unit residential parcels. D5 remains the individually reviewed local archival description; other areas retain their geographic coverage and scoped broader context. The full product's remaining source, hosting and research work is recorded in [release status](release-status.md).
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
 ## What actually runs
 
-This is a sequence of Python programs that produces a browser report. There is currently no application server, database, account system, or background update service. Python checks records, calculates summaries, joins geographic shapes, and writes HTML. Opening the HTML gives you the interactive map.
+There are two entry points. The command-line pipeline produces the lending map and remains independently reproducible. `src/serve.py` runs a loopback HTTP server for the property app. Its `LocalApp` service calls the same checked report, geography, editor and packet builders. An optional worker checks publishers while that server runs. There is no database or account system. Frozen report files and immutable snapshots are the stored record; the local browser interface does not silently rewrite them.
 
 ```mermaid
 flowchart TD
@@ -182,6 +182,16 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `build_notes_editor.py` | `editor_context` | Build allowed parcel labels, shared schema, defaults, and a report/subset-scoped browser draft identity. |
 | `build_notes_editor.py` | `build_editor` | Safely embed local editor data/script and publish exact adjacent reference files atomically. |
 | `build_notes_editor.py` | `main` | Parse report, subset, preload, and output choices; print the editor path. |
+| `snapshot_changes.py` | `indexed_rows` | Require distinct valid source identities before comparing versions. |
+| `snapshot_changes.py` | `compare_snapshots` | Reconcile additions/removals/revisions without treating newly seen rows as new sales. |
+| `snapshot_changes.py` | `save_changes` | Stage a separate versioned change audit. |
+| `snapshot_changes.py` | `main` | Choose dataset and explicit before/after snapshot IDs for a local comparison. |
+| `mortgage_rates.py` | `parse_pmms` | Require one labeled source date and each fixed-term national rate. |
+| `mortgage_rates.py` | `fetch_pmms` | Fetch the bounded official HTTPS page with trusted certificates. |
+| `mortgage_rates.py` | `load_pmms` | Verify source bytes and parsed values in a saved benchmark. |
+| `mortgage_rates.py` | `download_pmms` | Keep a new immutable benchmark only after structure/date/value validation. |
+| `mortgage_rates.py` | `main` | Print the dated national benchmark or explicitly refresh it. |
+| `serve.py` | `main` | Start the loopback app with local paths and optional publisher-check interval. |
 
 Executable scripts have a `main`; shared helper modules do not. The `if __name__ == "__main__"` guard runs it when you execute that file, while letting tests import functions without launching the CLI.
 
@@ -226,7 +236,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 123 tests across nineteen modules:
+The current suite has 155 tests across twenty-four modules:
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -247,6 +257,11 @@ The current suite has 123 tests across nineteen modules:
 - `test_packet_export.py`: exact source copies, ZIP extraction/manifest identities, safe relative links, escaped unverified notes, versioned exports, and preserving older packets on failure.
 - `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, transfer failures/races/size boundaries, and the download JSON payload through packet export.
 - `test_notes_editor.py`: fixed report/subset context, exact reference copies, safe JSON embedding, draft isolation, old-file preservation, and unsupported subjects.
+- `test_local_app.py`: exact search context, immutable builds, source status, file boundaries, real editor/packet bytes, refresh failure, map preparation, saved library and national-rate scope.
+- `test_serve.py`: host/origin/body boundaries, routes, errors, query decoding, restricted files and automatic-mode status.
+- `test_snapshot_changes.py`: row-total reconciliation, repeated parcels, source identities, explicit versions, corruption and immutable audits.
+- `test_mortgage_rates.py`: visible labeled values, dates, changed/ambiguous source rejection, cache integrity and failed refresh.
+- `test_update_worker.py`: metadata-only skips, changed/missing source refresh, partial failure, stop/interval rules and advancing future-sale cutoffs.
 
 On Windows:
 
@@ -402,4 +417,87 @@ File reads also snapshot the starting form. If newer edits are saved as a draft 
 
 Three `.cjs` test drivers exercise pure validation and isolated controller logic, with shared DOM/storage/download doubles in `notes_controller_fixture.cjs`. Four optional Node-backed Python methods invoke these drivers. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, delayed reads, download setup cleanup, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. A saved Chrome download also passed through packet export on December 25. File-picker automation stalled, so successful browser file import remains unverified. Read [the transfer checks](notes-transfer-checks.md) for the distinction and a manual repeat procedure.
 
-In the JavaScript class, `this` means one editor instance with its own notes/context. Arrow callbacks keep that same `this` while responding to input and button events. `async`/`await` lets file reading finish without freezing the form; a request counter guards the order of completions. `JSON.parse` reads data and `JSON.stringify` creates the portable notes format. Neither runs text as code. The browser cannot invoke the local Python exporter, so downloading notes and then running the packet command are deliberate separate steps.
+In the JavaScript class, `this` means one editor instance with its own notes/context. Arrow callbacks keep that same `this` while responding to input and button events. `async`/`await` lets file reading finish without freezing the form; a request counter guards the order of completions. `JSON.parse` reads data and `JSON.stringify` creates the portable notes format. Neither runs text as code. The standalone notes editor cannot invoke Python. Downloaded notes can be supplied to the packet CLI or selected in the local app, whose explicit request calls the same authoritative exporter. The local app transfers original file bytes to its local server; it sends no notes to an outside publisher.
+
+## Learn the complete local app
+
+Run `src/serve.py`, open its loopback address, then read `templates/app.html`, `app.css`, `app.js`, `local_app.py`, and the server handler. The app has no second version of the comparison rules: it calls the existing builders. [The app guide](local-app.md) gives the exact Windows/Mac commands and file locations.
+
+```mermaid
+flowchart TD
+    UI[Browser address workspace] --> HTTP[serve.py: bounded same-origin requests]
+    HTTP --> APP[LocalApp: validate context and paths]
+    APP --> SEARCH[Verified local address search]
+    APP --> REPORT[Existing property report builder]
+    APP --> GEO[Official historical and parcel preparation]
+    APP --> EDITOR[Existing offline notes editor builder]
+    APP --> PACKET[Existing exact-byte packet exporter]
+    APP --> REFRESH[Verified source downloads and snapshot comparisons]
+    APP --> RATE[Dated national PMMS snapshot]
+    WORKER[Optional UpdateWorker] --> REFRESH
+    WORKER --> RATE
+    REPORT --> FILES[Versioned reports/app files]
+    EDITOR --> FILES
+    PACKET --> FILES
+    REFRESH --> FILES
+    FILES --> UI
+```
+
+A Python **class** groups state and methods for one object. `LocalApp(...)` constructs one service; `self` is that instance, with its report/data paths. `__init__` initializes it. `AppServer` and `AppHandler` inherit standard-library HTTP behavior and override specific methods. GET reads status/search/files; POST explicitly creates or refreshes outputs. JSON is the request/response format, and the original uploaded notes bytes are base64-encoded for transport before authoritative validation. This encoding is not encryption and does not verify a claim.
+
+A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
+
+The complete source inventory is 108 top-level Python functions plus the following 30 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+
+| File | Method | Responsibility |
+| --- | --- | --- |
+| `local_app.py` | `LocalApp.__init__` | Store resolved output and explicit data locations. |
+| `local_app.py` | `LocalApp.url` | Encode a generated file's relative browser URL. |
+| `local_app.py` | `LocalApp.file_path` | Restrict reads to regular app outputs without traversal/symlink escapes. |
+| `local_app.py` | `LocalApp.data_status` | Expose verified ready/missing/corrupt source coverage. |
+| `local_app.py` | `LocalApp.search` | Return bounded ambiguous address matches with retrieval time. |
+| `local_app.py` | `LocalApp.create_report` | Publish a new complete frozen report pair. |
+| `local_app.py` | `LocalApp.checked_report` | Require a validated original app report pair. |
+| `local_app.py` | `LocalApp.requested` | Check the optional subset's shape before shared selection. |
+| `local_app.py` | `LocalApp.create_editor` | Build the existing editor for exactly that frozen context. |
+| `local_app.py` | `LocalApp.create_packet` | Validate optional file bytes and export a new packet. |
+| `local_app.py` | `LocalApp.refresh` | Acquire one supported source and save its revision audit. |
+| `local_app.py` | `LocalApp.rates_status` | Show dated national context and staleness without local-quote inference. |
+| `local_app.py` | `LocalApp.refresh_rates` | Explicitly retrieve the official national benchmark without borrower data. |
+| `local_app.py` | `LocalApp.prepare_context` | Check source hashes, prepare exact geography, and build a separate report. |
+| `local_app.py` | `LocalApp.describe_report` | Give reopened/new reports the same browser context. |
+| `local_app.py` | `LocalApp.library` | Verify and offer the ten most recent frozen report pairs. |
+| `serve.py` | `AppServer.__init__` | Bind loopback, hold the service, and initialize build/update state. |
+| `serve.py` | `AppHandler.allowed_host` | Limit requests to the expected local host/port. |
+| `serve.py` | `AppHandler.send_bytes` | Return typed bytes and bounded-response metadata. |
+| `serve.py` | `AppHandler.send_json` | Serialize an explicit JSON result/error. |
+| `serve.py` | `AppHandler.do_GET` | Route reads without exposing raw datasets or arbitrary files. |
+| `serve.py` | `AppHandler.do_POST` | Check origin/body limits and serialize explicit mutations. |
+| `mortgage_rates.py` | `PageText.__init__` | Initialize source-text collection. |
+| `mortgage_rates.py` | `PageText.handle_starttag` | Enter script/style exclusions. |
+| `mortgage_rates.py` | `PageText.handle_endtag` | Leave excluded script/style content. |
+| `mortgage_rates.py` | `PageText.handle_data` | Collect only the remaining source text. |
+| `update_worker.py` | `UpdateWorker.__init__` | Bound the interval and initialize stop/status state. |
+| `update_worker.py` | `UpdateWorker.check_dataset` | Compare catalog timing and refresh missing/changed or cutoff-matured data. |
+| `update_worker.py` | `UpdateWorker.run_once` | Check sources independently and report partial failures. |
+| `update_worker.py` | `UpdateWorker.run` | Repeat checks with an interruptible wait while the app runs. |
+
+| Browser file | Helper | Responsibility |
+| --- | --- | --- |
+| `app.js` | `ui` | Find one owned element by its ID. |
+| `app.js` | `announce` | Show accessible readable action status/errors. |
+| `app.js` | `request` | Send/receive local JSON and surface unsuccessful responses. |
+| `app.js` | `work` | Keep one active UI action and restore controls afterward. |
+| `app.js` | `link` | Create only generated-app output links. |
+| `app.js` | `paragraph` | Insert supplied strings as text instead of markup. |
+| `app.js` | `showData` | Display checked sources, benchmark, worker state and saved reports. |
+| `app.js` | `displayReport` | Establish a frozen context and clear controls for the previous report. |
+| `app.js` | `buildReport` | Request a new selected-year parcel report. |
+| `app.js` | `showNotesSelection` | Identify the explicit optional notes file and byte count. |
+| `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
+
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total eleven; combined with seven notes-editor helpers and sixteen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+
+For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
+
+The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).

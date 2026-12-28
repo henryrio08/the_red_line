@@ -108,3 +108,11 @@ The ZIP includes the focused summary, complete original HTML/JSON, manifest, rea
 `build_notes_editor.py --report reports/property_TAXKEY_sales_YEAR.json` creates a versioned, self-contained editor under ignored `reports/notes_editors/`; baseline 2024 reports keep their original filename. Exact report HTML/JSON and optional preloaded notes are copied alongside it. Working form data stays in the browser; JSON downloads are the portable saved copy, and optional drafts use context-scoped local browser storage. Nothing submits notes to a server.
 
 Save downloaded JSON under ignored `data/raw/evidence_notes/` and explicitly pass it to the packet builder with `--notes PATH`. Browser drafts are not automatically exported or read by Python. The authoritative notes schema stays format version 1. See [the editor guide](../docs/notes-editor.md).
+
+## Local app outputs, revision audits and national benchmark
+
+`src/serve.py` connects the checked tools through a loopback browser app. Its versioned reports/editors/packets and full source-change audits stay under ignored `reports/app/`. Reading a saved report does not update its source versions. A source refresh preserves prior CSV snapshots and requires a separate report build to use new data.
+
+`src/snapshot_changes.py DATASET --before SNAPSHOT_ID --after SNAPSHOT_ID` compares two explicit checked versions. Property rows match exact taxkeys; sales rows compare API IDs within a pinned annual resource, with publisher-reassignment limitations disclosed. Repeated-parcel sales remain separate rows. Event, source modification and retrieval dates remain separate.
+
+`src/mortgage_rates.py --refresh` retrieves the official Freddie Mac PMMS page into ignored `data/raw/mortgage_rates/`, preserving original bytes, a checksum, the labeled national fixed-term values, publication date and retrieval time. It is national weekly context, not current local quotes. The app has an explicit benchmark refresh and optional periodic publisher checks while its server runs. See [the local app guide](../docs/local-app.md) for setup and [release status](../docs/release-status.md) for data-access limits.

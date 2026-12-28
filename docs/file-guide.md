@@ -1,5 +1,8 @@
 # File-by-file walkthrough
 
+This is a chronological file walkthrough. Older counts and capability statements describe their checkpoints; the December 28 local-app sections at the end are the current implementation. Start with [the local app guide](local-app.md) and [release status](release-status.md), then use [the complete code inventory](learning-guide.md) while reading source.
+
+
 This is the reading guide for the code completed so far. It explains the purpose, main steps, and reason for each file. The assistant now implements files and saves explanations here; the user can review the changes at their own pace.
 
 The newer-sales work extends `property_sources.py` with pinned 2025/2026 resources and their own raw field contract. Those years use `SoldasVacantFlag` rather than 2024's `SoldAsVacantLand`; no download column is silently renamed. `read_resource` also verifies the catalog's year label. The source tests now include each newer schema and rejection of a mismatched reporting-year label. See [the newer-sales notes](newer-sales.md).
@@ -520,3 +523,11 @@ Six tests in [tests/test_update_worker.py](../tests/test_update_worker.py) cover
 ## Cross-platform checks: [.github/workflows/checks.yml](../.github/workflows/checks.yml)
 
 The workflow runs on pushes and pull requests with read-only repository permissions. It checks out a fresh copy, installs Python 3.13 and Node 24, installs the pinned Python requirements, checks both browser scripts, and runs the entire isolated suite on Linux and Windows. Node enables the optional browser-validator/controller checks; it is still not needed to run the app. UTF-8 mode makes test text handling consistent across the runners. Tests use invented data rather than downloading city datasets or sending notes anywhere. There is no deployment or scheduled publisher ingestion in CI. A workflow definition is not itself proof of a successful Windows run; record the actual result separately.
+
+## Local release documentation checkpoint
+
+[docs/local-app.md](local-app.md) now gives a complete Windows/Mac startup and address-to-packet workflow, local file locations, source refresh/periodic-check rules, national benchmark scope, and the exact observed browser/code verification limits. [docs/release-status.md](release-status.md) separates the usable local release from the broader product's remaining native-picker, live-source, review, hosting and research requirements. Official DOR/PMMS links support the source-access distinctions; no account, paid provider or public deployment was chosen.
+
+README, plan, Windows checkpoint, data notes and product vision now lead with the implemented app instead of describing it as future work. The learning guide inventories all 108 top-level Python functions, all 30 Python class methods, eleven app helpers, seven notes-editor helpers and sixteen notes-editor methods. It traces the HTTP/service/export path and explains classes, request formats, original-byte transport, locks and the interruptible worker. The app stylesheet is expanded into readable rules for study. Cross-platform CI passed on Linux and Windows at the app checkpoint; native OS browser/picker checks remain separate.
+
+Final browser checks also exercised an actual periodic-mode startup cycle and its visible completed status. The expanded 390-pixel page retained no horizontal overflow. A handler regression now checks disabled versus enabled/partial worker status without enabling network work from a GET request. The full local suite is 155 tests across twenty-four modules. External data/picker and public-deployment limits remain explicit in the release log.

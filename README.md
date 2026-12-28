@@ -2,11 +2,24 @@
 
 A project to help Milwaukee residents examine housing valuations, understand historical redlining, and gather evidence for informed review. The first implemented foundation is an audited map of mortgage lending patterns in Milwaukee County.
 
+## Open the local app
+
+The browser workspace now supports address search, separate annual reports, map preparation, saved reports, notes editors, evidence ZIPs, source-change audits and a dated national mortgage benchmark. On Windows, from this repository folder after creating your environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe src\serve.py
+```
+
+Open [http://127.0.0.1:8767/](http://127.0.0.1:8767/). Download missing property/sales snapshots from the app's source controls, search an address, and choose its exact parcel. Keep the terminal open; Ctrl+C stops it. Optional publisher checks use `--check-updates-hours 24` while the server is running. Each computer keeps its own ignored data.
+
+Read [the complete app guide](docs/local-app.md) for setup, map context, notes, update rules and verification. [Release status](docs/release-status.md) distinguishes this usable local release from remaining live-data, review, hosting and research work. Current neighborhood mortgage quotes and a verified real-time transfer feed are not connected.
+
 ## Starting question
 
 How do mortgage application denial rates vary across Milwaukee County?
 
-The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download city property records and explicitly selected 2024, 2025, or 2026 sales, search addresses, and generate reports with sourced history and transparent physical comparison homes. Historical cards preserve mixed/unmapped coverage and include one reviewed D5 excerpt. Comparison cards expose recorded features, differences, sale dates/prices, and selection rules. Automatic sale updates, current mortgage-rate context, and valuation modeling remain later features. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
+The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also download city property records and explicitly selected 2024, 2025, or 2026 sales, search addresses, and generate reports with sourced history and transparent physical comparison homes. Historical cards preserve mixed/unmapped coverage and include one reviewed D5 excerpt. Comparison cards expose recorded features, differences, sale dates/prices, and selection rules. The local app adds explicit/optional periodic publisher checks and a dated Freddie Mac national benchmark. Immediate transfer ingestion, current neighborhood quotes and valuation modeling remain separate work. Read the [product vision](docs/product-vision.md) for the purpose and implementation order.
 
 ## Plan and next session
 
@@ -153,7 +166,7 @@ The first cohort supports one-unit residential parcels with usable physical inpu
 
 Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
 
-Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 123 tests.
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 155 tests.
 
 ## Newer sales periods
 
@@ -222,7 +235,7 @@ the_red_line/
 ├── content/            # reviewed historical text and comparison settings
 ├── src/                # shared rules and executable Python scripts
 ├── tests/              # rules and pipeline checks using synthetic records
-├── templates/          # map sidebar, styles, and tract-table search
+├── templates/          # local app, reports, notes editor, map panel and styles
 ├── docs/               # file walkthrough, methods, audit, and checkpoint
 ├── .editorconfig       # basic formatting defaults
 ├── .gitignore
@@ -241,4 +254,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the lending map, property reports, history cards, and first physical comparison cohort are implemented. The newer sales periods are verified and available separately. Approximate location distances and recorded-fact review are implemented. Evidence packets now preserve the complete audit and accept optional unverified dated notes. Next: review a packet with dated evidence and refine its usefulness before advancing valuation research.
+Project status: the local property-evidence workflow and lending-map baseline are implemented, with source revision audits, optional publisher checks and national weekly rate context. The local suite has 155 tests; Linux and Windows CI passed for the app checkpoint. Native file-picker automation remains uncompleted. See [release status](docs/release-status.md) for the full remaining source-access, review, hosting and research work; the broader product vision is not declared complete.

@@ -14,7 +14,7 @@ The browser automation attachment call also stalled in Chrome. The previous in-a
 
 ## Code-unit results and fixes
 
-The complete suite passes 123 tests across nineteen Python modules. Four optional Node-backed test methods run validation and controller checks without a browser. The new transfer driver runs seven named scenarios covering:
+At the December 25 checkpoint, the suite passed 123 tests across nineteen Python modules. Four optional Node-backed test methods run validation and controller checks without a browser. The new transfer driver runs seven named scenarios covering:
 
 - Malformed JSON, rejected file reads, wrong year and excluded-parcel imports; existing tests also reject another subject.
 - Acceptance of a valid JSON document padded to exactly 2 MiB and rejection one byte above it before reading.
