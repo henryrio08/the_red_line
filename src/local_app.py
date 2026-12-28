@@ -1,0 +1,131 @@
+"""Connect the checked command-line builders to a local browser workflow."""
+
+import base64
+import binascii
+import tempfile
+import uuid
+from pathlib import Path
+from urllib.parse import quote
+
+from build_evidence_packet import build_packet
+from build_notes_editor import build_editor
+from download_properties import DEFAULT_SNAPSHOTS, load_snapshot
+from evidence_packet import read_report, require
+from history_sources import DEFAULT_HISTORY
+from property_lookup import DEFAULT_REPORTS, build_report, search_properties
+from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
+
+
+class LocalApp:
+    """Keep all browser-generated files under one local, ignored output tree."""
+
+    def __init__(self, reports_dir=DEFAULT_REPORTS, snapshot_dir=DEFAULT_SNAPSHOTS, history_dir=DEFAULT_HISTORY):
+        self.reports = Path(reports_dir).resolve()
+        self.snapshots = Path(snapshot_dir)
+        self.history = Path(history_dir)
+        self.output = self.reports / 'app'
+
+    def url(self, path):
+        """Return an encoded browser link without exposing a filesystem path."""
+        return '/files/' + quote(Path(path).resolve().relative_to(self.reports).as_posix(), safe='/')
+
+    def file_path(self, relative):
+        """Resolve only regular generated app files; reject traversal and symlink escapes."""
+        require(isinstance(relative, str) and relative and '\\' not in relative, 'Invalid generated-file path')
+        parts = relative.split('/')
+        require(all(part and not part.startswith('.') for part in parts), 'Invalid generated-file path')
+        path = (self.reports / relative).resolve()
+        require(path.is_relative_to(self.output) and path.is_file(), 'Generated app file not found')
+        return path
+
+    def data_status(self):
+        """Report verified local coverage without downloading or silently refreshing it."""
+        datasets = []
+        for name in SOURCES:
+            try:
+                _, metadata = load_snapshot(name, self.snapshots)
+                datasets.append({'dataset': name, 'state': 'ready', 'row_count': metadata['row_count'],
+                                 'snapshot_id': metadata['snapshot_id'],
+                                 'source_modified': metadata['resource_last_modified'],
+                                 'retrieved_at_utc': metadata['retrieved_at_utc'],
+                                 'coverage': metadata.get('sales_period_profile')})
+            except FileNotFoundError:
+                datasets.append({'dataset': name, 'state': 'missing'})
+            except (OSError, ValueError, KeyError) as error:
+                datasets.append({'dataset': name, 'state': 'invalid', 'error': str(error)})
+        return {'datasets': datasets, 'sales_years': list(SUPPORTED_SALES_YEARS),
+                'coverage': 'City of Milwaukee property records; the lending map covers Milwaukee County.'}
+
+    def search(self, query):
+        """Keep ambiguous address matches visible and bounded; never pick a home automatically."""
+        require(isinstance(query, str) and len(query) <= 200, 'Use an address search of 3–200 characters')
+        properties, metadata = load_snapshot('mprop', self.snapshots)
+        matches, count = search_properties(properties, query, limit=20)
+        return {'matches': matches, 'total': count, 'retrieved_at_utc': metadata['retrieved_at_utc']}
+
+    def create_report(self, payload):
+        """Publish a new complete report pair while retaining every earlier app report."""
+        require(set(payload) == {'taxkey', 'sales_year'}, 'Select a parcel and sales year')
+        require(isinstance(payload['taxkey'], str), 'Select a parcel taxkey')
+        require(type(payload['sales_year']) is int and payload['sales_year'] in SUPPORTED_SALES_YEARS,
+                'Select a supported sales year')
+        key, year = normalize_taxkey(payload['taxkey']), payload['sales_year']
+        parent = self.output / 'reports'
+        parent.mkdir(parents=True, exist_ok=True)
+        destination = parent / uuid.uuid4().hex
+        with tempfile.TemporaryDirectory(prefix='.report-', dir=parent) as directory:
+            staged = Path(directory) / 'complete'
+            _, audit = build_report(key, self.snapshots, staged, self.history, sales_year=year)
+            report, _ = read_report(audit)
+            staged.rename(destination)
+        audit = destination / audit.name
+        return {'report': audit.relative_to(self.reports).as_posix(),
+                'report_url': self.url(audit.with_suffix('.html')), 'audit_url': self.url(audit),
+                'subject_taxkey': key, 'sales_year': year, 'address': site_address(report['property']),
+                'generated_at_utc': report['generated_at_utc']}
+
+    def checked_report(self, relative):
+        """Accept only frozen original report pairs generated through this app."""
+        path = self.file_path(relative)
+        require(path.is_relative_to(self.output / 'reports') and path.suffix == '.json',
+                'Select an app-generated report audit')
+        read_report(path)
+        return path
+
+    def requested(self, payload):
+        """Validate the optional subset's shape before the shared selection rules run."""
+        requested = payload.get('comparison_taxkeys')
+        require(requested is None or (isinstance(requested, list) and len(requested) <= 6
+                and all(isinstance(key, str) for key in requested)), 'Select displayed comparison taxkeys')
+        return requested
+
+    def create_editor(self, payload):
+        """Build the existing offline notes editor with matching frozen report context."""
+        require(set(payload) <= {'report', 'comparison_taxkeys'} and 'report' in payload, 'Select a report')
+        path = self.checked_report(payload['report'])
+        editor = build_editor(path, self.output / 'editors', requested=self.requested(payload))
+        return {'editor_url': self.url(editor)}
+
+    def create_packet(self, payload):
+        """Validate optional notes and preserve their uploaded bytes in the existing packet."""
+        require(set(payload) <= {'report', 'comparison_taxkeys', 'notes_base64'} and 'report' in payload,
+                'Select a report and optional notes')
+        path = self.checked_report(payload['report'])
+        requested = self.requested(payload)
+        encoded = payload.get('notes_base64')
+        raw = None
+        if encoded is not None:
+            require(isinstance(encoded, str) and len(encoded) <= 2796204, 'Notes must be at most 2 MiB')
+            try:
+                raw = base64.b64decode(encoded, validate=True)
+            except (ValueError, binascii.Error) as error:
+                raise ValueError('Notes file could not be decoded') from error
+            require(len(raw) <= 2 * 1024 * 1024, 'Notes must be at most 2 MiB')
+        self.output.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='.incoming-', dir=self.output) as directory:
+            notes = None
+            if raw is not None:
+                notes = Path(directory) / 'notes.json'
+                notes.write_bytes(raw)
+            summary, archive = build_packet(path, self.output / 'packets', requested=requested, notes_path=notes)
+        return {'packet_url': self.url(summary), 'zip_url': self.url(archive), 'notes_included': raw is not None}

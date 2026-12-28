@@ -1,0 +1,119 @@
+"""Exercise the local browser service with invented files and the real exporters."""
+
+import base64
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import unquote
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+from local_app import LocalApp
+from property_sources import PROPERTY_FIELDS
+from test_evidence_packet import SUBJECT, OTHER, fixture_report, notes_example
+from test_property_lookup import property_row, write_csv
+
+
+class LocalAppTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.app = LocalApp(self.root/'reports', self.root/'snapshots', self.root/'history')
+        original = self.app.output/'reports'/'original'
+        original.mkdir(parents=True)
+        self.report = fixture_report(original)
+        self.relative = self.report.relative_to(self.app.reports).as_posix()
+
+    def path_from_url(self, url):
+        return self.app.file_path(unquote(url.removeprefix('/files/')))
+
+    def test_search_keeps_ambiguous_matches_and_retrieval_date(self):
+        path = self.root/'properties.csv'
+        write_csv(path, PROPERTY_FIELDS, [property_row(), property_row(OTHER)])
+        with patch('local_app.load_snapshot', return_value=(path, {'retrieved_at_utc':'2026-12-28T00:00:00Z'})):
+            result = self.app.search('N EXAMPLE')
+            self.assertEqual(result['total'], 2)
+            self.assertEqual([row['taxkey'] for row in result['matches']], [SUBJECT, OTHER])
+            self.assertIn('2026-12-28', result['retrieved_at_utc'])
+            with self.assertRaises(ValueError): self.app.search('a')
+
+    def test_new_reports_keep_old_pairs_and_failed_builds_leave_no_partial_report(self):
+        before = self.report.read_bytes()
+        def build(key, snapshots, staged, history, sales_year):
+            staged.mkdir(parents=True)
+            with tempfile.TemporaryDirectory(dir=self.root) as fixture:
+                original = fixture_report(Path(fixture))
+                for source in (original, original.with_suffix('.html')):
+                    (staged/source.name).write_bytes(source.read_bytes())
+                return staged/original.with_suffix('.html').name, staged/original.name
+        with patch('local_app.build_report', side_effect=build):
+            first = self.app.create_report({'taxkey':SUBJECT, 'sales_year':2026})
+            second = self.app.create_report({'taxkey':SUBJECT, 'sales_year':2026})
+        self.assertNotEqual(first['report'], second['report'])
+        self.assertTrue(self.path_from_url(first['report_url']).is_file())
+        self.assertEqual(self.report.read_bytes(), before)
+        files = set(self.app.output.rglob('*'))
+        with patch('local_app.build_report', side_effect=ValueError('invented invalid source')):
+            with self.assertRaises(ValueError): self.app.create_report({'taxkey':SUBJECT, 'sales_year':2026})
+        self.assertEqual(set(self.app.output.rglob('*')), files)
+        for payload in ({'taxkey':SUBJECT,'sales_year':True}, {'taxkey':SUBJECT,'sales_year':2099},
+                        {'taxkey':SUBJECT,'sales_year':2026,'extra':'unexpected'}):
+            with self.assertRaises(ValueError): self.app.create_report(payload)
+
+    def test_real_editor_and_packet_preserve_notes_bytes_and_original_files(self):
+        before = self.report.read_bytes()
+        editor = self.app.create_editor({'report':self.relative, 'comparison_taxkeys':[OTHER]})
+        self.assertIn('notes_editor.html', editor['editor_url'])
+        self.assertIn(SUBJECT, self.path_from_url(editor['editor_url']).read_text())
+        notes = notes_example(); notes['purpose'] = 'Invented Unicode notes 😀'
+        raw = b'\xef\xbb\xbf'+json.dumps(notes, ensure_ascii=False, indent=2).encode('utf-8')+b'\r\n'
+        result = self.app.create_packet({'report':self.relative, 'comparison_taxkeys':[OTHER],
+                                        'notes_base64':base64.b64encode(raw).decode('ascii')})
+        with zipfile.ZipFile(self.path_from_url(result['zip_url'])) as archive:
+            self.assertEqual(archive.read('user_notes.json'), raw)
+            self.assertEqual(archive.read(self.report.name), before)
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertEqual(manifest['included_comparison_taxkeys'], [OTHER])
+        self.assertEqual(self.report.read_bytes(), before)
+        self.assertTrue(result['notes_included'])
+        self.assertFalse(any(path.name.startswith('.incoming-') for path in self.app.output.iterdir()))
+
+    def test_wrong_notes_and_subsets_preserve_all_previous_outputs(self):
+        initial = self.app.create_packet({'report':self.relative})
+        before = self.path_from_url(initial['zip_url']).read_bytes()
+        wrong = {**notes_example(), 'subject_taxkey':'9999999999'}
+        for extra in ({'notes_base64':base64.b64encode(json.dumps(wrong).encode()).decode()},
+                      {'notes_base64':'!bad-base64!'}, {'notes_base64':'a'*2796205},
+                      {'comparison_taxkeys':OTHER}, {'comparison_taxkeys':['9999999999']}):
+            with self.assertRaises(ValueError): self.app.create_packet({'report':self.relative, **extra})
+        self.assertEqual(self.path_from_url(initial['zip_url']).read_bytes(), before)
+        self.assertEqual(len(list((self.app.output/'packets').iterdir())), 1)
+
+    def test_file_routes_reject_traversal_hidden_files_and_symlink_escapes(self):
+        secret = self.root/'outside.json'; secret.write_text('private test text')
+        (self.app.output/'outside.json').symlink_to(secret)
+        for relative in ('../outside.json', '/outside.json', 'app/.hidden', 'app/outside.json',
+                         'app/reports/../../outside.json', 'app\\outside.json'):
+            with self.assertRaises(ValueError): self.app.file_path(relative)
+        for relative in ('app/outside.json', 'app/reports/original/packet.html'):
+            with self.assertRaises(ValueError): self.app.checked_report(relative)
+
+    def test_data_status_distinguishes_missing_corrupt_and_ready_without_refresh(self):
+        def load(name, unused):
+            if name == 'mprop': return self.root/'unused', {'row_count':2,'snapshot_id':'invented',
+                'resource_last_modified':'2026-12-01','retrieved_at_utc':'2026-12-28T00:00:00Z'}
+            if name == 'sales_2024': raise ValueError('invented checksum mismatch')
+            raise FileNotFoundError('missing test snapshot')
+        with patch('local_app.load_snapshot', side_effect=load):
+            result = self.app.data_status()
+        states = {item['dataset']:item['state'] for item in result['datasets']}
+        self.assertEqual(states, {'mprop':'ready','sales_2024':'invalid','sales_2025':'missing','sales_2026':'missing'})
+
+
+if __name__ == '__main__':
+    unittest.main()
