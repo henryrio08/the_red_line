@@ -62,6 +62,11 @@ class AppHandler(BaseHTTPRequestHandler):
                 self.send_json(200, {**data, 'automatic_updates':worker.status if worker else {'enabled':False}})
             elif route == '/api/reports':
                 self.send_json(200, self.server.app.library())
+            elif route == '/api/transfers':
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if set(query) - {'q'} or ('q' in query and len(query['q']) != 1):
+                    raise ValueError('Enter one transfer address or parcel search')
+                self.send_json(200, self.server.app.transfer_watch(query.get('q', [''])[0]))
             elif route == '/api/search':
                 query = parse_qs(parsed.query)
                 if set(query) != {'q'} or len(query['q']) != 1:

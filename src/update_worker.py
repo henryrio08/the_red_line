@@ -25,8 +25,9 @@ class UpdateWorker:
             cached = None
         published = read_resource(name)
         cutoff_advanced = cached is not None and any(
-            date.fromisoformat(row['sale_date']) <= datetime.now(timezone.utc).date()
-            for row in cached.get('sales_period_profile', {}).get('future_dated_rows', []))
+            date.fromisoformat(row[field]) <= datetime.now(timezone.utc).date()
+            for profile, field in (('sales_period_profile','sale_date'),('conveyance_profile','source_calendar_date'))
+            for row in cached.get(profile, {}).get('future_dated_rows', []))
         if cached is not None and published['resource_last_modified'] == cached['resource_last_modified'] and not cutoff_advanced:
             return {'dataset':name,'state':'catalog_unchanged','source_modified':published['resource_last_modified'],
                     'note':'Catalog timestamp unchanged; source rows were not downloaded again.'}
@@ -37,7 +38,7 @@ class UpdateWorker:
         """Check each supported active source independently and record partial failures."""
         self.status = {**self.status,'state':'checking'}
         results = []
-        for name in ('mprop','sales_2026','national_benchmark'):
+        for name in ('mprop','conveyances','sales_2026','national_benchmark'):
             if self.stop.is_set():
                 break
             try:

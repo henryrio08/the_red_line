@@ -101,6 +101,18 @@ class ServerTests(unittest.TestCase):
         handler.do_GET()
         self.assertEqual(handler.send_json.call_args.args[1]['automatic_updates']['state'], 'partial')
 
+    def test_transfer_search_allows_empty_filters_and_rejects_ambiguous_queries(self):
+        for path, query in [('/api/transfers',''),('/api/transfers?q=',''),('/api/transfers?q=W%20EXAMPLE','W EXAMPLE')]:
+            handler = self.handler(path)
+            handler.server.app.transfer_watch.return_value = {'state':'missing'}
+            handler.do_GET()
+            handler.server.app.transfer_watch.assert_called_once_with(query)
+            handler.send_json.assert_called_once_with(200,{'state':'missing'})
+        for path in ('/api/transfers?q=one&q=two','/api/transfers?extra=one'):
+            handler = self.handler(path); handler.do_GET()
+            self.assertEqual(handler.send_json.call_args.args[0],400)
+            self.assertEqual(handler.server.app.mock_calls,[])
+
 
 if __name__ == '__main__':
     unittest.main()

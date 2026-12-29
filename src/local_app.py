@@ -2,7 +2,7 @@
 
 import base64
 import binascii
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import tempfile
 import uuid
 from pathlib import Path
@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from build_evidence_packet import build_packet
 from build_notes_editor import build_editor
+from conveyances import watch_rows
 from download_properties import DEFAULT_SNAPSHOTS, download, load_snapshot
 from evidence_packet import read_report, require
 from history_sources import DEFAULT_HISTORY, download_archive
@@ -58,7 +59,8 @@ class LocalApp:
                                  'snapshot_id': metadata['snapshot_id'],
                                  'source_modified': metadata['resource_last_modified'],
                                  'retrieved_at_utc': metadata['retrieved_at_utc'],
-                                 'coverage': metadata.get('sales_period_profile')})
+                                 'coverage': metadata.get('sales_period_profile'),
+                                 'conveyance_profile': metadata.get('conveyance_profile')})
             except FileNotFoundError:
                 datasets.append({'dataset': name, 'state': 'missing'})
             except (OSError, ValueError, KeyError) as error:
@@ -66,6 +68,25 @@ class LocalApp:
         return {'datasets': datasets, 'sales_years': list(SUPPORTED_SALES_YEARS), 'national_rates':self.rates_status(),
                 'historical_rates':self.local_rates_status(),
                 'coverage': 'City of Milwaukee property records; the lending map covers Milwaukee County.'}
+
+    def transfer_watch(self, query=''):
+        """Read a bounded transfer view from one verified frozen acquisition, without network work."""
+        require(isinstance(query, str) and len(query) <= 100, 'Use a transfer search of up to 100 characters')
+        try:
+            path, metadata = load_snapshot('conveyances', self.snapshots)
+            cutoff = date.fromisoformat(metadata['retrieved_at_utc'][:10])
+            rows, count = watch_rows(path, cutoff, query)
+            age = (datetime.now(timezone.utc).date() - cutoff).days
+            return {'state':'ready', 'rows':rows, 'matching_count':count, 'limit':20,
+                    'snapshot_id':metadata['snapshot_id'], 'csv_sha256':metadata['csv_sha256'],
+                    'source_modified':metadata['resource_last_modified'],
+                    'retrieved_at_utc':metadata['retrieved_at_utc'], 'saved_age_days':age,
+                    'older_than_two_days':age > 2, 'catalog_url':metadata['catalog_url'],
+                    'profile':metadata['conveyance_profile']}
+        except FileNotFoundError:
+            return {'state':'missing'}
+        except (OSError, ValueError, KeyError) as error:
+            return {'state':'invalid', 'error':str(error)}
 
     def search(self, query):
         """Keep ambiguous address matches visible and bounded; never pick a home automatically."""
@@ -154,6 +175,8 @@ class LocalApp:
                       'timing_note':'First local acquisition; rows are not identified as sales that occurred today.'}
         else:
             result = compare_snapshots(name, before['snapshot_id'], after['snapshot_id'], self.snapshots)
+        if name == 'conveyances':
+            result['conveyance_profile'] = after['conveyance_profile']
         audit = save_changes(result, self.output/'updates')
         return {'dataset':name, 'snapshot_id':after['snapshot_id'], 'counts':result['counts'],
                 'audit_url':self.url(audit), 'timing_note':result['timing_note']}

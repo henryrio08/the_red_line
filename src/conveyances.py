@@ -43,7 +43,7 @@ def read_conveyances(path, cutoff):
             rows.append({'taxkey':key, 'address':site_address(raw), 'raw_date':raw['CONVEY_DATE'],
                          'raw_type':raw['CONVEY_TYPE'], 'date_status':state,
                          'source_calendar_date':parsed.isoformat() if parsed else None,
-                         'conveyance_month':parsed.strftime('%Y-%m') if parsed else None})
+                         'conveyance_month':parsed.isoformat()[:7] if parsed else None})
     return rows
 
 

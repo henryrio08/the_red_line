@@ -50,7 +50,7 @@ async function showData(announceReady = true) {
   ui('datasets').replaceChildren();
   for (const source of data.datasets) {
     const card = document.createElement('article'); card.className = 'dataset';
-    paragraph(card, source.dataset === 'mprop' ? 'Property records' : source.dataset.replace('sales_', '') + ' sales', 'h3');
+    paragraph(card, source.dataset === 'mprop' ? 'Property records' : source.dataset === 'conveyances' ? 'Latest transfers' : source.dataset.replace('sales_', '') + ' sales', 'h3');
     const badge = paragraph(card, source.state, 'span'); badge.className = 'badge '+source.state;
     if (source.state === 'ready') {
       paragraph(card, source.row_count.toLocaleString()+' source rows');
@@ -60,6 +60,7 @@ async function showData(announceReady = true) {
         paragraph(card, 'Latest accepted sale: '+(source.coverage.latest_nonfuture_sale_date || 'None'));
         if (source.coverage.future_dated_rows.length) paragraph(card, source.coverage.future_dated_rows.length+' future-dated row(s) excluded from reports.');
       }
+      if (source.conveyance_profile) paragraph(card, 'Latest accepted transfer month: '+(source.conveyance_profile.latest_accepted_month || 'None'));
     } else paragraph(card, source.error || 'Download this snapshot before using it.');
     ui('datasets').append(card);
   }
@@ -98,7 +99,30 @@ async function showData(announceReady = true) {
     row.append(button); ui('report-library').append(row);
   }
   if (library.unavailable) paragraph(ui('report-library'), `${library.unavailable} recent report(s) could not be verified. Build a new report from checked data.`);
+  await showTransfers();
   if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
+}
+
+async function showTransfers() {
+  const data = await request('/api/transfers?q='+encodeURIComponent(ui('transfer-query').value));
+  const overview = ui('transfer-overview'); overview.replaceChildren();
+  ui('transfer-rows').replaceChildren(); ui('transfer-count').textContent = '';
+  ui('transfer-table-area').hidden = data.state !== 'ready';
+  if (data.state !== 'ready') {
+    paragraph(overview, data.error || 'No saved transfer source yet. Refresh to acquire the first checked baseline.');
+    return;
+  }
+  const profile = data.profile, counts = profile.date_counts;
+  paragraph(overview, 'Latest accepted source month: '+(profile.latest_accepted_month || 'None'), 'h3');
+  paragraph(overview, `Source modified: ${data.source_modified} · Retrieved (UTC): ${data.retrieved_at_utc}`);
+  paragraph(overview, `${profile.row_count.toLocaleString()} parcels checked. ${counts.accepted.toLocaleString()} dated observations; ${counts.missing.toLocaleString()} missing, ${counts.invalid.toLocaleString()} invalid and ${counts.future.toLocaleString()} future-dated. Cutoff: ${profile.cutoff_date} (UTC).`);
+  if (data.older_than_two_days) paragraph(overview, 'This saved acquisition is more than two days old. Refresh before using it as recent context.');
+  ui('transfer-count').textContent = `${data.matching_count.toLocaleString()} matching dated observations; showing ${data.rows.length}, newest months first. Same-month rows are ordered by parcel, not transaction day.`;
+  for (const row of data.rows) {
+    const tr = document.createElement('tr');
+    for (const value of [row.conveyance_month,row.address || 'Not supplied',row.taxkey,row.raw_type || 'Not supplied']) paragraph(tr,value,'td');
+    ui('transfer-rows').append(tr);
+  }
 }
 
 function renderLocalRates() {
@@ -163,6 +187,20 @@ async function notesBytes(file) {
 if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes};
 
 if (typeof document !== 'undefined') {
+  ui('transfer-form').addEventListener('submit', event => {
+    event.preventDefault();
+    work('Filtering the saved transfer snapshot…', async () => {
+      await showTransfers(); announce('Saved transfer observations filtered. No publisher download was requested.');
+    });
+  });
+  ui('refresh-transfers').addEventListener('click', () => work('Downloading and verifying the official transfer source…', async () => {
+    const result = await request('/api/refresh', {dataset:'conveyances'});
+    ui('transfer-result').replaceChildren();
+    paragraph(ui('transfer-result'), result.counts ? `${result.counts.added} added parcels, ${result.counts.removed} removed parcels and ${result.counts.changed} revised source observations. These are not verified new sales.` : 'First checked baseline saved. Existing observations are not new-sale alerts.');
+    link(ui('transfer-result'), 'Read transfer change audit', result.audit_url);
+    await showData(false);
+    announce('Transfer source checked. Earlier snapshots and property reports are preserved.');
+  }));
   ui('search-form').addEventListener('submit', event => {
     event.preventDefault();
     work('Searching verified local property records…', async () => {

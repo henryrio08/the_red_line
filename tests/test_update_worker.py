@@ -38,10 +38,10 @@ class UpdateWorkerTests(unittest.TestCase):
 
     def test_one_failed_source_does_not_hide_other_checks_or_replace_data(self):
         worker = self.worker()
-        with patch.object(worker,'check_dataset',side_effect=[ValueError('invented failure'),{'dataset':'sales_2026','state':'catalog_unchanged'}]):
+        with patch.object(worker,'check_dataset',side_effect=[ValueError('invented failure'),{'dataset':'conveyances','state':'catalog_unchanged'},{'dataset':'sales_2026','state':'catalog_unchanged'}]):
             status = worker.run_once()
         self.assertEqual(status['state'],'partial')
-        self.assertEqual([item['state'] for item in status['results']],['error','catalog_unchanged','checked'])
+        self.assertEqual([item['state'] for item in status['results']],['error','catalog_unchanged','catalog_unchanged','checked'])
         self.assertIn('invented failure',status['results'][0]['error'])
         worker.app.refresh.assert_not_called()
         worker.app.refresh_rates.assert_called_once_with({})
@@ -65,6 +65,15 @@ class UpdateWorkerTests(unittest.TestCase):
     def test_intervals_are_bounded_and_do_not_accept_booleans(self):
         for value in (0,-1,169,True,1.5):
             with self.assertRaises(ValueError): UpdateWorker(Mock(),Lock(),value)
+
+    def test_future_transfers_trigger_a_new_frozen_cutoff_when_their_date_arrives(self):
+        worker = self.worker()
+        cached = {'resource_last_modified':'same','conveyance_profile':{'future_dated_rows':[{'source_calendar_date':'2026-01-01'}]}}
+        with patch('update_worker.load_snapshot',return_value=(Path('unused'),cached)), \
+             patch('update_worker.read_resource',return_value={'resource_last_modified':'same'}):
+            result = worker.check_dataset('conveyances')
+        self.assertEqual(result['state'],'downloaded')
+        worker.app.refresh.assert_called_once_with({'dataset':'conveyances'})
 
 
 if __name__ == '__main__': unittest.main()

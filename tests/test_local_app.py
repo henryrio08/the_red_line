@@ -209,6 +209,30 @@ class LocalAppTests(unittest.TestCase):
         self.assertEqual(self.app.local_rates_status()['state'],'invalid')
         with self.assertRaises(ValueError):self.app.build_historical_rates({'year':2026})
 
+    def test_transfer_watch_is_bounded_dated_and_does_not_download_on_read(self):
+        from test_conveyances import TransferAPI, transfer
+        self.assertEqual(self.app.transfer_watch(),{'state':'missing'})
+        api = TransferAPI()
+        api.rows = [transfer(i+1,f'{i:010d}',when='2026-01-01') for i in range(23)]
+        api.rows.append(transfer(24,'9999999999',when='2099-12-30'))
+        def acquire(name,root,refresh):return download(name,root,refresh,fetch=api,page_size=50)
+        with patch('local_app.download',side_effect=acquire):
+            baseline = self.app.refresh({'dataset':'conveyances'})
+        audit = json.loads(self.path_from_url(baseline['audit_url']).read_bytes())
+        self.assertIsNone(audit['counts'])
+        self.assertEqual(audit['conveyance_profile']['date_counts']['future'],1)
+        with patch('local_app.download') as network:
+            result = self.app.transfer_watch()
+            self.assertEqual(result['matching_count'],23)
+            self.assertEqual(len(result['rows']),20)
+            self.assertEqual(result['rows'][0]['conveyance_month'],'2026-01')
+            self.assertEqual(self.app.transfer_watch('0000000007')['matching_count'],1)
+            network.assert_not_called()
+        with self.assertRaises(ValueError):self.app.transfer_watch('a'*101)
+        path = self.app.snapshots/'conveyances'/result['snapshot_id']/'records.csv'
+        path.write_bytes(path.read_bytes()+b'corruption')
+        self.assertEqual(self.app.transfer_watch()['state'],'invalid')
+
 
 if __name__ == '__main__':
     unittest.main()
