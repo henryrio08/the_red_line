@@ -22,10 +22,18 @@ SALES_FIELDS = (
 )
 NEWER_SALES_FIELDS = tuple("SoldasVacantFlag" if field == "SoldAsVacantLand" else field for field in SALES_FIELDS)
 SUPPORTED_SALES_YEARS = (2024, 2025, 2026)
+CONVEYANCE_FIELDS = (
+    "_id", "TAXKEY", "HOUSE_NR_LO", "HOUSE_NR_HI", "HOUSE_NR_SFX", "SDIR", "STREET", "STTYPE",
+    "CONVEY_DATE", "CONVEY_TYPE",
+)
 SOURCES = {
     "mprop": {
         "package": "mprop", "resource_id": "0a2c7f31-cd15-4151-8222-09dd57d5f16d",
         "fields": PROPERTY_FIELDS, "taxkey_field": "TAXKEY", "frequency": "Daily (catalog label)",
+    },
+    "conveyances": {
+        "package": "mprop", "resource_id": "0a2c7f31-cd15-4151-8222-09dd57d5f16d",
+        "fields": CONVEYANCE_FIELDS, "taxkey_field": "TAXKEY", "frequency": "Daily (catalog label)",
     },
     "sales_2024": {
         "package": "property-sales-data", "resource_id": "01651dab-2be7-40c6-a9d6-31254fe02e29",

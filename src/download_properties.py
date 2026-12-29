@@ -12,6 +12,7 @@ from pathlib import Path
 from hmda import PROJECT_ROOT, file_sha256, write_json
 from property_sources import SOURCES, fetch_action, normalize_taxkey, read_resource
 from sales_periods import profile_sales
+from conveyances import profile_conveyances
 
 
 DEFAULT_SNAPSHOTS = PROJECT_ROOT / "data/raw/property_snapshots"
@@ -80,6 +81,10 @@ def load_snapshot(name, root=DEFAULT_SNAPSHOTS, snapshot_id=None):
             raise ValueError("Sales coverage does not match its snapshot audit")
         metadata = {**metadata, "sales_period_profile": period,
                     "sales_period_profile_origin": "stored snapshot audit" if stored is not None else "computed from verified legacy CSV"}
+    if name == 'conveyances':
+        profile = profile_conveyances(csv_path, date.fromisoformat(metadata['retrieved_at_utc'][:10]))
+        if metadata.get('conveyance_profile') != profile:
+            raise ValueError('Transfer coverage does not match its snapshot audit')
     return csv_path, metadata
 
 
@@ -145,6 +150,9 @@ def download(name, root=DEFAULT_SNAPSHOTS, refresh=False, fetch=fetch_action, pa
         if definition.get("sales_year") is not None:
             metadata["sales_period_profile"] = profile_sales(csv_path, definition["sales_year"],
                 date.fromisoformat(metadata["retrieved_at_utc"][:10]))
+        if name == 'conveyances':
+            metadata['conveyance_profile'] = profile_conveyances(csv_path,
+                date.fromisoformat(metadata['retrieved_at_utc'][:10]))
         write_json(snapshot / "metadata.json", metadata)
         snapshot.rename(directory / snapshot_id)
         write_json(temporary / "latest.json", {"snapshot_id": snapshot_id})

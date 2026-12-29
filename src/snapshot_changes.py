@@ -34,7 +34,7 @@ def compare_snapshots(dataset, before_id, after_id, root=DEFAULT_SNAPSHOTS):
     after_path, after = load_snapshot(dataset, root, after_id)
     if before['snapshot_id'] > after['snapshot_id']:
         raise ValueError('The before snapshot must precede the after snapshot')
-    key_field = 'TAXKEY' if dataset == 'mprop' else '_id'
+    key_field = 'TAXKEY' if dataset in {'mprop','conveyances'} else '_id'
     left, right = indexed_rows(before_path, key_field), indexed_rows(after_path, key_field)
     fields = [field for field in SOURCES[dataset]['fields'] if field != '_id']
     added = [{'key':key,'record':right[key]} for key in sorted(right.keys()-left.keys())]
@@ -52,7 +52,7 @@ def compare_snapshots(dataset, before_id, after_id, root=DEFAULT_SNAPSHOTS):
             'after':{field:after[field] for field in identity_fields},
             'counts':{'added':len(added),'removed':len(removed),'changed':len(changed),'unchanged':unchanged},
             'added':added,'removed':removed,'changed':changed,
-            'interpretation':('Property revisions match exact parcel taxkeys; API row renumbering is ignored.' if dataset == 'mprop' else
+            'interpretation':('Parcel revisions match exact taxkeys; API row renumbering is ignored. Transfer-field revisions may be corrections and are not verified new transactions.' if key_field == 'TAXKEY' else
                 'Sales revisions match API row IDs within this annual resource. IDs may be reassigned when the publisher replaces a file; these are source-row differences, not verified transaction identities.'),
             'timing_note':'New to a retrieved snapshot does not mean sold today. Event dates, source modification dates and retrieval times remain separate. No prior reports are updated.'}
 

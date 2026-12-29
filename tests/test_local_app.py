@@ -120,7 +120,7 @@ class LocalAppTests(unittest.TestCase):
         with patch('local_app.load_snapshot', side_effect=load):
             result = self.app.data_status()
         states = {item['dataset']:item['state'] for item in result['datasets']}
-        self.assertEqual(states, {'mprop':'ready','sales_2024':'invalid','sales_2025':'missing','sales_2026':'missing'})
+        self.assertEqual(states, {'mprop':'ready','conveyances':'missing','sales_2024':'invalid','sales_2025':'missing','sales_2026':'missing'})
 
     def test_refresh_audits_changes_and_failed_acquisition_preserves_prior_state(self):
         api = FakeAPI()
