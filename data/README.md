@@ -126,3 +126,8 @@ Save downloaded JSON under ignored `data/raw/evidence_notes/` and explicitly pas
 ## Daily latest-conveyance selection
 
 `src/download_properties.py conveyances` requests only parcel/address/date/type fields from the pinned City MPROP resource. It saves a separate immutable cache under ignored `raw/property_snapshots/conveyances/`, leaving the existing property-facts schema intact. Owner/mailing fields and transfer fees are omitted. The frozen profile partitions missing, unsupported and future dates, retains raw codes and displays accepted months only. No price, confirmed market-sale status or complete event history is inferred. [The transfer guide](../docs/live-transfers.md) records source terms, date precision, Windows commands and reference counts. App refresh/change audits remain under ignored `reports/app/updates/`.
+
+
+## Public state-price XML imports
+
+The original DOR public XML export stays at the input location you choose, outside Git. It can contain party/mailing/financing data; the importer copies none of those fields. Default owner-free selected snapshots and checksum pointers live under ignored `reports/app/state_sales/`, alongside other local app outputs. Each records the exact input hash/size, import time, declared selection, both source dates, raw price/value states, complete parcel scope and review codes. Each new import is a separate selection, not a merge or a new-event alert. Read [the source contract and Windows import steps](../docs/retr-prices.md).

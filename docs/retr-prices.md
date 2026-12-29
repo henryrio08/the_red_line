@@ -29,7 +29,7 @@ The source file is read with a 20 MiB limit and is not modified or copied. Selec
 
 ## Price, scope and review rules
 
-`Fee/SalePrice` is the reported whole-return sale price. `Fee/EstimatedValue` is retained separately. Missing, explicit zero, positive and unsupported amounts remain distinct. No assessed value, estimated value or transfer fee fills a missing price. Decimal strings preserve cents without binary floating-point rounding.
+`Fee/SalePrice` is the reported whole-return sale price. `Fee/EstimatedValue` is retained separately by its XML name; the checked detail labels this amount **Value subject to fee**, not a fair-value appraisal. Missing, explicit zero, positive and unsupported amounts remain distinct. No assessed value, estimated value or transfer fee fills a missing price. Decimal strings preserve cents without binary floating-point rounding.
 
 Complete parcel lists stay nested under their return. A $500,000 return with two parcels remains one whole-return amount; it does not become two $500,000 parcel sales or two invented $250,000 allocations. DOR county code `40` and municipality code `251` identify the observed Milwaukee City scope. County code 40 is not Census FIPS 55079. Other municipalities and raw identifiers remain in a multi-parcel return, but only checked city taxkeys are matched locally.
 

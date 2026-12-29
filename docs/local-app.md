@@ -1,6 +1,6 @@
 # Run the local property-evidence app
 
-Updated December 28, 2026. The local app connects address search, frozen property/history/comparison reports, map preparation, notes editors, evidence ZIPs, source changes and a dated national mortgage benchmark plus a separate historical local-rate view. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
+Updated December 29, 2026. The local app connects address search, frozen property/history/comparison reports, map preparation, notes editors, evidence ZIPs, source changes and a dated national mortgage benchmark plus a separate historical local-rate view. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
 
 ## Windows start
 
@@ -58,13 +58,13 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 173 tests across twenty-six modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 184 tests across twenty-seven modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 
 ## What the full product still needs
 
-This is a usable local release, not completion of every longer-term product goal. Complete priced-transfer ingestion with verified instrument identities, current comparable neighborhood mortgage quotes, broader reviewed local histories, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
+This is a usable local release, not completion of every longer-term product goal. Automatic priced-transfer acquisition and verified amendment identities, current comparable neighborhood mortgage quotes, broader reviewed local histories, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
 
 The opt-in 24-hour mode was also started for a real check: both pinned city catalogs were checked and the national benchmark was retrieved successfully; the UI displayed the completed UTC check time. A long-running 24-hour wait was not used as a test. The final expanded page, including saved-report and periodic-mode sections, had no horizontal overflow at 390 pixels and no captured console warnings/errors.
 
@@ -81,3 +81,10 @@ With the 2024 HMDA raw CSV present, choose `Build 2024 local-rate summary`. This
 Choose **Refresh transfer source** to acquire the latest-per-parcel conveyance selection and its change audit. The first acquisition is a baseline; later parcel/date/type changes are source observations, potentially corrections. Filter locally by address or parcel digits; at most twenty accepted observations display, ordered by month then parcel. No-match filters clear previous rows. Raw method codes stay unclassified, and prices are not supplied. Future/missing/unsupported dates remain counted but excluded from the table. A saved acquisition older than two days gets a cache-age notice; that is not a measured publication lag.
 
 The daily source label does not guarantee immediate or complete sales publication. The official dictionary documents month precision, so full API dates are not shown as confirmed transaction days. This watch never changes priced comparison cohorts or frozen packets. The optional worker now checks this source too. Read [the transfer method and verification](live-transfers.md); each computer needs its own ignored acquisition.
+
+
+## Manually imported state prices
+
+**Recent reported sale prices** reads selected public DOR XML reports imported with `src/import_retr.py`. Filter by document, address or parcel digits, then choose **Read imported prices**. The view shows both source dates, whole-return amounts, all parcels and raw method/review codes. Price states and declared scope are explicit; import time is not represented as download/publication time. Missing/corrupt data and empty matches clear the old table. The owner-free full selected audit is linked when stored within app outputs. The app never accepts the state agreement for you, imports a browser-supplied filesystem path or downloads state records in the periodic worker.
+
+Use the panel's PowerShell example or [the import guide](retr-prices.md). Default imports live under ignored `reports/app/state_sales/`. Configure `--retr-dir PATH` to read another selected-import folder; paths outside app outputs receive no arbitrary-file link. Each import is its own selection, not a merged live-event ledger. Existing reports/packets and annual priced comparisons stay unchanged.

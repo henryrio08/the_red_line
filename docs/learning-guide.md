@@ -182,6 +182,14 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `build_notes_editor.py` | `editor_context` | Build allowed parcel labels, shared schema, defaults, and a report/subset-scoped browser draft identity. |
 | `build_notes_editor.py` | `build_editor` | Safely embed local editor data/script and publish exact adjacent reference files atomically. |
 | `build_notes_editor.py` | `main` | Parse report, subset, preload, and output choices; print the editor path. |
+| `import_retr.py` | `field` | Require one selected XML leaf; reject missing/ambiguous structure. |
+| `import_retr.py` | `source_date` | Retain raw MM-DD-YYYY dates with frozen accepted/missing/invalid/future states. |
+| `import_retr.py` | `source_amount` | Keep exact decimal amounts and zero/missing/invalid distinctions. |
+| `import_retr.py` | `parse_export` | Project public XML into owner-free returns with complete nested parcels and review codes. |
+| `import_retr.py` | `import_export` | Publish a separate selected snapshot and pointer without copying original owner-bearing XML. |
+| `import_retr.py` | `load_import` | Verify selected JSON and its fixed import contract. |
+| `import_retr.py` | `select_records` | Filter bounded accepted-date city returns while preserving whole-return prices. |
+| `import_retr.py` | `main` | Import an explicit file/selection into a configured local folder. |
 | `conveyances.py` | `conveyance_date` | Validate explicit source dates at a frozen cutoff without guessing legacy years. |
 | `conveyances.py` | `read_conveyances` | Preserve raw date/type observations and require distinct exact parcel keys. |
 | `conveyances.py` | `profile_conveyances` | Reconcile accepted/missing/unsupported/future dates and count observed months/codes. |
@@ -272,6 +280,7 @@ The current suite has 165 tests across twenty-five modules:
 - `test_snapshot_changes.py`: row-total reconciliation, repeated parcels, source identities, explicit versions, corruption and immutable audits.
 - `test_mortgage_rates.py`: visible labeled values, dates, changed/ambiguous source rejection, cache integrity and failed refresh.
 - `test_update_worker.py`: metadata-only skips, changed/missing source refresh, partial failure, stop/interval rules and advancing future-sale cutoffs.
+- `test_retr_import.py`: public XML shape, privacy projection, exact price/date states, multi-parcel scope, duplicates, parser bounds, immutable imports and checksum/path checks.
 - `test_conveyances.py`: strict dates, documented precision, future exclusion, unknown codes, reconciled profiles, bounded filters, immutable audits and parcel identity.
 - `test_local_mortgage_rates.py`: product/outcome exclusions, missing/exempt/zero rates, weighted-versus-record summaries, inclusive suppression, geographic reconciliation, source changes and immutable caches.
 
@@ -460,7 +469,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 118 top-level Python functions plus the following 33 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 126 top-level Python functions plus the following 34 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -468,6 +477,7 @@ The complete source inventory is 118 top-level Python functions plus the followi
 | `local_app.py` | `LocalApp.url` | Encode a generated file's relative browser URL. |
 | `local_app.py` | `LocalApp.file_path` | Restrict reads to regular app outputs without traversal/symlink escapes. |
 | `local_app.py` | `LocalApp.data_status` | Expose verified ready/missing/corrupt source coverage. |
+| `local_app.py` | `LocalApp.state_prices` | Read selected manual state prices with declaration, whole-return scope and restricted audit link. |
 | `local_app.py` | `LocalApp.transfer_watch` | Read a bounded verified transfer view with separate source/retrieval times and cache age. |
 | `local_app.py` | `LocalApp.search` | Return bounded ambiguous address matches with retrieval time. |
 | `local_app.py` | `LocalApp.create_report` | Publish a new complete frozen report pair. |
@@ -507,6 +517,7 @@ The complete source inventory is 118 top-level Python functions plus the followi
 | `app.js` | `link` | Create only generated-app output links. |
 | `app.js` | `paragraph` | Insert supplied strings as text instead of markup. |
 | `app.js` | `showData` | Display checked sources, benchmark, worker state and saved reports. |
+| `app.js` | `showStatePrices` | Render whole-return prices, both dates, complete parcel scope and review flags; guard stale reads. |
 | `app.js` | `showTransfers` | Render checked transfer months, raw codes, counts and missing/corrupt/stale states. |
 | `app.js` | `renderLocalRates` | Filter reported tract IDs and display counts without exposing suppressed estimates. |
 | `app.js` | `displayReport` | Establish a frozen context and clear controls for the previous report. |
@@ -515,14 +526,14 @@ The complete source inventory is 118 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total fourteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total fifteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
 The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).
 
 
-The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now fourteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now fifteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
 
 
 ## Learn the historical local-rate branch
@@ -542,4 +553,19 @@ The new `conveyances` dataset selects different fields from the same MPROP resou
 
 Trace the filter form into `showTransfers`, `/api/transfers`, `LocalApp.transfer_watch`, `load_snapshot`, and `watch_rows`. This path reads local data only. The refresh button instead calls the existing same-origin POST route, downloads a new immutable acquisition and saves a full source-change audit. First acquisition means baseline; later revisions can be corrections. The optional worker checks this source separately and advances a future-date cutoff through a new acquisition, never by mutating old evidence.
 
-To practice, use invented rows in `test_conveyances.py` to add a missing date or unsupported code and predict the profile before running the tests. Compare an address filter with an exact parcel filter. Do not turn a changed date/type into a sale alert or derive price from a transfer fee. Read [the source contract and real reference result](live-transfers.md). The inventory now covers 118 top-level Python functions, 33 Python class methods and fourteen app helpers, alongside the unchanged notes-editor inventory.
+To practice, use invented rows in `test_conveyances.py` to add a missing date or unsupported code and predict the profile before running the tests. Compare an address filter with an exact parcel filter. Do not turn a changed date/type into a sale alert or derive price from a transfer fee. Read [the source contract and real reference result](live-transfers.md). The inventory now covers 126 top-level Python functions, 34 Python class methods and fifteen app helpers, alongside the unchanged notes-editor inventory.
+
+
+## Learn the public state-price import
+
+The source research found a supported XML report in DOR's public search. That is a different interface from its credentialed vendor web services. We downloaded actual reports and the public export XSD, checked raw names/date formats and matched a city record by legal reference. The same price had conflicting city/state dates, demonstrating why source names and date meanings must travel with the number. Read [the findings](sale-price-sources.md) before changing comparison rules.
+
+`import_retr.py` uses ElementTree only for bounded UTF-8 input. It rejects DTD/entity declarations, checks the observed namespace/root, requires exactly one selected leaf and keeps complete parcel lists. The selected structure is checked rather than claiming full XSD validation. No remote XML schema is loaded. Fields unrelated to the price/source question are not copied; source party names and mailing/financing fields never enter the selected snapshot.
+
+A state price belongs to a return, with a nested list of parcels. This differs from the annual file's row structure: duplicating a whole amount for every parcel would invent prices. `source_amount` returns an exact Decimal-derived string plus a named state; a zero is preserved and estimated value never fills a blank price. `source_date` keeps raw/source-calendar values at a frozen import cutoff. County/document groups and taxkeys are strings, preserving leading zeroes. Repeated groups fail for review because the export does not establish amendment/version identity. Source methods and the limited review flags never certify a market sale.
+
+`import_export` reads the original file once and records those bytes' hash, then atomically publishes owner-free selected JSON and its checksum pointer. Import time is not a network retrieval timestamp. The importer-declared selection may be one record rather than the whole city. Earlier snapshots remain intact, and importing another file changes the current selection without silently merging or turning revisions into alerts.
+
+Trace the app form through `showStatePrices`, `/api/state-prices`, `LocalApp.state_prices`, `load_import` and `select_records`. It reads local data only. Its request ticket discards an older response after a newer read/filter; strings enter text nodes. No browser query can import an arbitrary file or invoke the state site. The optional publisher worker is unchanged. The full selected audit is served only inside generated app outputs.
+
+For practice, add a second invented parcel to a return in the test fixture. Predict the whole-return amount and multi-parcel flag before running tests; no allocation should appear on the parcels. Then blank the reported price and confirm estimated value stays separate. Use separate output folders when experimenting with actual manually downloaded XML. The complete inventory is 126 top-level Python functions, 34 Python class methods and fifteen app helpers; notes-editor counts are unchanged.
