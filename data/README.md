@@ -121,3 +121,8 @@ Save downloaded JSON under ignored `data/raw/evidence_notes/` and explicitly pas
 ## Historical local mortgage rates
 
 `local_mortgage_rates.py` reads the existing 2024 HMDA CSV without changing or downloading it, selects an explicit conforming conventional 30-year fixed one-unit origination group, and saves versioned aggregate summaries under ignored `data/processed/local_mortgage_rates/`. The local app copies a checked aggregate audit to `reports/app/historical_rates/`. No application rows are exported by this branch. The cache verifies both summary bytes and the raw input hash; replacing the raw file requires a rebuild. See [definitions, counts and limitations](../docs/historical-local-rates.md).
+
+
+## Daily latest-conveyance selection
+
+`src/download_properties.py conveyances` requests only parcel/address/date/type fields from the pinned City MPROP resource. It saves a separate immutable cache under ignored `raw/property_snapshots/conveyances/`, leaving the existing property-facts schema intact. Owner/mailing fields and transfer fees are omitted. The frozen profile partitions missing, unsupported and future dates, retains raw codes and displays accepted months only. No price, confirmed market-sale status or complete event history is inferred. [The transfer guide](../docs/live-transfers.md) records source terms, date precision, Windows commands and reference counts. App refresh/change audits remain under ignored `reports/app/updates/`.

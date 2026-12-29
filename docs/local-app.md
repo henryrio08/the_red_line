@@ -44,7 +44,7 @@ Optional publisher checks run only while the server is running:
 .\.venv\Scripts\python.exe src\serve.py --check-updates-hours 24
 ```
 
-The first check runs at startup, then every 24 hours. MPROP and the pinned active 2026 sales resource are checked against catalog modification times before redownloading changed sources. Previously future-dated sales are retrieved again when their cutoff advances. The national weekly benchmark is also checked. Partial failures stay visible. Old evidence is never rebuilt automatically. The browser polls local status once a minute when this mode is enabled. Default startup disables periodic checks; explicit refresh remains available. These checks do not create a live transfer feed from a publisher's annual/lagged file.
+The first check runs at startup, then every 24 hours. MPROP property facts, the separate daily conveyance selection and the pinned active 2026 sales resource are checked against catalog modification times before redownloading changed sources. Previously future-dated sales/transfers are retrieved again when their cutoff advances. The national weekly benchmark is also checked. Partial failures stay visible. Old evidence is never rebuilt automatically. The browser polls local status once a minute when this mode is enabled. Default startup disables periodic checks; explicit refresh remains available. These checks do not create a live transfer feed from a publisher's annual/lagged file.
 
 `Refresh national benchmark` obtains [Freddie Mac PMMS](https://www.freddiemac.com/pmms). The page displays 30-year and 15-year fixed percentages with their publication and retrieval dates, attribution and methodology link. It flags a saved release older than two weeks. It is a U.S. weekly application-based benchmark, not a current Milwaukee-neighborhood average or borrower quote. It does not adjust comparison prices or enter a property's frozen packet. The original official source page and parsed fields are kept in a verified local snapshot.
 
@@ -58,13 +58,13 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 165 tests across twenty-five modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 173 tests across twenty-six modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 
 ## What the full product still needs
 
-This is a usable local release, not completion of every longer-term product goal. A verified timely public-transfer ingestion route, current comparable neighborhood mortgage quotes, broader reviewed local histories, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
+This is a usable local release, not completion of every longer-term product goal. Complete priced-transfer ingestion with verified instrument identities, current comparable neighborhood mortgage quotes, broader reviewed local histories, public hosting, additional Census/lending layers and any defensible valuation research remain separate work. [The current source/access review](release-status.md) records what is verified and what needs a different source, access, review or deployment decision. A sales-price prediction must not be relabeled as a fair-value correction.
 
 The opt-in 24-hour mode was also started for a real check: both pinned city catalogs were checked and the national benchmark was retrieved successfully; the UI displayed the completed UTC check time. A long-running 24-hour wait was not used as a test. The final expanded page, including saved-report and periodic-mode sections, had no horizontal overflow at 390 pixels and no captured console warnings/errors.
 
@@ -74,3 +74,10 @@ The December 28 paste follow-up verified the alternative in a separate synthetic
 ## Historical local-rate table
 
 With the 2024 HMDA raw CSV present, choose `Build 2024 local-rate summary`. This reads local data only and keeps a separate immutable aggregate audit. Filter reported 2020 tract IDs; at most twenty matching rows display. The default product is conforming conventional 30-year fixed, one-unit purchase originations with the stated amortization exclusions. Counts below twenty reported rates have no mean/median in the table or its audit. This is county-wide historical data, separate from city property coverage and current national quotes. It does not assign a tract to the selected parcel or update a packet. Read [the method and reference result](historical-local-rates.md).
+
+
+## Daily transfer watch
+
+Choose **Refresh transfer source** to acquire the latest-per-parcel conveyance selection and its change audit. The first acquisition is a baseline; later parcel/date/type changes are source observations, potentially corrections. Filter locally by address or parcel digits; at most twenty accepted observations display, ordered by month then parcel. No-match filters clear previous rows. Raw method codes stay unclassified, and prices are not supplied. Future/missing/unsupported dates remain counted but excluded from the table. A saved acquisition older than two days gets a cache-age notice; that is not a measured publication lag.
+
+The daily source label does not guarantee immediate or complete sales publication. The official dictionary documents month precision, so full API dates are not shown as confirmed transaction days. This watch never changes priced comparison cohorts or frozen packets. The optional worker now checks this source too. Read [the transfer method and verification](live-transfers.md); each computer needs its own ignored acquisition.

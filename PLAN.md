@@ -4,7 +4,7 @@ Updated December 28, 2026.
 
 Build a tool that helps Milwaukee residents and advocates examine valuations and the legacy of redlining. The [product vision](docs/product-vision.md) sets the product priorities: an address report with property facts, sourced history, transparent comparisons, and evidence people can use. The audited lending map below is its first completed analytical foundation. The assistant records explanations in the [file guide](docs/file-guide.md) and [learning guide](docs/learning-guide.md), so the user can learn and modify the finished code.
 
-**Current checkpoint: a usable local address-to-evidence app and a separate audited lending-map pipeline are implemented.** The app connects search, frozen reports, history/comparison review, map preparation, saved reports, file/paste notes, evidence ZIPs, source-change audits, optional publisher checks, national weekly context and a separate fixed-product 2024 local-rate table. The suite has 165 tests across 25 modules, with Windows and Linux CI passing. See [Resume here](docs/next-session.md). Verified timely transfer access, current neighborhood quotes, public hosting and valuation research remain separate work; the broader project is not declared complete.
+**Current checkpoint: a usable local address-to-evidence app and a separate audited lending-map pipeline are implemented.** The app connects search, frozen reports, history/comparison review, map preparation, saved reports, file/paste notes, evidence ZIPs, source-change audits, optional publisher checks, national weekly context, a daily latest-conveyance watch and a separate fixed-product 2024 local-rate table. The suite has 173 tests across 26 modules, with Windows and Linux CI passing. See [Resume here](docs/next-session.md). Complete priced-transfer ingestion with verified event identities, current neighborhood quotes, public hosting and valuation research remain separate work; the broader project is not declared complete.
 
 ## Product roadmap after the lending baseline
 
@@ -140,3 +140,8 @@ Commit coherent completed steps with casual, lowercase messages such as `load th
 | Public presentation | Static HTML map and a short methods/results page | A later interaction that cannot be supported by prepared data. |
 
 The local workflow is usable and cross-platform code checks pass. The next product work needs completion of the native picker check, a verified timely-transfer/current-local-quote source, and attributable packet/history review; public hosting and valuation research remain separate decisions. Historical excerpt coverage can continue through source review. See the [product vision](docs/product-vision.md) for the purpose and the [checkpoint](docs/next-session.md) for the implemented baseline.
+
+
+## Daily transfer extension
+
+The [daily conveyance watch](docs/live-transfers.md) is implemented with an independent selected-field contract, strict date states, frozen cutoff/profile, taxkey-based revision audits, bounded address/parcel filtering and explicit/optional periodic refresh. The current-source observation has no price or instrument identity, so it cannot replace annual priced comparison sales or establish a complete live transaction feed. The next sales-source milestone remains permitted priced-event ingestion with corrections, stable identities and measured publication coverage.

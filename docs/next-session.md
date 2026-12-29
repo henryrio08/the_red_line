@@ -14,7 +14,7 @@ git pull --ff-only
 
 Open [the local workspace](http://127.0.0.1:8767/). Its source controls can obtain missing city snapshots, then you can search, build/reopen a report, prepare map context, open a notes editor and export a packet. Add `--check-updates-hours 24` at startup for optional publisher checks while the server runs. Old reports and packets remain frozen. Read [the full app guide](local-app.md) and [release status](release-status.md).
 
-The current local suite has 165 tests across twenty-five modules. GitHub's Linux and Windows runs passed for the app checkpoint; that is code verification, not Windows native-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
+The current local suite has 173 tests across twenty-six modules. GitHub's Linux and Windows runs passed for the app checkpoint; that is code verification, not Windows native-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
 
 ## Reproduce the separate lending map
 
@@ -54,7 +54,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 165 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The full suite now has 173 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 
@@ -121,7 +121,7 @@ The report shows approximate straight-line distances without changing physical r
 
 Reference 2026 results: all six distances are available, ranging approximately 4.50–13.51 miles. Two displayed homes have one disagreement each between recorded sale/current fields. The third ranked example records two full baths in the sale file and one in MPROP. These are questions to investigate, not proof of renovation or an error in either source. Every subject/candidate still has condition marked not established. All 2024/2025/2026 comparison counts and order remain unchanged.
 
-All 165 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
+All 173 tests pass. Browser checks covered expanded record/source details, the checklist, source/retrieval dates, and no page overflow at 390 pixels. Execution was on the development Mac; the commands above are your Windows step. Read [the review notes](location-condition.md) and [file explanations](file-guide.md).
 
 ## Build the evidence packet
 
@@ -140,7 +140,7 @@ Default packets include all displayed comparisons. A focused subset can repeat `
 
 Optional dated notes require the [notes schema](evidence-packet.md). Copy `content/evidence_notes.example.json` to ignored `data/raw/evidence_notes/`, update its subject/year, and pass `--notes PATH` only when those notes should enter the packet. Supplied statements and references remain unverified; URLs/attachments are not opened. Notes cannot change source facts, physical ranking, or condition status.
 
-All 165 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
+All 173 tests pass. Browser checks verified coverage, comparisons, history, sources, relative supporting-file links, subset disclosure, and no page overflow at 390 pixels. ZIP extraction and file identities are checked in tests. Code/explanations are pushed; ignored reports/notes remain local to each computer. Next, review a real packet with attributable dated observations and refine the evidence questions/layout from that experience.
 
 ## Use the notes editor
 
@@ -164,7 +164,7 @@ After saving the downloaded file under ignored local data, export it:
 
 Use matching subset options on both builders. `--notes PATH` on the editor builder optionally preloads an existing valid file. Rebuild the editor after pulling: each generated HTML embeds the browser code from its creation time. Download requests retain the edit warning because the page cannot confirm saving; check the JSON, then explicitly save a browser draft or import the saved copy to establish matching kept work.
 
-All 165 tests pass; Node is optional for five JavaScript-backed checks, not required for the app. Browser checks covered editing, partial drafts, replacement choices, validation messages, download-request status and a 390-pixel layout. December 25 Chrome-on-Mac downloads were found on disk and passed Python validation, exact-byte packet export and manifest checks. File-picker attachment automation still stalled, so successful browser import remains unverified. Transfer regressions now protect delayed reads, newer saved edits, the size boundary, failed setup/cleanup, and unconfirmed-download state. Read [the full editor guide](notes-editor.md) and [transfer results/manual checklist](notes-transfer-checks.md). Windows execution remains a local check on your computer.
+All 173 tests pass; Node is optional for five JavaScript-backed checks, not required for the app. Browser checks covered editing, partial drafts, replacement choices, validation messages, download-request status and a 390-pixel layout. December 25 Chrome-on-Mac downloads were found on disk and passed Python validation, exact-byte packet export and manifest checks. File-picker attachment automation still stalled, so successful browser import remains unverified. Transfer regressions now protect delayed reads, newer saved edits, the size boundary, failed setup/cleanup, and unconfirmed-download state. Read [the full editor guide](notes-editor.md) and [transfer results/manual checklist](notes-transfer-checks.md). Windows execution remains a local check on your computer.
 
 ## How we are working
 
@@ -184,3 +184,10 @@ The app now has a separate 2024 Milwaukee County rate table. Keep `data/raw/hmda
 ```
 
 The fixed product and counts are in [the historical-rate guide](historical-local-rates.md). The reference file retains 4,380 reported rates: county mean 6.705%, median 6.625%, with 96 of 287 observed tracts meeting the twenty-rate threshold. The 191 low-count estimates remain absent. These are 2024 product-specific results, not current quotes or borrower-risk-adjusted comparisons. Raw input changes require a rebuild; generated audits stay local and versioned. The server accepts optional `--hmda-file` and `--local-rates-dir` paths for explicit local configuration.
+
+
+## Daily transfer watch checkpoint
+
+The app now has **Watch recent property transfers** with a saved address/parcel filter and **Refresh transfer source**. Its daily MPROP selection includes latest conveyance dates/types, no owner fields or prices. The real acquisition checked 159,950 parcels and displayed accepted observations through December 2026; a browser refresh reconciled all rows unchanged. Anomalies and exact timestamps are recorded in [the transfer guide](live-transfers.md). Table dates show months only. Optional 24-hour publisher checks now include transfers; old reports remain frozen.
+
+After pulling on Windows, use the refresh button or `.\.venv\Scripts\python.exe src\download_properties.py conveyances`. Filtering uses the saved acquisition only. Complete priced event ingestion remains a separate source contract; do not relabel these observations as verified live sales.
