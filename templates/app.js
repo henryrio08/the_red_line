@@ -6,6 +6,7 @@ let currentReport = null;
 let busy = false;
 let automaticEnabled = false;
 let localRateSummary = null;
+let statePriceRead = 0;
 
 function announce(message, error = false) {
   ui('status').textContent = message;
@@ -100,6 +101,7 @@ async function showData(announceReady = true) {
   }
   if (library.unavailable) paragraph(ui('report-library'), `${library.unavailable} recent report(s) could not be verified. Build a new report from checked data.`);
   await showTransfers();
+  await showStatePrices();
   if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
 }
 
@@ -122,6 +124,37 @@ async function showTransfers() {
     const tr = document.createElement('tr');
     for (const value of [row.conveyance_month,row.address || 'Not supplied',row.taxkey,row.raw_type || 'Not supplied']) paragraph(tr,value,'td');
     ui('transfer-rows').append(tr);
+  }
+}
+
+async function showStatePrices() {
+  const ticket = ++statePriceRead;
+  const query = ui('state-price-query').value;
+  const data = await request('/api/state-prices?q='+encodeURIComponent(query));
+  if (ticket !== statePriceRead || query !== ui('state-price-query').value) return;
+  const overview = ui('state-price-overview'); overview.replaceChildren();
+  ui('state-price-rows').replaceChildren(); ui('state-price-count').textContent = '';
+  ui('state-price-table-area').hidden = data.state !== 'ready';
+  if (data.state !== 'ready') {
+    paragraph(overview,data.error || 'No imported state XML yet. Use the import instructions below, then read the saved selection.');
+    return;
+  }
+  const summary = data.summary;
+  paragraph(overview,`Imported returns: ${summary.return_count.toLocaleString()} · Listed parcels: ${summary.parcel_count.toLocaleString()}`,'h3');
+  paragraph(overview,'Selection stated by importer: '+summary.declared_selection);
+  paragraph(overview,`Imported (UTC): ${summary.imported_at_utc} · Frozen date cutoff: ${summary.cutoff_date}. Source publication/download time is not established.`);
+  const counts = summary.price_states;
+  paragraph(overview,`${counts.positive} positive, ${counts.zero} zero, ${counts.missing} missing and ${counts.invalid} unsupported reported prices. Missing prices are never filled from estimated value.`);
+  if (data.audit_url) link(overview,'Read complete selected state-price audit',data.audit_url);
+  ui('state-price-count').textContent = `${data.matching_count.toLocaleString()} matching city returns with accepted dates; showing ${data.rows.length}, newest conveyance dates first. Each row keeps its whole-return price.`;
+  for (const row of data.rows) {
+    const tr = document.createElement('tr');
+    const price = row.sale_price.amount === null ? row.sale_price.state+' price' : '$'+row.sale_price.amount+(row.sale_price.state === 'zero' ? ' · reported zero' : '');
+    const parcels = row.parcels.map(p => `${p.taxkey || p.raw_parcel_number} · ${p.address} · municipality ${p.municipality_code}`).join('; ');
+    const codes = row.document_codes;
+    const review = `${codes.DocumentType || 'Unspecified document'} / ${codes.ConveyanceType || 'Unspecified conveyance'} · `+(row.review_flags.length ? row.review_flags.join('; ') : 'No automatic flags; market-sale status remains unverified.');
+    for (const value of [row.document_number,row.conveyance_date.value,row.recorded_date.value,price,parcels,review]) paragraph(tr,value,'td');
+    ui('state-price-rows').append(tr);
   }
 }
 
@@ -187,6 +220,12 @@ async function notesBytes(file) {
 if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes};
 
 if (typeof document !== 'undefined') {
+  ui('state-price-form').addEventListener('submit',event => {
+    event.preventDefault();
+    work('Reading the selected state-price import…',async () => {
+      await showStatePrices(); announce('Imported state prices read locally. No state download or automatic source refresh was requested.');
+    });
+  });
   ui('transfer-form').addEventListener('submit', event => {
     event.preventDefault();
     work('Filtering the saved transfer snapshot…', async () => {

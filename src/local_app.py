@@ -15,6 +15,7 @@ from download_properties import DEFAULT_SNAPSHOTS, download, load_snapshot
 from evidence_packet import read_report, require
 from history_sources import DEFAULT_HISTORY, download_archive
 from hmda import DEFAULT_CSV
+from import_retr import load_import, select_records
 from local_mortgage_rates import DEFAULT_LOCAL_RATES, build_local_rates, load_local_rates
 from mortgage_rates import DEFAULT_RATES, download_pmms, load_pmms
 from prepare_comparison_locations import prepare_locations
@@ -27,7 +28,7 @@ class LocalApp:
     """Keep all browser-generated files under one local, ignored output tree."""
 
     def __init__(self, reports_dir=DEFAULT_REPORTS, snapshot_dir=DEFAULT_SNAPSHOTS, history_dir=DEFAULT_HISTORY,
-                 rates_dir=DEFAULT_RATES, hmda_file=DEFAULT_CSV, local_rates_dir=DEFAULT_LOCAL_RATES):
+                 rates_dir=DEFAULT_RATES, hmda_file=DEFAULT_CSV, local_rates_dir=DEFAULT_LOCAL_RATES, retr_dir=None):
         self.reports = Path(reports_dir).resolve()
         self.snapshots = Path(snapshot_dir)
         self.history = Path(history_dir)
@@ -35,6 +36,7 @@ class LocalApp:
         self.hmda_file = Path(hmda_file)
         self.local_rates = Path(local_rates_dir)
         self.output = self.reports / 'app'
+        self.retr = Path(retr_dir) if retr_dir is not None else self.output/'state_sales'
 
     def url(self, path):
         """Return an encoded browser link without exposing a filesystem path."""
@@ -87,6 +89,20 @@ class LocalApp:
             return {'state':'missing'}
         except (OSError, ValueError, KeyError) as error:
             return {'state':'invalid', 'error':str(error)}
+
+    def state_prices(self, query=''):
+        """Read selected manual state exports without requesting remote data or reallocating prices."""
+        require(isinstance(query,str) and len(query) <= 100, 'Use a state-price filter of up to 100 characters')
+        try:
+            path, snapshot = load_import(self.retr)
+            rows, count = select_records(snapshot,query)
+            summary = {key:value for key,value in snapshot.items() if key != 'records'}
+            return {'state':'ready','summary':summary,'rows':rows,'matching_count':count,'limit':20,
+                    'audit_url':self.url(path) if path.resolve().is_relative_to(self.output) else None}
+        except FileNotFoundError:
+            return {'state':'missing'}
+        except (OSError,ValueError,KeyError) as error:
+            return {'state':'invalid','error':str(error)}
 
     def search(self, query):
         """Keep ambiguous address matches visible and bounded; never pick a home automatically."""

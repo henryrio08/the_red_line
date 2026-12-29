@@ -67,6 +67,11 @@ class AppHandler(BaseHTTPRequestHandler):
                 if set(query) - {'q'} or ('q' in query and len(query['q']) != 1):
                     raise ValueError('Enter one transfer address or parcel search')
                 self.send_json(200, self.server.app.transfer_watch(query.get('q', [''])[0]))
+            elif route == '/api/state-prices':
+                query = parse_qs(parsed.query,keep_blank_values=True)
+                if set(query) - {'q'} or ('q' in query and len(query['q']) != 1):
+                    raise ValueError('Enter one state-price document, address or parcel filter')
+                self.send_json(200,self.server.app.state_prices(query.get('q',[''])[0]))
             elif route == '/api/search':
                 query = parse_qs(parsed.query)
                 if set(query) != {'q'} or len(query['q']) != 1:
@@ -137,6 +142,7 @@ def main():
     parser.add_argument('--rates-dir', type=Path)
     parser.add_argument('--hmda-file', type=Path)
     parser.add_argument('--local-rates-dir', type=Path)
+    parser.add_argument('--retr-dir', type=Path, help='Selected manually imported public RETR prices')
     parser.add_argument('--check-updates-hours', type=int, default=0,
                         help='Opt in to publisher checks every 1–168 hours while running; 0 disables them')
     args = parser.parse_args()
@@ -144,7 +150,7 @@ def main():
         parser.error('Use a port between 1 and 65535')
     if not 0 <= args.check_updates_hours <= 168:
         parser.error('Use 0 to disable automatic checks, or an interval of 1–168 hours')
-    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir','hmda_file','local_rates_dir')
+    options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir','hmda_file','local_rates_dir','retr_dir')
                if getattr(args, name) is not None}
     try:
         with AppServer(args.port, LocalApp(**options)) as server:

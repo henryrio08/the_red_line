@@ -113,6 +113,18 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(handler.send_json.call_args.args[0],400)
             self.assertEqual(handler.server.app.mock_calls,[])
 
+    def test_state_price_route_only_reads_one_optional_filter(self):
+        for path,query in [('/api/state-prices',''),('/api/state-prices?q=',''),('/api/state-prices?q=00012345','00012345')]:
+            handler=self.handler(path)
+            handler.server.app.state_prices.return_value={'state':'missing'}
+            handler.do_GET()
+            handler.server.app.state_prices.assert_called_once_with(query)
+            handler.send_json.assert_called_once_with(200,{'state':'missing'})
+        for path in ('/api/state-prices?q=one&q=two','/api/state-prices?input=outside.xml'):
+            handler=self.handler(path);handler.do_GET()
+            self.assertEqual(handler.send_json.call_args.args[0],400)
+            self.assertEqual(handler.server.app.mock_calls,[])
+
 
 if __name__ == '__main__':
     unittest.main()

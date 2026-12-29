@@ -233,6 +233,27 @@ class LocalAppTests(unittest.TestCase):
         path.write_bytes(path.read_bytes()+b'corruption')
         self.assertEqual(self.app.transfer_watch()['state'],'invalid')
 
+    def test_state_prices_read_selected_exports_without_remote_requests_or_parcel_allocations(self):
+        from import_retr import import_export
+        from test_retr_import import xml_report, raw
+        self.assertEqual(self.app.state_prices(),{'state':'missing'})
+        source=self.root/'public.xml';source.write_bytes(raw(xml_report(('00012345','00012346'))))
+        path,snapshot=import_export(source,self.app.retr,'Two invented returns, not complete coverage')
+        with patch('local_app.download') as remote:
+            result=self.app.state_prices('00012345')
+            remote.assert_not_called()
+        self.assertEqual(result['matching_count'],1)
+        self.assertEqual(result['rows'][0]['sale_price']['amount'],'210000.25')
+        self.assertNotIn('sale_price',result['rows'][0]['parcels'][0])
+        self.assertEqual(json.loads(self.path_from_url(result['audit_url']).read_bytes()),snapshot)
+        self.assertEqual(result['summary']['declared_selection'],'Two invented returns, not complete coverage')
+        self.assertNotIn('records',result['summary'])
+        with self.assertRaises(ValueError):self.app.state_prices('x'*101)
+        other=LocalApp(self.root/'other-reports',retr_dir=self.app.retr)
+        self.assertIsNone(other.state_prices()['audit_url'])
+        path.write_bytes(path.read_bytes()+b'changed')
+        self.assertEqual(self.app.state_prices()['state'],'invalid')
+
 
 if __name__ == '__main__':
     unittest.main()

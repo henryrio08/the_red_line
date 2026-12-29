@@ -23,6 +23,8 @@ Use the actual filename and describe your actual selection. The description is r
 
 Each successful import creates a separate immutable selected JSON under ignored `reports/app/state_sales/` and moves its checksum pointer. Previous imports stay intact. A new selection replaces the **current view**, not earlier evidence; imports are not automatically merged or treated as incremental new-sale notifications. `--output-dir PATH` selects a separate experiment folder. Use the app's matching data path when experimenting with a different folder.
 
+Start the app and find **Recent reported sale prices**. Choose **Read imported prices** after an import; filter by county document number, address text or normalized parcel digits. At most twenty matching city returns with usable nonfuture dates display. Each row keeps all parcels and its whole-return amount, shows both dates and exposes source codes/review flags. The full owner-free selected audit is linked. Re-reading the panel makes no state request. To use an alternate import folder, start the server with `--retr-dir PATH`; a folder outside app outputs is readable through this view but gets no arbitrary-file audit link.
+
 The source file is read with a 20 MiB limit and is not modified or copied. Selected snapshots omit all grantor/grantee names, mailing addresses, agents, preparers, tax-bill recipients and financing. Keep the original owner-bearing XML locally if you need to reproduce the projection. Its exact SHA-256 and byte count are recorded in the selected snapshot. Neither original data nor generated JSON is committed.
 
 ## Price, scope and review rules
