@@ -136,3 +136,7 @@ The original DOR public XML export stays at the input location you choose, outsi
 ## Automatic state-price observation history
 
 Completed local public XML files can be watched with `--state-price-inbox PATH`. The selected owner-free history is stored under ignored `reports/app/state_sales/automatic/` by default, with immutable versions and a checked pointer. Source hashes and local first-observed times describe file observations, not authenticated transactions or amendment precedence. Files in the inbox are not modified, copied or removed. Conflicts retain all observed variants; missing rows in a partial export do not delete prior observations. [Automatic intake](../docs/automatic-prices.md) records limits and the separate remote-download requirement.
+
+## Public monthly raw archives
+
+The optional monthly browser helper writes each validated original XML plus `acquisition.json` below ignored `data/raw/retr_monthly/`, using a new acquisition directory. These raw files contain source party/mailing information and are never served through the local app. Selected city data and monthly scope/hash audits are stored separately in the existing ignored state-price snapshots; they omit those party fields. The independent streaming command can also read a completed file directly from Downloads without copying it. [The monthly workflow](../docs/monthly-prices.md) records commands, bounds, exact November reference and the difference between a real browser-tool acquisition and the optional helper's remaining live-command check.

@@ -31,7 +31,7 @@ Start with automatic local intake on Windows:
 
 Keep the server running and save public XML reports with their original filenames. The [automatic-intake guide](docs/automatic-prices.md) explains stable-file checks, unresolved versions, status, limits and the remaining remote-access requirement.
 
-Automatic DOR downloading is still unimplemented. The [verified download requirements](docs/dor-downloads.md) explain why its documented identifier-based retrieval service cannot by itself discover new sales, and what access/selection evidence is needed next.
+Public monthly XML downloading is now verified, with a separate streaming importer and an optional browser-assisted helper. The operator accepts DOR's agreement; the helper then requests and checks one selected month. This is not an unattended service. Read [the monthly Windows workflow and verification](docs/monthly-prices.md) and [source findings](docs/dor-downloads.md). The optional helper's own live command run remains a separate check.
 
 ## Starting question
 
