@@ -29,15 +29,21 @@ No service sample was added to real price history. The project's two existing ob
 
 ## Other routes checked
 
-The [public historical-download entry point](https://tap.revenue.wi.gov/RETRHistoric) opened in the browser but presented the agreement again before the download controls. No new acceptance or download occurred in this investigation. Its current file formats, available periods and repeatable download mechanism remain unverified. The earlier approved public-search inspection remains the basis for the working [manual XML workflow](retr-prices.md).
+An earlier visit to the [public historical-download entry point](https://tap.revenue.wi.gov/RETRHistoric) stopped at the agreement. The subsequent owner-approved inspection below reached the monthly controls. This public browser route is separate from the credentialed vendor service.
 
 The [August 19, 2026 assessor update](https://www.revenue.wi.gov/Pages/SLF/Assessor-News/2026-08-19.aspx) describes registered PAD access for assigned municipalities. It also warns that PAD omits some transactions, including exempt, gifted and partial-interest transfers. PAD is not established as an available, complete public feed for this project.
 
-## Public monthly-download lead under verification
+## Public monthly controls verified after approval
 
 A subsequent search found [openplaces' documentation for its Wisconsin RETR downloader](https://docs.openplaces.io/en/latest/4_api/openplaces/io/scrapers/US-WI_transaction-widor-2026_scraper/index.html). It describes its own browser workflow: the operator accepts the portal terms, chooses a year and report format, and requests a month. It reports generated downloads rather than a stable file URL, and distinguishes an unpublished-month response from a successful download. This is primary documentation for that project's implementation, not a DOR specification or a successful acquisition by The Red Line. No code from that project was installed or run.
 
-The official historical page was opened again and is waiting at its agreement. Confirmation to accept that step has been requested so the actual month controls and a real file can be checked. Do not turn the external project's reported filenames, token behavior, CSV structure or publication availability into verified DOR facts before that inspection.
+The owner then explicitly approved accepting the historical-page agreement and inspecting the downloads. The official page was inspected directly on December 29. It describes statewide monthly exports and directs users needing county/municipality filters, combined periods or older data to public property search. The page displayed years 2021–2026; January–November 2026 were active links, while December appeared as inactive text. This is observed availability, not a guaranteed publication schedule or proof of a complete monthly event ledger.
+
+Both CSV and XML are offered. The historical page itself warns that CSV shows only one parcel (and one grantor/grantee) per return, while XML can preserve all of them. XML is therefore the format to test for this project's whole-return/complete-parcel model. The page also exposes **View XML Schema** and **View CSV Documentation**.
+
+The XML choice was visibly checked and November 2026 was requested through its actual public link. An initial combined download-observer/action call stalled and the session expired; no completed file was found from that attempt. The session was recovered within the approved inspection and a bounded click without that observer began a real `.crdownload` file. Completion, source filename, XML structure and counts still require separate verification. Do not treat a partial file or a successful click as a validated source acquisition.
+
+Observed month links are application navigation fragments. No stable standalone file URL or anonymous remote API has been established from them. The external project's token description remains its claim, not a source contract discovered here. The project does not automatically accept agreements for future runs or other users.
 
 The current intake supports the observed public-search XML format and original `YYYYMMRETRReport.xml` filename family, with a 20 MiB / ten-thousand-return bound. A monthly statewide export may need a separate filename/format adapter or bounded streaming selection; neither compatibility nor a larger limit should be assumed from the external description. In particular, the existing public-search CSV warning about incomplete parcel scope must be checked against the historical format before choosing CSV. This identifies the next concrete compatibility checks without changing the importer prematurely.
 

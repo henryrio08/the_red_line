@@ -685,3 +685,7 @@ Verification checked all 259 local links across 25 Markdown files, paired code f
 ## Public monthly-download lead
 
 `docs/dor-downloads.md` now records an external project's documented browser-based monthly RETR downloader as a lead for direct DOR verification. It explicitly distinguishes that project's claims from observed DOR behavior and saves the pending agreement confirmation. It also identifies the current importer's exact filename, size, return-count and parcel-scope checks that a real monthly file must be tested against. This keeps future implementation grounded in an actual source response; no new dependency, downloader or broader input acceptance is claimed at this stage.
+
+## Approved historical-download inspection
+
+`docs/dor-downloads.md` now replaces the pending agreement checkpoint with direct observations from the owner-approved DOR historical page: visible years/month availability, statewide scope, the CSV parcel limitation, the complete XML option and actual schema/documentation controls. It records the stalled download observer separately from the recovered request that produced a partial download. This distinction matters because a click, a partial file, a completed file and a validated import are different evidence. The source's exact monthly date meaning and final XML compatibility remain checks for the finished file; no API endpoint or publication schedule is inferred.
