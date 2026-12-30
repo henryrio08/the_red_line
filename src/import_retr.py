@@ -168,6 +168,14 @@ def import_export(source, root=DEFAULT_RETR, scope='Unspecified manual selection
                 'provenance_note':'Original XML is not copied. Only selected fields are stored; names, mailing addresses, agents and financing are omitted. Import time is not download time or a source publication timestamp. Selection is stated by the importer, not certified by the export.',
                 'identity_note':'County/document groups are source references, not authenticated transaction/version IDs. Duplicate groups are rejected; each import is a separate selection, not an incremental event ledger.',
                 'records':records}
+    return save_import(snapshot,root)
+
+
+def save_import(snapshot, root=DEFAULT_RETR):
+    """Atomically publish one complete selected snapshot and its checksum pointer."""
+    key = snapshot['snapshot_id']
+    if not isinstance(key,str) or not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z',key):
+        raise ValueError('Invalid state-price snapshot identity')
     root.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.retr-',dir=root) as directory:
         staged = Path(directory)/key; staged.mkdir()

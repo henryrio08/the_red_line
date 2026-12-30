@@ -84,6 +84,11 @@ These are all top-level functions in the current Python source files. VS Code's 
 
 | File | Function | Job and reason |
 | --- | --- | --- |
+| `import_retr.py` | `save_import` | Publish a completed selected snapshot and checked pointer atomically; shared by small and monthly imports. |
+| `import_retr_monthly.py` | `recording_month` | Validate an explicit completed recording month; do not substitute the conveyance month. |
+| `import_retr_monthly.py` | `read_monthly` | Stream and validate the full bounded statewide XML, returning whole city-containing returns and original-byte identity. |
+| `import_retr_monthly.py` | `import_monthly` | Build a scoped monthly selected snapshot only after full-file validation and stable-file checks. |
+| `import_retr_monthly.py` | `main` | Accept input/month/output arguments and show a useful failure without publishing partial results. |
 | `hmda.py` | `check_columns` | Reject missing or repeated CSV headers before counting. |
 | `hmda.py` | `check_row` | Detect malformed row lengths and unknown outcome codes. |
 | `hmda.py` | `is_cohort_member` | Apply shared cohort conditions consistently. |
@@ -513,6 +518,8 @@ The complete source inventory is 134 top-level Python functions plus the followi
 | `mortgage_rates.py` | `PageText.handle_starttag` | Enter script/style exclusions. |
 | `mortgage_rates.py` | `PageText.handle_endtag` | Leave excluded script/style content. |
 | `mortgage_rates.py` | `PageText.handle_data` | Collect only the remaining source text. |
+| `import_retr_monthly.py` | `BoundedReader.__init__` | Initialize exact-byte hashing, incremental UTF-8 checking and stream limits. |
+| `import_retr_monthly.py` | `BoundedReader.read` | Read bounded chunks, reject oversized/invalid input and expose completed-byte identity. |
 | `watch_retr.py` | `StatePriceWorker.__init__` | Configure one inbox, shared lock, bounded interval and local-only status. |
 | `watch_retr.py` | `StatePriceWorker.run_once` | Serialize intake and expose top-level failures without stale publication flags. |
 | `watch_retr.py` | `StatePriceWorker.scan` | Seed checked imports, detect stable reports, limit work, accumulate history and report per-file states. |
@@ -603,3 +610,11 @@ To practice, use a separate temporary inbox/output folder and the invented XML f
 An API that retrieves a known record does not necessarily discover new records. DOR's inspected retrieval examples need a receipt or county/document identifier. A timer cannot turn those inputs into a complete list of newly recorded sales. [The download investigation](dor-downloads.md) records this distinction, the separate approval requirement and the difference between service XML and public-export XML.
 
 A namespace identifies a vocabulary; it does not prove the expected root, nesting or field names. The current public importer correctly requires its observed structure. A future approved retrieval client needs a separately verified adapter instead of renaming a service response to match the watcher's filename pattern. Likewise, a successful local file import proves processing, not a successful remote download. No functions, dependencies or environment variables were added during this documentation-only investigation.
+
+## Learn streaming monthly imports
+
+The approved historical-page inspection established a different public acquisition route: one statewide XML per selected month. A real November export exceeded the ordinary importer's 20 MiB bound. `import_retr_monthly.py` therefore reads bounded chunks and releases each XML return after checking it, rather than raising the small-report limit and building a statewide tree in memory. The hardened parser refuses document types, entities and external references; UTF-8, depth, element, file and in-progress return limits bound the work further.
+
+Every return passes the shared selected-field checks before the city filter is applied. Every recording date must match the explicitly requested completed month. Conveyance dates retain their independent values and accepted/missing/invalid/future states. A selected city return keeps its entire parcel list, including out-of-city parcels. The price is not divided or duplicated. The real source XSD allows missing property use, so the shared importer now preserves that unknown with a review flag instead of rejecting it.
+
+The reader's digest identifies the entire original statewide file, while its audit counts reconcile discarded and selected records. The selected JSON contains no party or mailing fields. Publication happens only after complete XML, valid scope and unchanged file identity; a malformed tail cannot replace good data. `save_import` shares the existing immutable publication code across both commands. Practice with the invented monthly fixture and separate temporary output: change the last recording date or truncate the closing tags, then confirm the previous pointer is unchanged. The current source inventory is 139 top-level Python functions and 40 class methods; browser helper counts are unchanged.

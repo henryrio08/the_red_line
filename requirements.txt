@@ -5,3 +5,6 @@ certifi==2026.11.20
 # Verified polygon intersections and coordinate transformations for historical cards.
 shapely==2.1.2
 pyproj==3.7.2
+
+# Stream large public monthly XML exports without DTDs, entities or external references.
+defusedxml==0.7.1
