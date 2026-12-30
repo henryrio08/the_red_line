@@ -487,7 +487,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 142 top-level Python functions plus the following 38 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 142 top-level Python functions plus the following 40 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |

@@ -18,7 +18,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 215 local tests across 31 modules; monthly code/guide checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 216 local tests across 31 modules; earlier monthly code/guide checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -109,3 +109,14 @@ The app now has a civic field-guide layout with a serif masthead, ruled sections
 [The whole-project breakdown](project-breakdown.md) is the main connected reading path. It groups the source files, explains data meanings and traces a feature, with a safe modification exercise and glossary. The detailed inventory remains available as a reference; older terminal-only/no-notes/manual-only claims were corrected. Raw source archives and generated data remain ignored and local.
 
 Final documentation checks resolved 291 local links across 27 Markdown files, paired code fences and all 142 function/40 method inventory entries. The consolidated guide is 3,556 words. The successful live archive/hash/count and replay checks, three frozen report-pair checks, 215 local tests and observed Windows/Linux CI results are separate pieces of evidence. The app remains running with local intake and daily publisher checks; the completed downloader's isolated browser closed normally.
+
+
+## Report-flow and readability polish
+
+The field-guide layout retains its paper palette, serif headings, ruled records and red margin. Secondary text and tables are easier to read, controls have at least 44-pixel targets, and narrow screens use a two-column chapter index. The open report now follows search directly, with its own chapter shortcut and focused heading. Matching parcels identify the submitted query, clear before another request and fold when a report opens. The current chapter follows scrolling without taking keyboard focus. Each wide table has a named keyboard scroll region.
+
+Selected or pasted packet notes now prevent a different report from silently replacing the current workspace. The first focused choice keeps the current report; switching explicitly clears temporary inputs. Reopening the same frozen report preserves notes and prepared links. New builds can already be saved before this display choice; canceling does not delete a built report. The notes textarea is disabled with other controls during a request.
+
+All 216 isolated tests pass, including the new invented-DOM workflow checks. Mac browser verification covered cancel/confirm and same-report draft preservation, heading focus, the current-report shortcut, a 548-match address search, result folding and the multi-parcel document 11654698 with its unchanged whole-return price. No packet was built from the invented draft. The page fit 1280-, 390- and 320-pixel viewports without page overflow. At 390 pixels, arrow-key focus scrolled the 980-pixel price table inside its 354-pixel region. Chapter targets measured at least 44 pixels tall. No captured browser warnings/errors were present, and the temporary viewport override was reset. Windows native-browser and file-picker results remain separate.
+
+Documentation checks resolved all 292 local links across 27 Markdown files and matched all 142 source functions, 40 methods and 18 app helpers to the learning inventory. All 54 pre-polish app IDs remain present. All three saved report pairs still verify; the checked state history remains at three sources/900 groups/900 observations with no unresolved groups. Raw data, generated outputs and notes remain ignored.

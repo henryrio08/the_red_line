@@ -30,9 +30,11 @@ python3 -m venv .venv
 3. Open the property report/audit. For an address without prepared map context, use `Prepare map context and rebuild`. This obtains/reuses the historical archive and exact subject/displayed-comparison parcel shapes, then keeps a separate report. Unmapped, ambiguous and missing cases stay distinct. The original report is retained.
 4. Prepare and open the offline notes editor. Download validated notes JSON there, or use its `Or paste notes JSON` import for an existing complete document. Native file selection is a browser operation; the controller checks pass, but the automation bridge/native-dialog check remains [uncompleted](notes-transfer-checks.md). You can still export a packet without notes.
 5. Optionally select the downloaded notes in the workspace or expand `Or paste notes JSON for the packet` and paste the complete document, then build the packet. Use one notes input only. Python validates the subject/year/included parcels. File selection retains original file bytes; pasted text is saved as a new UTF-8 notes file. Invalid notes do not replace the report or previous packets. Open the summary or download/extract the ZIP before using its relative links. Browser Print / Save as PDF prints the summary.
-6. Reopen one of the ten most recent checked reports after reloading the app. These retain their original source versions; refresh/build actions never silently update them. Notes/editor/packet controls clear when the selected report changes so the next action has explicit context.
+6. Reopen one of the ten most recent checked reports after reloading the app. These retain their original source versions; refresh/build actions never silently update them. If a different report is opened while notes are selected or pasted, choose whether to keep the current report or switch and clear those temporary inputs. Copy pasted text first if you want to keep it. Reopening the same report preserves its inputs and result links. Saved notes files and reports stay intact.
 
 HMDA raw data and map generation are a separate analytical branch. They are not prerequisites for the property app. The CLI commands in the README remain available for custom comparison subsets, alternate output folders, source review and reproducing individual steps.
+
+The open report sits directly below search. The parcel results fold after a report opens; expand them to pick another parcel. Use `Your open report` in the chapter index to return to the working report. The highlighted chapter follows your position, and wide tables can receive keyboard focus and scroll with the left/right arrows.
 
 ## Updates and rate context
 
@@ -58,7 +60,7 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 200 tests across twenty-nine modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 216 tests across thirty-one modules. Node enables six optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 
