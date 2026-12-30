@@ -63,6 +63,25 @@ def source_amount(raw):
     return {'raw':raw,'amount':format(amount,'.2f'),'state':'zero' if amount == 0 else 'positive'}
 
 
+def review_flags(row):
+    """Recompute review labels from selected values, including their current frozen date states."""
+    flags = []
+    recorded, conveyed, price, parcels = (row[key] for key in ('recorded_date','conveyance_date','sale_price','parcels'))
+    for name, value in (('recording date',recorded),('conveyance date',conveyed)):
+        if value['state'] != 'accepted':flags.append(value['state']+' '+name)
+    if recorded['value'] and conveyed['value'] and recorded['value'] < conveyed['value']:
+        flags.append('recording date precedes conveyance date')
+    if price['state'] != 'positive':flags.append(price['state']+' reported sale price')
+    if len(parcels) > 1:flags.append('multiple parcels; whole-return price only')
+    if not all(parcel['in_city_scope'] for parcel in parcels):flags.append('includes parcels outside City of Milwaukee scope')
+    if any(parcel['part_transferred'] != 'ALL' for parcel in parcels):flags.append('partial or unconfirmed parcel extent')
+    for name, expected in (('ConveyanceType','SALE'),('GrantorGranteeRelationship','NONE'),
+                           ('Ownership','FULL'),('RightsRetained','NONE')):
+        if row['document_codes'][name] != expected:flags.append(name+': '+(row['document_codes'][name] or 'missing'))
+    if row['exemption_code']:flags.append('fee exemption: '+row['exemption_code'])
+    return flags
+
+
 def parse_export(raw, cutoff):
     """Project the checked public XML shape into returns with complete parcel lists and no names."""
     if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES:
@@ -117,22 +136,11 @@ def parse_export(raw, cutoff):
         estimated = source_amount(field(item,'Fee/EstimatedValue'))
         codes = {name:field(item,'Document/'+name) for name in DOCUMENT_FIELDS}
         exemption = field(item,'Fee/Exemption',optional=True)
-        flags = []
-        for name, value in (('recording date',recorded),('conveyance date',conveyed)):
-            if value['state'] != 'accepted':flags.append(value['state']+' '+name)
-        if recorded['value'] and conveyed['value'] and recorded['value'] < conveyed['value']:
-            flags.append('recording date precedes conveyance date')
-        if price['state'] != 'positive':flags.append(price['state']+' reported sale price')
-        if len(parcels) > 1:flags.append('multiple parcels; whole-return price only')
-        if not all(parcel['in_city_scope'] for parcel in parcels):flags.append('includes parcels outside City of Milwaukee scope')
-        if any(parcel['part_transferred'] != 'ALL' for parcel in parcels):flags.append('partial or unconfirmed parcel extent')
-        for name, expected in (('ConveyanceType','SALE'),('GrantorGranteeRelationship','NONE'),
-                               ('Ownership','FULL'),('RightsRetained','NONE')):
-            if codes[name] != expected:flags.append(name+': '+(codes[name] or 'missing'))
-        if exemption:flags.append('fee exemption: '+exemption)
-        records.append({'county_code':county,'document_number':document,'recorded_date':recorded,
+        record = {'county_code':county,'document_number':document,'recorded_date':recorded,
                         'conveyance_date':conveyed,'sale_price':price,'estimated_value':estimated,
-                        'document_codes':codes,'exemption_code':exemption,'parcels':parcels,'review_flags':flags})
+                        'document_codes':codes,'exemption_code':exemption,'parcels':parcels}
+        record['review_flags'] = review_flags(record)
+        records.append(record)
     return records
 
 
