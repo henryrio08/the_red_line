@@ -101,6 +101,8 @@ class RETRWatchTests(unittest.TestCase):
         (self.root/'automatic/latest.json').unlink()
         result=self.worker.run_once(NOW+timedelta(seconds=10))
         self.assertEqual(result['state'],'error');self.assertIn('pointer is missing',result['results'][0]['error'])
+        self.assertFalse(result['published_history']);self.assertIsNone(result['changes'])
+        self.assertEqual(result['error_count'],1)
         self.assertEqual(path.read_bytes(),before)
 
     def test_failed_publication_retries_without_marking_a_source_as_published(self):
@@ -108,6 +110,7 @@ class RETRWatchTests(unittest.TestCase):
         with patch('watch_retr.save_history',side_effect=OSError('invented disk failure')):
             result=self.worker.run_once(NOW+timedelta(seconds=5))
         self.assertEqual(result['state'],'error')
+        self.assertFalse(result['published_history'])
         self.assertFalse((self.root/'automatic/latest.json').exists())
         retry=self.worker.run_once(NOW+timedelta(seconds=10))
         self.assertEqual((retry['state'],retry['return_group_count']),('checked',1))

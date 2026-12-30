@@ -148,7 +148,7 @@ async function showStatePrices() {
   statePriceSnapshot = summary.snapshot_id;
   const accumulated = data.view_mode === 'accumulated_observations';
   if (accumulated) {
-    paragraph(overview,`Observed return groups: ${summary.return_group_count.toLocaleString()} · Source versions: ${summary.observation_count.toLocaleString()} · Unresolved groups: ${summary.unresolved_groups.toLocaleString()}`,'h3');
+    paragraph(overview,`Observed return groups: ${summary.return_group_count.toLocaleString()} · Observed variants: ${summary.observation_count.toLocaleString()} · Unresolved groups: ${summary.unresolved_groups.toLocaleString()}`,'h3');
     paragraph(overview,`${summary.source_count} distinct local exports accumulated. Missing records in a later export are retained; no current version is chosen for conflicting observations.`);
     paragraph(overview,`History built (UTC): ${summary.built_at_utc} · Frozen date cutoff: ${summary.cutoff_date}. First-observed and build times are local processing times, not download or publication times.`);
   } else {
@@ -177,7 +177,7 @@ async function showPriceIntake(refreshView = false) {
   const box = ui('state-price-intake'); box.replaceChildren();
   if (!status.enabled) { paragraph(box,'Automatic local XML intake is off. Enable the inbox option when starting the app. State downloads are a separate step.'); return; }
   paragraph(box,`Automatic local intake: ${status.state}. Check interval: ${status.interval_seconds} seconds. Last check (UTC): ${status.checked_at_utc || 'not yet'}.`);
-  paragraph(box,`Pending files: ${status.pending_files || 0} · File errors: ${status.error_count || 0}. Remote state downloads are not automated.`);
+  paragraph(box,`Pending files: ${status.pending_files || 0} · Errors: ${status.error_count || 0}. Remote state downloads are not automated.`);
   for (const result of status.results || []) if (result.state === 'error') paragraph(box,(result.file ? result.file+': ' : '')+result.error);
   if (refreshView && ((status.snapshot_id && status.snapshot_id !== statePriceSnapshot) || status.state === 'error')) await showStatePrices();
 }

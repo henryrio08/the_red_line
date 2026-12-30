@@ -60,6 +60,7 @@ class StatePriceWorker:
                 return self.scan(now)
         except (OSError,ValueError,KeyError) as error:
             self.status = {**self.status,'state':'error','checked_at_utc':now.isoformat(),
+                           'published_history':False,'changes':None,'error_count':1,'pending_files':0,'result_count':1,
                            'results':[{'state':'error','error':str(error)}]}
             return self.status
 
