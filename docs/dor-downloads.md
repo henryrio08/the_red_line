@@ -1,6 +1,6 @@
 # DOR download automation: verified requirements
 
-Checked December 29, 2026, America/Chicago. **A public monthly browser route is now verified**, including a completed November XML download and scoped streaming import. An operator-assisted download helper is implemented, with its real command run still to be checked. Fully unattended downloading remains unimplemented. Read [the Windows workflow and exact verification](monthly-prices.md). The credentialed service below is a separate interface.
+Checked December 29, 2026, America/Chicago. **A public monthly browser route is now verified**, including a completed November XML download and scoped streaming import. The operator-assisted download helper has completed a full live Mac/Chrome run. Fully unattended downloading remains unimplemented. Read [the Windows workflow and exact verification](monthly-prices.md). The credentialed service below is a separate interface.
 
 ## What the documented service actually does
 
@@ -51,7 +51,7 @@ The historical XML uses the same public-report structure and checked XSD as the 
 
 The public route now supplies a real response without vendor credentials. `src/download_retr_monthly.py` uses the observed browser controls after the operator reaches the historical page; it never clicks Agree or replays a stored session. It validates one completed month, retains a checked original/archive audit and imports the selected city data. Download failures stop explicitly rather than retrying agreement acceptance. `src/import_retr_monthly.py` also works directly on a completed file. Neither command uses guessed endpoints or document-number enumeration.
 
-The next acquisition check is a real end-to-end run of the optional browser command in the user's installed browser, separately from the already verified browser-tool download and importer. Fake-download tests check publication, cancellation and failures; they are not that live integration proof. No `.env` or vendor credential is needed for this public operator-assisted path. Fully unattended scheduling, future agreement decisions, amendment ordering and measured publisher coverage remain distinct work.
+A full end-to-end run of the optional command has now completed in installed Chrome on the development Mac, separately from the earlier browser-tool download. The archived original hash, monthly counts, selected import and replay behavior were verified. Windows/Edge browser interaction remains a separate platform check. No `.env` or vendor credential is needed for this public operator-assisted path. Fully unattended scheduling, future agreement decisions, amendment ordering and measured publisher coverage remain distinct work.
 
 ## Identity of the inspected package
 

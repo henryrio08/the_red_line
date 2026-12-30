@@ -1,6 +1,6 @@
 # Public monthly DOR prices
 
-Implemented and checked December 29, 2026, America/Chicago. The [official historical tool](https://tap.revenue.wi.gov/RETRHistoric) is a verified public browser route to statewide monthly XML. No vendor credential was needed for the checked download. A streaming importer now selects whole returns containing a Milwaukee City parcel. An optional browser helper is implemented; its full live command run remains a separate verification step. It requires the operator to decide whether to accept DOR's agreement each session.
+Implemented and checked December 29, 2026, America/Chicago. The [official historical tool](https://tap.revenue.wi.gov/RETRHistoric) is a verified public browser route to statewide monthly XML. No vendor credential was needed for the checked download. A streaming importer now selects whole returns containing a Milwaukee City parcel. The optional browser helper has completed a full live Mac/Chrome download, archive and import run. It requires the operator to decide whether to accept DOR's agreement each session.
 
 ## Use a downloaded monthly XML on Windows
 
@@ -62,6 +62,22 @@ The schema downloaded from the historical controls was byte-identical to the ear
 
 After the real monthly import and app restart, local intake accumulated three source hashes into **900 groups / 900 observations / zero unresolved groups**. November added 898 groups and supported one already observed return. The app displayed 588 positive and 312 zero prices, both date fields and a complete multi-parcel example. Its intake had no pending files/errors. All source XML and selected/history outputs remain local and ignored.
 
-All 215 isolated tests pass across 31 modules, including ten small-import, eight streaming-monthly and six download-flow checks. The live public download, streaming real-file import, local-worker accumulation and browser display were checked separately. The optional Playwright command itself has simulated-download tests and verified live selectors; it has **not** been claimed as a completed real end-to-end Windows or Mac command run. See [the source investigation](dor-downloads.md), [file explanations](file-guide.md) and [learning guide](learning-guide.md).
+All 215 isolated tests pass across 31 modules, including ten small-import, eight streaming-monthly and six download-flow checks. The live public download, streaming real-file import, local-worker accumulation and browser display were checked separately. The optional Playwright command now also has a completed real Mac/Chrome run, recorded below. A Windows/Edge browser run is separate from cross-platform code tests. See [the source investigation](dor-downloads.md), [file explanations](file-guide.md) and [learning guide](learning-guide.md).
 
 The final code/guide checkpoint `5f31fb8` passed Windows and Linux in [GitHub run 52660413631](https://github.com/henryrio08/the_red_line/actions/runs/52660413631). The check uses invented inputs and performs no live DOR request or agreement acceptance. Subsequent changes only save this verification result.
+
+## Full live command test
+
+Completed December 29, 2026, America/Chicago, using installed Chrome on the development Mac:
+
+```sh
+.venv/bin/python -u src/download_retr_monthly.py --browser chrome --month 202611
+```
+
+The operator accepted DOR's agreement in the fresh browser window. From there the command selected XML/November, captured the download, validated the complete statewide file, retained the original plus acquisition audit, rechecked the archive, published the 899-return city selection and exited successfully. It required no manual file copy or separate import command.
+
+The successful acquisition audit records a request at `2026-12-30T02:39:10.220459+00:00` and download completion at `2026-12-30T02:40:00.224545+00:00`—about fifty seconds from request to completion. These are UTC acquisition times, not publication or conveyance times. The original is retained under ignored `data/raw/retr_monthly/202611_20261230T024000224545Z/`, alongside `acquisition.json`. Its 74,647,239 bytes and SHA-256 exactly match the November reference above. Selected data has 899 returns/958 parcels, with the same 16,774 statewide source count.
+
+The repeated source hash did not invent a new export observation: accumulated history remained at three source hashes, 900 groups/900 observations and zero unresolved groups. All three earlier frozen app report pairs still verify. Raw source party information remains only in the local archive; the selected snapshot omits it.
+
+The first uninterrupted attempt had exceeded the old five-minute save limit and returned an unhelpful empty timeout message. It left no completed archive or new selection. The helper now allows a ten-minute save and prints phase/proper timeout messages; the successful retry validates that revised path. A transfer can still fail or time out, and a different platform/browser needs its own live check. This result does not establish unattended agreement acceptance, a scheduled service or a publication guarantee.

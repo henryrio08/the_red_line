@@ -4,7 +4,7 @@ The lending map, property snapshots, address lookup, history cards, and physical
 
 ## Start with the local app
 
-**Monthly-download checkpoint:** the public historical XML route is now verified. November's 75 MB file supplied 899 city-containing returns; the real app accumulated 900 groups from three source hashes. [The Windows guide](monthly-prices.md) covers the new streaming importer and optional browser helper. The helper waits for operator agreement acceptance and takes one month per run; its actual live command run remains to be checked separately. Start the app with the local intake flag to accumulate each new selected snapshot, and wait for it to appear before importing a different month. The vendor API is a separate credentialed interface; no anonymous endpoint was invented.
+**Monthly-download checkpoint:** the public historical XML route is now verified. November's 75 MB file supplied 899 city-containing returns; the real app accumulated 900 groups from three source hashes. [The Windows guide](monthly-prices.md) covers the new streaming importer and optional browser helper. The helper waits for operator agreement acceptance and takes one month per run; its full Mac/Chrome command run now passes, including archived source identity and replay without duplicate observations. Start the app with the local intake flag to accumulate each new selected snapshot, and wait for it to appear before importing a different month. The vendor API is a separate credentialed interface; no anonymous endpoint was invented.
 
 Updated December 29, 2026. From the repository folder in Windows PowerShell:
 
@@ -16,7 +16,7 @@ git pull --ff-only
 
 Open [the local workspace](http://127.0.0.1:8767/). Its source controls can obtain missing city snapshots, then you can search, build/reopen a report, prepare map context, open a notes editor and export a packet. Add `--check-updates-hours 24` at startup for optional publisher checks while the server runs. Old reports and packets remain frozen. Read [the full app guide](local-app.md) and [release status](release-status.md).
 
-The current local suite has 215 tests across thirty-one modules. The final monthly code/guide checkpoint passed Windows/Linux CI, as recorded in [release status](release-status.md). Code tests are separate from the optional downloader's live command, Windows native-browser or file-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
+The current local suite has 215 tests across thirty-one modules. The final monthly code/guide checkpoint passed Windows/Linux CI, as recorded in [release status](release-status.md). The downloader also passed a full live Mac/Chrome command run. Windows native-browser and file-picker proof remain separate from code tests. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
 
 ## Reproduce the separate lending map
 
