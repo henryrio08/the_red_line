@@ -5,56 +5,153 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evidence notes · $address | The Red Line</title>
   <style>
-    :root { color-scheme:light; --paper:#f5f3ed; --ink:#282d2c; --muted:#606962; --line:#d6d9cf; --red:#a13c35; }
+    :root { color-scheme:light; --paper:#f3efe5; --white:#fffdf7; --ink:#252921; --muted:#60665b; --line:#cccdbf; --red:#a02e28; --green:#314d40; --mono:ui-monospace,"Cascadia Code",Consolas,monospace; }
     * { box-sizing:border-box; } [hidden] { display:none !important; }
-    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
-    header,main,footer { max-width:1000px; margin:auto; padding:24px 32px; }
-    header { display:flex; justify-content:space-between; gap:16px; border-bottom:3px solid var(--red); }
-    .brand { font-size:22px; font-weight:800; letter-spacing:-.04em; } .eyebrow { color:var(--muted); text-transform:uppercase; font-size:12px; letter-spacing:.1em; }
-    h1 { font:500 clamp(30px,5vw,46px)/1.15 Georgia,serif; margin:12px 0 20px; overflow-wrap:anywhere; }
-    h2 { font:500 26px/1.3 Georgia,serif; margin:0 0 14px; } p { margin:10px 0 16px; }
-    a { color:#85332e; text-underline-offset:3px; overflow-wrap:anywhere; }
-    a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid var(--red); outline-offset:3px; }
-    .context { background:#eaece4; padding:18px 22px; margin:24px 0; }
-    .context dl { display:flex; flex-wrap:wrap; gap:14px 40px; margin:0; } dt { font-size:13px; color:var(--muted); } dd { margin:3px 0; font-weight:650; }
-    .note { color:var(--muted); font-size:14px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
-    button { font:600 14px/1.4 system-ui,sans-serif; border:1px solid var(--red); border-radius:3px; padding:10px 14px; background:#fffef9; color:var(--ink); cursor:pointer; }
-    button.primary { background:var(--red); color:white; } button:disabled { opacity:.55; cursor:default; }
-    label { display:block; font-weight:600; font-size:14px; margin:0 0 7px; }
-    input,textarea,select { max-width:100%; width:100%; border:1px solid #92998e; background:#fffef9; color:var(--ink); padding:11px; border-radius:3px; font:16px/1.5 system-ui,sans-serif; }
-    textarea { resize:vertical; } input[type=file] { background:transparent; border:1px dashed #92998e; font-size:14px; }
-    .field { margin:16px 0; } section { border-top:1px solid var(--line); padding:24px 0; }
-    fieldset { min-width:0; border:1px solid var(--line); background:#fffef9; padding:18px 22px; margin:20px 0; }
-    legend { font-weight:650; padding:0 8px; } .question { border-bottom:1px solid var(--line); padding-bottom:18px; }
-    #status { padding:13px 16px; border-left:3px solid var(--red); background:#eaece4; overflow-wrap:anywhere; }
-    #errors,#replacement { border:2px solid var(--red); padding:16px 20px; background:#fffef9; margin:20px 0; }
-    #errors li { margin:8px 0; } footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
-    @media(max-width:650px) { header,main,footer { padding:20px; } header { flex-direction:column; gap:4px; } fieldset { padding:14px; } .actions button { flex:1 1 auto; } .context dl { gap:14px 24px; } }
+    html { scroll-padding-top:24px; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header,main,footer { max-width:1100px; margin:auto; padding:24px 34px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:24px; border-top:5px solid var(--red); border-bottom:1px solid var(--ink); }
+    .brand { font:700 38px/1.1 Georgia,"Times New Roman",serif; letter-spacing:-1.7px; }
+    .document-label { font:11px/1.6 var(--mono); text-transform:uppercase; letter-spacing:.8px; text-align:right; color:var(--red); }
+    .eyebrow { color:var(--red); font:600 11px/1.6 var(--mono); text-transform:uppercase; letter-spacing:1px; }
+    .editor-intro { max-width:820px; padding:18px 0 8px; }
+    h1 { font:500 clamp(34px,5.2vw,58px)/1.1 Georgia,"Times New Roman",serif; letter-spacing:-1.7px; margin:12px 0 22px; }
+    h2 { font:500 29px/1.2 Georgia,"Times New Roman",serif; letter-spacing:-.5px; margin:0; scroll-margin-top:24px; }
+    h3 { font:500 23px/1.3 Georgia,"Times New Roman",serif; margin:0 0 12px; }
+    p { margin:0 0 16px; }
+    a { color:var(--green); text-underline-offset:3px; overflow-wrap:anywhere; }
+    :focus-visible { outline:3px solid #a85625; outline-offset:4px; }
+    .skip-link { position:absolute; top:8px; left:12px; z-index:10; transform:translateY(-150%); padding:10px 16px; background:var(--white); border:1px solid var(--ink); }
+    .skip-link:focus { transform:translateY(0); }
+    .context { border-block:1px solid var(--line); padding:20px 0 8px; margin:20px 0; }
+    .context dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 32px; margin:0 0 17px; }
+    .context dl div { min-width:0; }
+    dt { font:11px/1.6 var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+    dd { margin:5px 0 0; font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+    .context-links { display:flex; gap:4px 22px; flex-wrap:wrap; margin-top:8px; }
+    .context-links a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
+    .note { color:var(--muted); font-size:14px; line-height:1.65; }
+    .editor-index { border-block:1px solid var(--ink); padding:16px 0; margin:24px 0; }
+    .editor-index p { margin:0 0 9px; font:11px/1.6 var(--mono); text-transform:uppercase; letter-spacing:.7px; color:var(--muted); }
+    .editor-index ol { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); list-style:none; padding:0; margin:0; gap:2px 18px; }
+    .editor-index li { min-width:0; margin:0; }
+    .editor-index a { display:flex; gap:9px; align-items:center; min-height:44px; padding:8px 0; font-size:13px; text-decoration:none; color:var(--ink); }
+    .editor-index a span { flex-shrink:0; color:var(--red); font:11px/1.5 var(--mono); }
+    .editor-index a:hover { color:var(--red); text-decoration:underline; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px 12px; margin:18px 0; }
+    button { font:600 14px/1.5 system-ui,sans-serif; min-height:44px; max-width:100%; border:1px solid var(--green); border-radius:0; padding:10px 14px; background:var(--white); color:var(--ink); cursor:pointer; }
+    button.primary { background:var(--ink); color:var(--white); border-color:var(--ink); }
+    button:hover:not(:disabled) { background:#e3e8dc; }
+    button.primary:hover:not(:disabled) { background:var(--red); border-color:var(--red); }
+    button:disabled { opacity:.55; cursor:default; }
+    label { display:block; font-weight:650; font-size:14px; margin:0 0 7px; }
+    input,textarea,select { max-width:100%; width:100%; min-width:0; border:1px solid #8b9383; background:var(--white); color:var(--ink); padding:11px; border-radius:0; font:16px/1.5 system-ui,sans-serif; }
+    input,select { min-height:44px; }
+    textarea { resize:vertical; }
+    input[type=file] { background:var(--white); font-size:14px; }
+    .field { margin:18px 0; min-width:0; }
+    .field-hint,.field-count { font-size:13px; line-height:1.6; color:var(--muted); margin:7px 0 0; }
+    .field-count { font-variant-numeric:tabular-nums; }
+    .field-count.over-limit,.field-count.error { color:var(--red); font-weight:650; }
+    section { border-top:1px solid var(--line); padding:30px 0; min-width:0; }
+    .section-heading { display:flex; gap:15px; align-items:baseline; margin-bottom:17px; }
+    .section-number { color:var(--red); font:13px/1.5 var(--mono); flex-shrink:0; }
+    section>p { max-width:82ch; }
+    .empty-state { margin:16px 0 22px; border-left:2px solid var(--line); padding:12px 18px; color:var(--muted); font-size:14px; }
+    .empty-state p:last-child { margin-bottom:0; }
+    fieldset { min-width:0; border:1px solid var(--line); border-top:2px solid var(--red); background:var(--white); padding:20px 24px; margin:26px 0; }
+    legend { font-weight:650; font-size:14px; padding:0 9px; }
+    .observation-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 24px; }
+    .observation-grid .field { margin:0; }
+    .field-wide { grid-column:1/-1; }
+    .observation>button { margin-top:18px; }
+    .question { border-top:1px solid var(--line); padding:6px 0 22px; margin:20px 0; }
+    .question>.field { margin-top:14px; }
+    .keep-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; margin-top:22px; }
+    .keep-option { min-width:0; border-top:2px solid var(--green); padding-top:20px; }
+    .keep-option .eyebrow { margin-bottom:8px; }
+    .keep-option .actions { align-items:flex-start; }
+    details { border-top:1px solid var(--line); margin-top:20px; padding-top:5px; }
+    summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:14px; font-weight:650; color:var(--green); }
+    #pasted-notes { font:13px/1.6 var(--mono); }
+    #status { padding:12px 16px; border-left:3px solid var(--green); background:#e5e8dc; overflow-wrap:anywhere; font-size:14px; }
+    #save-state { margin:10px 0 20px; }
+    #errors,#replacement { border:1px solid var(--line); border-left:3px solid var(--red); padding:18px 20px; background:var(--white); margin:20px 0; scroll-margin-top:24px; }
+    #replacement h2 { font:650 17px/1.4 system-ui,sans-serif; letter-spacing:0; margin-bottom:10px; }
+    #replacement .actions { margin-bottom:0; }
+    #errors li { margin:9px 0; }
+    footer { color:var(--muted); font:11px/1.8 var(--mono); border-top:1px solid var(--ink); padding-bottom:35px; }
+    header,main,footer,h1,h2,h3,dd,fieldset,.context,.keep-option { overflow-wrap:anywhere; }
+    @media(max-width:760px) {
+      header,main,footer { padding:22px; }
+      .brand { font-size:34px; }
+      .editor-index ol { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .keep-grid { grid-template-columns:1fr; gap:26px; }
+      .observation-grid { gap:18px; }
+    }
+    @media(max-width:480px) {
+      header,main,footer { padding:20px 18px; }
+      header { align-items:flex-start; flex-direction:column; gap:12px; }
+      .document-label { text-align:left; }
+      h1 { font-size:36px; letter-spacing:-1.1px; }
+      h2 { font-size:27px; }
+      .context dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; }
+      .context dd { font-size:18px; }
+      .editor-index ol { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 14px; }
+      .section-heading { gap:11px; }
+      fieldset { padding:16px; }
+      .observation-grid { grid-template-columns:1fr; }
+      .actions { flex-direction:column; align-items:stretch; }
+      .actions button { width:100%; }
+      .observation>button,.question>button { width:100%; }
+      #errors,#replacement { padding:16px; }
+    }
   </style>
 </head>
 <body>
-  <header><div class="brand">the red line</div><div class="eyebrow">Evidence notes · local editor</div></header>
+  <a class="skip-link" href="#purpose-title">Skip to writing notes</a>
+  <header><div class="brand">the red line</div><div class="document-label">Evidence notes<br>Local editor</div></header>
   <main>
-    <div class="eyebrow">Supplied observations and questions</div><h1>$address</h1>
-    <p>Write dated, referenced notes for this evidence packet. Your observations remain unverified and separate from the city records.</p>
+    <div class="editor-intro">
+      <div class="eyebrow">Supplied observations and questions</div><h1>$address</h1>
+      <p>Write dated, referenced notes for this evidence packet. Your observations remain unverified and separate from the city records.</p>
+    </div>
     <div class="context"><dl><div><dt>Subject taxkey</dt><dd>$taxkey</dd></div><div><dt>Sales year</dt><dd>$sales_year</dd></div><div><dt>Included comparisons</dt><dd>$comparison_count</dd></div></dl>
-    <p class="note">Frozen report generated (UTC): $source_generated<br><a href="$source_html">Read the frozen property report</a> · <a href="$source_json">Source facts and audit</a></p></div>
+      <p class="note">Frozen report generated (UTC): $source_generated</p><div class="context-links"><a href="$source_html">Read the frozen property report</a><a href="$source_json">Source facts and audit</a></div>
+    </div>
     <p class="note">No notes are sent to a server. Download JSON to keep a portable copy and use it when building your packet. Browser drafts are optional and stay in this browser/address.</p>
-    <div class="field"><label for="import-notes">Import notes file</label><input type="file" id="import-notes" accept=".json,application/json"><p class="note">Choose the JSON file in this control. Opening it in another app does not import it here. Files must match this subject, year, and included parcel set and be at most 2 MiB.</p></div>
-    <details><summary>Or paste notes JSON</summary><div class="field"><label for="pasted-notes">Notes JSON text</label><textarea id="pasted-notes" rows="6" maxlength="2097152" spellcheck="false"></textarea><p class="note">Paste the complete JSON document, then import it. The same context checks and replacement choice apply; pasted text does not change your form until accepted.</p><button type="button" id="import-pasted-notes">Import pasted JSON</button></div></details>
-    <div id="replacement" hidden><p id="replacement-label"></p><div class="actions"><button type="button" id="replace-form">Replace form</button><button type="button" id="keep-editing">Keep editing</button></div></div>
+    <p class="note">Start with your purpose below, or <a href="#import-title">import an existing notes document</a>.</p>
+    <nav class="editor-index" aria-label="Notes editor sections"><p>In this editor</p><ol>
+      <li><a href="#purpose-title"><span>01</span>Purpose</a></li>
+      <li><a href="#observations-title"><span>02</span>Observations</a></li>
+      <li><a href="#questions-title"><span>03</span>Open questions</a></li>
+      <li><a href="#keep-title"><span>04</span>Keep notes</a></li>
+      <li><a href="#import-title"><span>05</span>Import notes</a></li>
+    </ol></nav>
     <div id="status" role="status" aria-live="polite">Starting local editor…</div>
-    <p id="save-state" class="note"></p><div id="errors" role="alert" tabindex="-1" hidden></div>
-    <section aria-labelledby="purpose-title"><h2 id="purpose-title">Purpose</h2><div class="field"><label for="purpose">What would you like reviewed? (up to 1,000 characters)</label><textarea id="purpose" rows="3"></textarea></div></section>
-    <section aria-labelledby="observations-title"><h2 id="observations-title">Dated observations</h2><p class="note">Choose the parcel and time context explicitly. References stay text; this editor does not open sources or read attachments.</p>
+    <p id="save-state" class="note"></p>
+    <div id="replacement" role="region" aria-labelledby="replacement-title" hidden><h2 id="replacement-title">Keep your current work or replace it</h2><p id="replacement-label"></p><div class="actions"><button type="button" id="keep-editing">Keep editing</button><button type="button" id="replace-form">Replace form</button></div></div>
+    <div id="errors" role="alert" tabindex="-1" hidden></div>
+    <section aria-labelledby="purpose-title"><div class="section-heading"><span class="section-number" aria-hidden="true">01</span><h2 id="purpose-title" tabindex="-1">Purpose</h2></div><div class="field"><label for="purpose">What would you like reviewed? (up to 1,000 characters)</label><textarea id="purpose" rows="3" aria-required="true" aria-describedby="purpose-hint purpose-count"></textarea><p id="purpose-hint" class="field-hint">Describe the record or question you want reviewed and what you hope to learn. Counts ignore whitespace at the beginning and end; your text stays as typed.</p><p id="purpose-count" class="field-count"></p></div></section>
+    <section aria-labelledby="observations-title"><div class="section-heading"><span class="section-number" aria-hidden="true">02</span><h2 id="observations-title" tabindex="-1">Dated observations</h2></div><p class="note">Choose the parcel and time context explicitly. References stay text; this editor does not open sources or read attachments.</p>
       <p id="observation-count" class="note"></p><div id="observations"></div><button type="button" id="add-observation">Add observation</button>
     </section>
-    <section aria-labelledby="questions-title"><h2 id="questions-title">Open questions</h2><p id="question-count" class="note"></p><div id="questions"></div><button type="button" id="add-question">Add question</button></section>
-    <section aria-labelledby="keep-title"><h2 id="keep-title">Keep your notes</h2>
-      <div class="actions"><button type="button" id="check-notes">Check notes</button><button type="button" id="download-notes" class="primary">Download notes JSON</button></div>
-      <p class="note">A download request cannot confirm that your browser saved the file, so it keeps the leave-page warning for edits. Check the saved JSON, then pass it to the packet builder. Saving a browser draft also keeps your work here. These notes do not alter property records, comparison ranks, or condition status.</p>
-      <div class="actions"><button type="button" id="save-draft">Save browser draft</button><button type="button" id="restore-draft">Restore browser draft</button><button type="button" id="delete-draft">Delete browser draft</button></div>
-      <p id="draft-state" class="note"></p><p class="note">Drafts can keep unfinished fields, but packet notes must pass validation. Browser storage can be unavailable, cleared, or different for another address or local-file page. A JSON download is your portable saved copy.</p>
+    <section aria-labelledby="questions-title"><div class="section-heading"><span class="section-number" aria-hidden="true">03</span><h2 id="questions-title" tabindex="-1">Open questions</h2></div><p id="question-count" class="note"></p><div id="questions"></div><button type="button" id="add-question">Add question</button></section>
+    <section aria-labelledby="keep-title"><div class="section-heading"><span class="section-number" aria-hidden="true">04</span><h2 id="keep-title" tabindex="-1">Keep your notes</h2></div>
+      <div class="keep-grid">
+        <div class="keep-option"><p class="eyebrow">Portable copy</p><h3>Check, then download</h3>
+          <div class="actions"><button type="button" id="check-notes">Check notes</button><button type="button" id="download-notes" class="primary">Download notes JSON</button></div>
+          <p class="note">A download request cannot confirm that your browser saved the file, so it keeps the leave-page warning for edits. Check the saved JSON, then pass it to the packet builder. Saving a browser draft also keeps your work here. These notes do not alter property records, comparison ranks, or condition status.</p>
+        </div>
+        <div class="keep-option"><p class="eyebrow">This browser only</p><h3>Save unfinished work</h3>
+          <div class="actions"><button type="button" id="save-draft">Save browser draft</button><button type="button" id="restore-draft">Restore browser draft</button><button type="button" id="delete-draft">Delete browser draft</button></div>
+          <p id="draft-state" class="note"></p><p class="note">Drafts can keep unfinished fields, but packet notes must pass validation. Browser storage can be unavailable, cleared, or different for another address or local-file page. A JSON download is your portable saved copy.</p>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="import-title"><div class="section-heading"><span class="section-number" aria-hidden="true">05</span><h2 id="import-title" tabindex="-1">Import existing notes</h2></div><p class="note">Bring in a saved document for this report. Edited work gets a choice before the form is replaced.</p>
+      <div class="field"><label for="import-notes">Import notes file</label><input type="file" id="import-notes" accept=".json,application/json"><p class="note">Choose the JSON file in this control. Opening it in another app does not import it here. Files must match this subject, year, and included parcel set and be at most 2 MiB.</p></div>
+      <details><summary>Or paste notes JSON</summary><div class="field"><label for="pasted-notes">Notes JSON text</label><textarea id="pasted-notes" rows="6" maxlength="2097152" spellcheck="false"></textarea><p class="note">Paste the complete JSON document, then import it. The same context checks and replacement choice apply; pasted text does not change your form until accepted.</p><button type="button" id="import-pasted-notes">Import pasted JSON</button></div></details>
     </section>
     <noscript><p>JavaScript is needed for this offline editor. You can still edit the example notes JSON and use the packet builder.</p></noscript>
   </main>

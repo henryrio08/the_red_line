@@ -107,7 +107,10 @@ class NotesEditor {
   changed() {
     this.errors.replaceChildren();
     this.errors.hidden = true;
-    document.getElementById("save-state").textContent = this.isDirty() ? "This form has unconfirmed changes. Save a browser draft or check the downloaded JSON before leaving." : "Current form matches the initial, imported, or saved browser draft copy.";
+    document.getElementById("save-state").textContent = this.isDirty() ? "This form has unconfirmed changes. Save a browser draft or check the downloaded JSON before leaving." :
+      this.keptKind === "draft" ? "This form matches your last saved browser draft. Download JSON for a portable copy." :
+      this.keptKind === "import" ? "This form matches the imported notes copy." : "Starting notes are loaded. Save a browser draft as you work, or download JSON for a portable copy.";
+    this.updateCount(document.getElementById("purpose"), this.notes.purpose, this.context.schema.limits.purpose);
   }
 
   showErrors(errors) {
@@ -150,49 +153,92 @@ class NotesEditor {
     document.getElementById("replace-form").addEventListener("click", () => {
       if (this.pending) this.applyReplacement(this.pending.notes, this.pending.label, this.pending.kind);
     });
-    document.getElementById("keep-editing").addEventListener("click", () => { this.pending = null; document.getElementById("replacement").hidden = true; this.say("Current form kept."); });
+    document.getElementById("keep-editing").addEventListener("click", () => {
+      this.pending = null; document.getElementById("replacement").hidden = true;
+      document.getElementById("purpose").focus(); this.say("Current form kept.");
+    });
   }
 
-  field(parent, labelText, id, element, value, handler) {
-    const wrapper = document.createElement("div"); wrapper.className = "field";
+  updateCount(element, value, limit) {
+    const count = textLength(trimNotesText(value, this.context.schema));
+    const counter = document.getElementById(element.id + "-count");
+    const excess = count - limit;
+    counter.textContent = `${count.toLocaleString()} of ${limit.toLocaleString()} characters` + (excess > 0 ? ` · ${excess.toLocaleString()} over the limit` : "");
+    counter.classList.toggle("over-limit", excess > 0);
+    if (excess > 0) element.setAttribute("aria-invalid", "true");
+    else element.removeAttribute("aria-invalid");
+  }
+
+  field(parent, labelText, id, element, value, handler, options = {}) {
+    const wrapper = document.createElement("div"); wrapper.className = "field" + (options.wide ? " field-wide" : "");
     const label = document.createElement("label"); label.htmlFor = id; label.textContent = labelText;
-    element.id = id; element.value = value;
-    element.addEventListener("input", event => { handler(event.target.value); this.changed(); });
+    element.id = id; element.value = value; element.setAttribute("aria-required", "true");
+    element.addEventListener("input", event => {
+      handler(event.target.value);
+      if (options.limit) this.updateCount(element, event.target.value, options.limit);
+      this.changed();
+    });
     wrapper.append(label, element); parent.append(wrapper);
+    const descriptions = [];
+    if (options.hint) {
+      const hint = document.createElement("p"); hint.id = id + "-hint"; hint.className = "field-hint";
+      hint.textContent = options.hint; wrapper.append(hint); descriptions.push(hint.id);
+    }
+    if (options.limit) {
+      const counter = document.createElement("p"); counter.id = id + "-count"; counter.className = "field-count";
+      wrapper.append(counter); descriptions.push(counter.id); this.updateCount(element, value, options.limit);
+    }
+    if (descriptions.length) element.setAttribute("aria-describedby", descriptions.join(" "));
   }
 
   render() {
     document.getElementById("purpose").value = this.notes.purpose;
     const observations = document.getElementById("observations"); observations.replaceChildren();
+    if (!this.notes.observations.length) {
+      const empty = document.createElement("p"); empty.className = "empty-state";
+      empty.textContent = "No observations yet. Add one when you have a dated, attributable source. You can also keep notes with just a purpose and questions."; observations.append(empty);
+    }
     this.notes.observations.forEach((observation, index) => {
       const box = document.createElement("fieldset"); box.className = "observation";
       const legend = document.createElement("legend"); legend.textContent = `Observation ${index + 1} · unverified`; box.append(legend);
+      observations.append(box);
+      const metadata = document.createElement("div"); metadata.className = "observation-grid"; box.append(metadata);
       const parcels = document.createElement("select");
       this.context.parcels.forEach(parcel => { const option = document.createElement("option"); option.value = parcel.taxkey; option.textContent = parcel.label; parcels.append(option); });
-      this.field(box, "Parcel", `observation-${index}-taxkey`, parcels, observation.taxkey, value => { observation.taxkey = value; });
+      this.field(metadata, "Parcel", `observation-${index}-taxkey`, parcels, observation.taxkey, value => { observation.taxkey = value; },
+        {wide:true, hint:"Choose the subject or one of this report's included comparison homes."});
       const date = document.createElement("input"); date.type = "date"; date.max = utcToday();
-      this.field(box, "Observation date (no later than today, UTC)", `observation-${index}-observed_on`, date, observation.observed_on, value => { observation.observed_on = value; });
+      this.field(metadata, "Observation date (no later than today, UTC)", `observation-${index}-observed_on`, date, observation.observed_on, value => { observation.observed_on = value; });
       const contexts = document.createElement("select");
       [["", "Choose time context"], ["at_sale", "Near the sale — as supplied"], ["current", "Current observation — as supplied"], ["other", "Other time context — as supplied"]].forEach(([value, label]) => {
         const option = document.createElement("option"); option.value = value; option.textContent = label; contexts.append(option);
       });
-      this.field(box, "Time context", `observation-${index}-time_context`, contexts, observation.time_context, value => { observation.time_context = value; });
+      this.field(metadata, "Time context", `observation-${index}-time_context`, contexts, observation.time_context, value => { observation.time_context = value; },
+        {hint:"Say whether the observation concerns the sale period, the present, or another time."});
       const reference = document.createElement("textarea"); reference.rows = 2;
-      this.field(box, `Source URL or document/page reference (up to ${this.context.schema.limits.reference} characters)`, `observation-${index}-reference`, reference, observation.reference, value => { observation.reference = value; });
+      this.field(box, `Source URL or document/page reference (up to ${this.context.schema.limits.reference} characters)`, `observation-${index}-reference`, reference, observation.reference, value => { observation.reference = value; },
+        {limit:this.context.schema.limits.reference, hint:"Identify the source and page or record number where available. References stay text and are not opened."});
       const statement = document.createElement("textarea"); statement.rows = 4;
-      this.field(box, `Your observation (up to ${this.context.schema.limits.statement} characters)`, `observation-${index}-statement`, statement, observation.statement, value => { observation.statement = value; });
+      this.field(box, `Your observation (up to ${this.context.schema.limits.statement} characters)`, `observation-${index}-statement`, statement, observation.statement, value => { observation.statement = value; },
+        {limit:this.context.schema.limits.statement, hint:"Describe what the source supports, its date, and anything still uncertain. Supplied observations remain unverified."});
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = `Remove observation ${index + 1}`;
       remove.addEventListener("click", () => { this.notes.observations.splice(index, 1); this.render(); this.changed(); document.getElementById("add-observation").focus(); });
-      box.append(remove); observations.append(box);
+      box.append(remove);
     });
     const questions = document.getElementById("questions"); questions.replaceChildren();
+    if (!this.notes.questions.length) {
+      const empty = document.createElement("p"); empty.className = "empty-state";
+      empty.textContent = "No questions yet. Add an open question you want a reviewer to investigate, or leave this section empty."; questions.append(empty);
+    }
     this.notes.questions.forEach((question, index) => {
       const row = document.createElement("div"); row.className = "question";
+      questions.append(row);
       const input = document.createElement("textarea"); input.rows = 2;
-      this.field(row, `Question ${index + 1} (up to ${this.context.schema.limits.question} characters)`, `question-${index}`, input, question, value => { this.notes.questions[index] = value; });
+      this.field(row, `Question ${index + 1} (up to ${this.context.schema.limits.question} characters)`, `question-${index}`, input, question, value => { this.notes.questions[index] = value; },
+        {limit:this.context.schema.limits.question});
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = `Remove question ${index + 1}`;
       remove.addEventListener("click", () => { this.notes.questions.splice(index, 1); this.render(); this.changed(); document.getElementById("add-question").focus(); });
-      row.append(remove); questions.append(row);
+      row.append(remove);
     });
     document.getElementById("observation-count").textContent = `${this.notes.observations.length} of ${this.context.schema.limits.observations} observations`;
     document.getElementById("question-count").textContent = `${this.notes.questions.length} of ${this.context.schema.limits.questions} questions`;
@@ -256,6 +302,7 @@ class NotesEditor {
     this.importTicket++;
     this.notes = structuredClone(notes); this.kept = JSON.stringify(this.notes); this.keptKind = kind;
     this.pending = null; document.getElementById("replacement").hidden = true; this.render(); this.say(label + " loaded. Observations remain unverified.");
+    document.getElementById("purpose").focus();
   }
 
   refreshDraftButtons() {

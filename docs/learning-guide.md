@@ -271,7 +271,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 218 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 219 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -435,6 +435,14 @@ A dirty fingerprint tracks notes relative to the last initial/imported/browser-d
 
 File reads also snapshot the starting form. If newer edits are saved as a draft before a read finishes, the changed fingerprint still forces a replacement choice. Restoring or applying a replacement invalidates earlier read tickets. This matters because checking only whether a form is dirty at completion would miss newer work that has already been saved.
 
+### Follow the polished writing form
+
+The editor's section index leads through purpose, observations, questions, keeping work and imports. The import tools sit after the writing area, with a direct shortcut near the introduction. `notes_editor.html` keeps subject/year/reference links visible and separates a portable JSON download from an optional browser draft. Build a new editor to use this template; older generated editors keep their embedded layout and script.
+
+`field` connects each generated input to its label, hint and count using `aria-describedby`. Observation metadata is grouped together, while reference and statement fields have room for longer text. The empty-state messages explain that observations and questions may be omitted; an added row still needs its required fields before download. `updateCount` calls `trimNotesText` and `textLength`, matching the validator's whitespace and Unicode rules. An emoji counts as one code point. Counts flag over-limit text without truncating it or adding a native `maxlength` to the notes fields, so unfinished drafts remain editable. Input listeners update the count without rebuilding the field and moving the cursor.
+
+The keeping-work message distinguishes the starting notes, an imported copy, a saved browser draft and later unconfirmed edits. Those labels describe which copy matches the form; they do not certify a browser download. The replacement choice still focuses `Keep editing` first. Keeping the current work or accepting a replacement then returns focus to the purpose field, rather than leaving it on a button that has become hidden. Async read tickets, draft validation, download bytes and source-record boundaries continue through their existing checks.
+
 ### Browser function inventory
 
 | File | Function or method | Responsibility |
@@ -449,22 +457,23 @@ File reads also snapshot the starting form. If newer edits are saved as a draft 
 | `notes_editor.js` | `NotesEditor.constructor` | Initialize state, controls, draft availability and the unload warning. |
 | `notes_editor.js` | `NotesEditor.isDirty` | Compare current notes with the initial/imported/browser-draft fingerprint. |
 | `notes_editor.js` | `NotesEditor.say` | Announce an action result as text. |
-| `notes_editor.js` | `NotesEditor.changed` | Clear stale errors and update the keeping-work message. |
+| `notes_editor.js` | `NotesEditor.changed` | Clear stale errors, describe the current kept-copy state and update the purpose count. |
 | `notes_editor.js` | `NotesEditor.showErrors` | Render readable validation errors and focus them. |
 | `notes_editor.js` | `NotesEditor.bindActions` | Connect controls to explicit form/import/download/draft actions. |
-| `notes_editor.js` | `NotesEditor.field` | Create one labeled input and its state update listener. |
-| `notes_editor.js` | `NotesEditor.render` | Rebuild observation/question groups, labels, counts and limit buttons. |
+| `notes_editor.js` | `NotesEditor.updateCount` | Count trimmed Unicode characters, show the limit and mark over-limit text without changing it. |
+| `notes_editor.js` | `NotesEditor.field` | Create a labeled input, associated guidance/counts and an input listener that preserves the current field. |
+| `notes_editor.js` | `NotesEditor.render` | Rebuild grouped observations/questions, optional empty states, labeled fields and list-limit buttons. |
 | `notes_editor.js` | `NotesEditor.downloadNotes` | Request validated notes JSON, retain the edit warning, and clean up on success/failure. |
 | `notes_editor.js` | `NotesEditor.importPasted` | Send explicit pasted UTF-8 JSON through the same bounded guarded import. |
 | `notes_editor.js` | `NotesEditor.importNotes` | Read a bounded file, reject stale reads, and protect edits made during the read. |
 | `notes_editor.js` | `NotesEditor.proposeReplacement` | Ask before replacing unkept edits or work changed during a read. |
-| `notes_editor.js` | `NotesEditor.applyReplacement` | Load an approved import/draft and invalidate older reads. |
+| `notes_editor.js` | `NotesEditor.applyReplacement` | Load an approved import/draft, invalidate older reads and return keyboard focus to the purpose. |
 | `notes_editor.js` | `NotesEditor.refreshDraftButtons` | Check scoped draft availability and handle unavailable browser storage. |
 | `notes_editor.js` | `NotesEditor.saveDraft` | Save an explicit unfinished browser copy or retain current text on failure. |
 | `notes_editor.js` | `NotesEditor.restoreDraft` | Invalidate older reads, check the stored envelope/context, and propose a replacement. |
 | `notes_editor.js` | `NotesEditor.deleteDraft` | Remove only this browser draft while preserving the current form. |
 
-Three `.cjs` test drivers exercise pure validation and isolated controller logic, with shared DOM/storage/download doubles in `notes_controller_fixture.cjs`. Four optional Node-backed notes-editor methods invoke those three drivers; a fifth optional method uses `check_app_notes.cjs` for the app file/text transport helpers, and a sixth uses `check_app_workflow.cjs` for report switching and chapter navigation. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, delayed reads, download setup cleanup, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. A saved Chrome download also passed through packet export on December 25. File-picker automation stalled, so successful browser file import remains unverified. Read [the transfer checks](notes-transfer-checks.md) for the distinction and a manual repeat procedure.
+Four `.cjs` test drivers exercise notes validation, controller transfers and rendered fields. The existing controller/transfer drivers share DOM/storage/download doubles in `notes_controller_fixture.cjs`; `check_notes_layout.cjs` uses a separate richer invented page to run the actual editor constructor and rendering. Five optional Node-backed notes-editor methods invoke those four drivers. Two further optional methods use `check_app_notes.cjs` for app file/text transport and `check_app_workflow.cjs` for report switching and chapter navigation. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, delayed reads, download setup cleanup, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. A saved Chrome download also passed through packet export on December 25. File-picker automation stalled, so successful browser file import remains unverified. Read [the transfer checks](notes-transfer-checks.md) for the distinction and a manual repeat procedure.
 
 In the JavaScript class, `this` means one editor instance with its own notes/context. Arrow callbacks keep that same `this` while responding to input and button events. `async`/`await` lets file reading finish without freezing the form; a request counter guards the order of completions. `JSON.parse` reads data and `JSON.stringify` creates the portable notes format. Neither runs text as code. The standalone notes editor cannot invoke Python. Downloaded notes can be supplied to the packet CLI or selected in the local app, whose explicit request calls the same authoritative exporter. The local app transfers original file bytes to its local server; it sends no notes to an outside publisher.
 
@@ -562,14 +571,14 @@ The complete source inventory is 143 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total eighteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total eighteen; combined with seven notes-editor helpers and eighteen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
 The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).
 
 
-The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these transport helpers and the report-switch/navigation helpers under Node without attaching page startup actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now eighteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these transport helpers and the report-switch/navigation helpers under Node without attaching page startup actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now eighteen app helpers, seven notes-editor helpers and eighteen notes-editor methods.
 
 
 ### Follow the current report workspace
@@ -644,4 +653,4 @@ The reader's digest identifies the entire original statewide file, while its aud
 
 `download_retr_monthly.py` separates an operator decision from repeatable browser actions. It opens the public historical tool and waits for its heading after the person using it has decided whether to accept DOR's agreement. There is no Agree click, stored consent, session replay or vendor credential. It then scopes the month link to the selected year's group, verifies XML is checked and uses the browser's download object rather than inventing a file URL.
 
-The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 143 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and seventeen notes-editor methods.
+The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 143 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and eighteen notes-editor methods.

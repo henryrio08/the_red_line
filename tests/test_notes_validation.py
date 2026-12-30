@@ -122,6 +122,19 @@ class NotesValidationTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertEqual(json.loads(run.stdout)['result'], 'passed')
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for rendered editor checks')
+    def test_rendered_editor_preserves_text_counters_guidance_and_focus(self):
+        context = {'schema': NOTES_SCHEMA, 'subject_taxkey': SUBJECT, 'sales_year': 2026,
+                   'parcels': [{'taxkey': SUBJECT, 'label': 'Invented subject'},
+                               {'taxkey': OTHER, 'label': 'Invented comparison'}],
+                   'storage_key': 'isolated-layout-test', 'context_id': 'isolated-layout-test',
+                   'download_filename': f'notes_{SUBJECT}_sales_2026.json'}
+        run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_notes_layout.cjs'))],
+                             input=json.dumps({'context': context, 'notes': notes_example()}),
+                             text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)['checks'], 'passed')
+
 
 if __name__ == '__main__':
     unittest.main()
