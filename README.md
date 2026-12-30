@@ -151,7 +151,7 @@ Start-Process .\reports\property_0730430000.html
 
 On macOS/Linux, use `.venv/bin/python` and forward slashes with the same script names and arguments, then open the generated HTML. Reports include recorded assessments with their own year, physical fields, matching selected-year sales, attribution, and source/retrieval dates. The accompanying JSON preserves selected facts and audits; the browser's Print command can print or save the report.
 
-Downloads save immutable selected-field snapshots under ignored `data/raw/property_snapshots/`. A normal rerun verifies and reuses the latest completed snapshot. Add `--refresh` to a download command to acquire another snapshot while keeping earlier ones. Refresh is manual and follows the publisher's data; it is not an automatic live-sale service. Owner names and mailing addresses are omitted.
+Downloads save immutable selected-field snapshots under ignored `data/raw/property_snapshots/`. A normal rerun verifies and reuses the latest completed snapshot. Add `--refresh` to a download command to acquire another snapshot while keeping earlier ones. CLI refreshes are explicit; the running app can also make optional periodic publisher checks. These follow published data rather than providing a verified live-sale service. Owner names and mailing addresses are omitted.
 
 The reference acquisition verifies 159,950 property records and 5,690 sales rows. It preserves repeated sales and five unmatched sale rows. The facts report provides no estimated fair price or causal conclusion. Property lookup and lending geography are not yet joined.
 
@@ -197,7 +197,7 @@ Select one year explicitly; the default remains 2024. On Windows:
 Start-Process .\reports\property_0730430000_sales_2026.html
 ```
 
-The 2025 snapshot contains 5,577 rows spanning January–December. The 2026 snapshot contains 3,870 rows, with nonfuture dates through October 25 and one future-dated December entry retained in its audit and excluded from events/comparison eligibility. Reports show partial coverage, observed dates, and source modification/retrieval times separately. This is a manually refreshed published file, not a live feed. See [newer-sales notes](docs/newer-sales.md).
+The December 23 reference snapshots contain 5,577 rows for 2025 and 3,870 for 2026. At that frozen cutoff, the 2026 file had nonfuture dates through October 25 and a future-dated December entry retained in its audit but excluded from events/comparison eligibility. Later acquisitions use their own frozen cutoffs; they do not rewrite earlier reports. Reports show partial coverage, observed dates, and source modification/retrieval times separately. Explicit or optional publisher checks refresh these annual files; they remain separate from the DOR monthly observations. See [newer-sales notes](docs/newer-sales.md).
 
 2025 and 2026 reports use separate `_sales_YEAR` filenames and matching annual rules. No years are pooled and missing selected data never falls back. JSON format version 2 uses `sales` and `sales_period`, replacing the old fixed `sales_2024` event-array key. Each computer downloads its own ignored snapshots and generates its reports locally.
 

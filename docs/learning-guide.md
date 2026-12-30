@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 28, 2026. This guide describes the local property-evidence app and the separate lending-map pipeline: versioned city snapshots, address lookup, historical cards, physical comparison homes, location/condition review, notes and evidence ZIPs. The app adds saved reports, map preparation, snapshot changes, optional publisher checks and a dated national mortgage benchmark. The comparison cohort covers one-unit residential parcels. D5 remains the individually reviewed local archival description; other areas retain their geographic coverage and scoped broader context. The full product's remaining source, hosting and research work is recorded in [release status](release-status.md).
+Updated December 29, 2026. This guide describes the local property-evidence app and the separate lending-map pipeline: versioned city snapshots, address lookup, historical cards, physical comparison homes, location/condition review, notes and evidence ZIPs. The app adds saved reports, map preparation, snapshot changes, optional publisher checks, public monthly state-price imports and a dated national mortgage benchmark. The comparison cohort covers one-unit residential parcels. D5 remains the individually reviewed local archival description; other areas retain their geographic coverage and scoped broader context. The full product's remaining source, hosting and research work is recorded in [release status](release-status.md).
 
 Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
 
@@ -63,7 +63,7 @@ flowchart LR
     EV --> EO[Printable summary and portable ZIP with full audit]
 ```
 
-The city property dictionary's tract field has an older geographic vintage. Property history therefore uses the exact taxkey's parcel polygon directly against the 1937 archival polygons. It is not joined to the county lending tracts. Property snapshots omit owner names and owner mailing addresses. Address lookup runs in the terminal; the browser displays a generated report rather than a live search app.
+The city property dictionary's tract field has an older geographic vintage. Property history therefore uses the exact taxkey's parcel polygon directly against the 1937 archival polygons. It is not joined to the county lending tracts. Property snapshots omit owner names and owner mailing addresses. Address lookup is available through both the CLI and the local browser app. The app calls `LocalApp.search` against checked local snapshots and builds frozen reports after exact parcel selection.
 
 ## Trace one record
 
