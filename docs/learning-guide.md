@@ -270,7 +270,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 165 tests across twenty-five modules:
+The current suite has 216 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -291,7 +291,7 @@ The current suite has 165 tests across twenty-five modules:
 - `test_packet_export.py`: exact source copies, ZIP extraction/manifest identities, safe relative links, escaped unverified notes, versioned exports, and preserving older packets on failure.
 - `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, transfer failures/races/size boundaries, and the download JSON payload through packet export.
 - `test_notes_editor.py`: fixed report/subset context, exact reference copies, safe JSON embedding, draft isolation, old-file preservation, and unsupported subjects.
-- `test_local_app.py`: exact search context, immutable builds, source status, file boundaries, real editor/packet bytes, refresh failure, map preparation, saved library and national-rate scope.
+- `test_local_app.py`: exact search context, immutable builds, source status, file boundaries, real editor/packet bytes, refresh failure, map preparation, saved library, national-rate scope and optional Node checks for notes-preserving report switching.
 - `test_serve.py`: host/origin/body boundaries, routes, errors, query decoding, restricted files and automatic-mode status.
 - `test_snapshot_changes.py`: row-total reconciliation, repeated parcels, source identities, explicit versions, corruption and immutable audits.
 - `test_mortgage_rates.py`: visible labeled values, dates, changed/ambiguous source rejection, cache integrity and failed refresh.
@@ -455,7 +455,7 @@ File reads also snapshot the starting form. If newer edits are saved as a draft 
 | `notes_editor.js` | `NotesEditor.restoreDraft` | Invalidate older reads, check the stored envelope/context, and propose a replacement. |
 | `notes_editor.js` | `NotesEditor.deleteDraft` | Remove only this browser draft while preserving the current form. |
 
-Three `.cjs` test drivers exercise pure validation and isolated controller logic, with shared DOM/storage/download doubles in `notes_controller_fixture.cjs`. Four optional Node-backed notes-editor methods invoke those three drivers; a fifth optional method uses `check_app_notes.cjs` for the app file/text transport helpers. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, delayed reads, download setup cleanup, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. A saved Chrome download also passed through packet export on December 25. File-picker automation stalled, so successful browser file import remains unverified. Read [the transfer checks](notes-transfer-checks.md) for the distinction and a manual repeat procedure.
+Three `.cjs` test drivers exercise pure validation and isolated controller logic, with shared DOM/storage/download doubles in `notes_controller_fixture.cjs`. Four optional Node-backed notes-editor methods invoke those three drivers; a fifth optional method uses `check_app_notes.cjs` for the app file/text transport helpers, and a sixth uses `check_app_workflow.cjs` for report switching and chapter navigation. Tests cover invalid import preservation, pending replacements, failed storage, draft deletion, delayed reads, download setup cleanup, and the Blob's JSON through the Python packet exporter. Actual browser checks covered form edits, partial drafts, validation, download-request messaging, and the narrow layout. A saved Chrome download also passed through packet export on December 25. File-picker automation stalled, so successful browser file import remains unverified. Read [the transfer checks](notes-transfer-checks.md) for the distinction and a manual repeat procedure.
 
 In the JavaScript class, `this` means one editor instance with its own notes/context. Arrow callbacks keep that same `this` while responding to input and button events. `async`/`await` lets file reading finish without freezing the form; a request counter guards the order of completions. `JSON.parse` reads data and `JSON.stringify` creates the portable notes format. Neither runs text as code. The standalone notes editor cannot invoke Python. Downloaded notes can be supplied to the packet CLI or selected in the local app, whose explicit request calls the same authoritative exporter. The local app transfers original file bytes to its local server; it sends no notes to an outside publisher.
 
@@ -487,7 +487,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 134 top-level Python functions plus the following 38 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 142 top-level Python functions plus the following 38 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -537,7 +537,7 @@ The complete source inventory is 134 top-level Python functions plus the followi
 | `app.js` | `ui` | Find one owned element by its ID. |
 | `app.js` | `announce` | Show accessible readable action status/errors. |
 | `app.js` | `request` | Send/receive local JSON and surface unsuccessful responses. |
-| `app.js` | `work` | Keep one active UI action and restore controls afterward. |
+| `app.js` | `work` | Keep one active UI action, including a stable notes textarea, and restore controls afterward. |
 | `app.js` | `link` | Create only generated-app output links. |
 | `app.js` | `paragraph` | Insert supplied strings as text instead of markup. |
 | `app.js` | `showData` | Display checked sources, benchmark, worker state and saved reports. |
@@ -545,20 +545,29 @@ The complete source inventory is 134 top-level Python functions plus the followi
 | `app.js` | `showStatePrices` | Render whole-return prices, both dates, complete parcel scope and review flags; guard stale reads. |
 | `app.js` | `showTransfers` | Render checked transfer months, raw codes, counts and missing/corrupt/stale states. |
 | `app.js` | `renderLocalRates` | Filter reported tract IDs and display counts without exposing suppressed estimates. |
-| `app.js` | `displayReport` | Establish a frozen context and clear controls for the previous report. |
+| `app.js` | `updateChapter` | Mark the visible workspace chapter without moving keyboard focus. |
+| `app.js` | `displayReport` | Open a frozen context, preserve same-report inputs, or keep a proposed switch pending while notes are present. |
+| `app.js` | `resolveReportSwitch` | Keep the current report and notes, or explicitly switch and clear temporary notes inputs. |
 | `app.js` | `buildReport` | Request a new selected-year parcel report. |
 | `app.js` | `showNotesSelection` | Identify the explicit optional notes file and byte count. |
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total sixteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total eighteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
 The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).
 
 
-The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now sixteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these transport helpers and the report-switch/navigation helpers under Node without attaching page startup actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now eighteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+
+
+### Follow the current report workspace
+
+The report workspace sits directly after search. Search results expand when a response arrives and fold when a report actually opens. `displayReport` focuses the report heading, reveals the current-report chapter link and keeps the same report's notes/results when it is reopened. A different report with selected or pasted notes goes into `pendingReport`: the visible report stays unchanged until `resolveReportSwitch` receives a choice. Keeping the current report drops that pending selection; confirming opens it and clears the temporary inputs. Saved files remain separate. A new report may already have been built before the display choice, so canceling a switch does not undo that saved build.
+
+Trace the search listener to see why it clears old results before awaiting a response: a failed request should leave no previous parcel list presented as the new search. Read `work` to see how the textarea joins other disabled controls while an action runs. `updateChapter` uses the visible section positions to set `aria-current="location"`; its scroll listener batches updates into animation frames and does not take focus. The named table regions in `app.html` can receive keyboard focus for horizontal scrolling. `check_app_workflow.cjs` exercises the preservation and navigation behavior with invented page elements; visual layout is checked separately in a real browser.
 
 
 ## Learn the historical local-rate branch
@@ -578,7 +587,7 @@ The new `conveyances` dataset selects different fields from the same MPROP resou
 
 Trace the filter form into `showTransfers`, `/api/transfers`, `LocalApp.transfer_watch`, `load_snapshot`, and `watch_rows`. This path reads local data only. The refresh button instead calls the existing same-origin POST route, downloads a new immutable acquisition and saves a full source-change audit. First acquisition means baseline; later revisions can be corrections. The optional worker checks this source separately and advances a future-date cutoff through a new acquisition, never by mutating old evidence.
 
-To practice, use invented rows in `test_conveyances.py` to add a missing date or unsupported code and predict the profile before running the tests. Compare an address filter with an exact parcel filter. Do not turn a changed date/type into a sale alert or derive price from a transfer fee. Read [the source contract and real reference result](live-transfers.md). The inventory now covers 134 top-level Python functions, 38 Python class methods and sixteen app helpers, alongside the unchanged notes-editor inventory.
+To practice, use invented rows in `test_conveyances.py` to add a missing date or unsupported code and predict the profile before running the tests. Compare an address filter with an exact parcel filter. Do not turn a changed date/type into a sale alert or derive price from a transfer fee. Read [the source contract and real reference result](live-transfers.md). At this branch's original checkpoint, the inventory covered 134 top-level Python functions, 38 Python class methods and sixteen app helpers; the current inventory above includes later additions.
 
 
 ## Learn the public state-price import
@@ -593,7 +602,7 @@ A state price belongs to a return, with a nested list of parcels. This differs f
 
 Trace the app form through `showStatePrices`, `/api/state-prices`, `LocalApp.state_prices`, `load_import` and `select_records`. It reads local data only. Its request ticket discards an older response after a newer read/filter; strings enter text nodes. No browser query can import an arbitrary file or invoke the state site. The optional publisher worker is unchanged. The full selected audit is served only inside generated app outputs.
 
-For practice, add a second invented parcel to a return in the test fixture. Predict the whole-return amount and multi-parcel flag before running tests; no allocation should appear on the parcels. Then blank the reported price and confirm estimated value stays separate. Use separate output folders when experimenting with actual manually downloaded XML. The complete inventory is 134 top-level Python functions, 38 Python class methods and sixteen app helpers; notes-editor counts are unchanged.
+For practice, add a second invented parcel to a return in the test fixture. Predict the whole-return amount and multi-parcel flag before running tests; no allocation should appear on the parcels. Then blank the reported price and confirm estimated value stays separate. Use separate output folders when experimenting with actual manually downloaded XML. At this branch's original checkpoint, the inventory was 134 top-level Python functions, 38 Python class methods and sixteen app helpers; the current inventory above includes later additions.
 
 
 ## Learn automatic local price intake
@@ -606,7 +615,7 @@ The history separates a source reference from an observed content variant. Count
 
 The app prefers checked history after it exists. `showPriceIntake` polls local status every five seconds and calls `showStatePrices` only for a new checked history or a history error. It does not poll the state's website. The query ticket protects newer filter choices, and intake polling is guarded against overlapping requests. Frequent clock changes are plain text, avoiding repeated screen-reader live announcements.
 
-To practice, use a separate temporary inbox/output folder and the invented XML fixture. Add an overlapping export and predict new group/variant counts, then add a conflicting amount and confirm both remain visible. Delete only a disposable test input and verify saved observations remain. Never test invented values in the real download inbox/history. [The automatic-intake guide](automatic-prices.md) explains Windows startup and the unresolved remote acquisition requirement. The complete inventory is now 134 top-level Python functions, 38 class methods and sixteen app helpers; notes-editor counts are unchanged.
+To practice, use a separate temporary inbox/output folder and the invented XML fixture. Add an overlapping export and predict new group/variant counts, then add a conflicting amount and confirm both remain visible. Delete only a disposable test input and verify saved observations remain. Never test invented values in the real download inbox/history. [The automatic-intake guide](automatic-prices.md) explains Windows startup and the unresolved remote acquisition requirement. At this branch's original checkpoint, the inventory was 134 top-level Python functions, 38 class methods and sixteen app helpers; the current inventory above includes later additions.
 
 ## Learn the remote-download boundary
 
@@ -626,4 +635,4 @@ The reader's digest identifies the entire original statewide file, while its aud
 
 `download_retr_monthly.py` separates an operator decision from repeatable browser actions. It opens the public historical tool and waits for its heading after the person using it has decided whether to accept DOR's agreement. There is no Agree click, stored consent, session replay or vendor credential. It then scopes the month link to the selected year's group, verifies XML is checked and uses the browser's download object rather than inventing a file URL.
 
-The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 142 top-level Python functions (including async functions) and 40 class methods; app/notes browser helper counts are unchanged.
+The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 142 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and seventeen notes-editor methods.

@@ -150,9 +150,10 @@ Now search an address and follow this path in VS Code:
 2. `templates/app.js` catches the submit event and requests `/api/search?q=...`. The text is encoded for a URL.
 3. `serve.py` accepts that local route and calls `LocalApp.search`.
 4. `local_app.py` loads a checked MPROP snapshot and calls `search_properties` in `property_lookup.py`.
-5. Matching parcel choices return as JSON. JavaScript presents them; the user chooses the exact parcel instead of the program guessing an ambiguous address.
+5. Matching parcel choices return as JSON. JavaScript labels the expandable results with the submitted search; the user chooses the exact parcel instead of the program guessing an ambiguous address.
 6. Creating a report calls `LocalApp.create_report`, then shared `build_report`. It uses the selected annual sales data, comparison rules and prepared context.
 7. The builder creates HTML and a JSON audit. The app verifies the pair and publishes the completed version.
+8. The open report appears directly below search, receives keyboard focus at its heading and gets a shortcut in the chapter index. The parcel list folds so the report actions are close at hand.
 
 That is the repeating pattern: **input → validate → read checked data → calculate → save complete result → display**. If a number is wrong, trace backward along that path before changing how it is formatted.
 
@@ -161,6 +162,8 @@ That is the repeating pattern: **input → validate → read checked data → ca
 The report's HTML is the readable document. Its JSON carries structured facts, source identities, methods and the full comparison accounting. A checksum links the expected HTML bytes to that audit.
 
 The notes editor starts from one frozen report and its allowed parcels. Notes contain user observations, references and questions. They remain unverified statements and do not overwrite recorded source facts. Browser drafts help with unfinished work; a portable notes JSON file is a separate saved copy.
+
+The app also accepts a notes file or pasted notes JSON for a packet. If either input is present when you open a different report, the app keeps your current report visible and asks whether to stay or switch and clear those inputs. Copy any pasted text you want to retain before confirming. Reopening the same report preserves the inputs. This choice protects the working page; it does not delete saved notes files or undo a report already built.
 
 The evidence builder validates the report and optional notes, records included/omitted comparisons, and packages the original supporting files with a manifest. A manifest lists the files and their identities. A source refresh does not rewrite an earlier packet. See [notes](notes-editor.md) and [packet structure](evidence-packet.md).
 

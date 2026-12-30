@@ -195,6 +195,12 @@ class LocalAppTests(unittest.TestCase):
                 self.assertEqual(archive.read('user_notes.json'), result[kind+'_text'].encode('utf-8'))
                 self.assertIn('User-supplied observations — unverified', archive.read('packet.html').decode('utf-8'))
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for report workflow checks')
+    def test_browser_report_switch_preserves_notes_until_explicit_choice(self):
+        run = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_app_workflow.cjs'))],
+                             text=True, capture_output=True, check=True)
+        self.assertIn('report workflow checks passed', run.stdout)
+
     def test_historical_rates_require_local_input_and_never_relabel_a_stale_summary(self):
         self.assertEqual(self.app.local_rates_status(),{'state':'missing','input_available':False})
         with self.assertRaisesRegex(ValueError,'Save the 2024 Milwaukee'):self.app.build_historical_rates({})

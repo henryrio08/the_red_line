@@ -3,6 +3,8 @@
 // The service returns data only. All supplied strings enter the page as text.
 const ui = id => document.getElementById(id);
 let currentReport = null;
+let pendingReport = null;
+let navigationFrame = false;
 let busy = false;
 let automaticEnabled = false;
 let localRateSummary = null;
@@ -29,7 +31,7 @@ async function request(path, payload) {
 async function work(message, action) {
   if (busy) return;
   busy = true;
-  const controls = [...document.querySelectorAll('button,input,select')];
+  const controls = [...document.querySelectorAll('button,input,select,textarea')];
   controls.forEach(control => { control.disabled = true; });
   announce(message);
   try { await action(); }
@@ -99,7 +101,8 @@ async function showData(announceReady = true) {
     const row = document.createElement('div'); row.className = 'saved-report';
     paragraph(row, `${report.address || report.subject_taxkey} · ${report.sales_year} sales · ${report.generated_at_utc} (UTC)`);
     const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Reopen saved report';
-    button.addEventListener('click', () => { if (!busy) { displayReport(report); announce('Saved report reopened with its original source versions.'); } });
+    button.setAttribute('aria-label', `Reopen saved report for ${report.address || report.subject_taxkey}, ${report.sales_year} sales, generated ${report.generated_at_utc} UTC`);
+    button.addEventListener('click', () => { if (!busy && displayReport(report)) announce('Saved report reopened with its original source versions.'); });
     row.append(button); ui('report-library').append(row);
   }
   if (library.unavailable) paragraph(ui('report-library'), `${library.unavailable} recent report(s) could not be verified. Build a new report from checked data.`);
@@ -114,6 +117,7 @@ async function showTransfers() {
   const overview = ui('transfer-overview'); overview.replaceChildren();
   ui('transfer-rows').replaceChildren(); ui('transfer-count').textContent = '';
   ui('transfer-table-area').hidden = data.state !== 'ready';
+  ui('transfer-scroll-hint').hidden = data.state !== 'ready';
   if (data.state !== 'ready') {
     paragraph(overview, data.error || 'No saved transfer source yet. Refresh to acquire the first checked baseline.');
     return;
@@ -139,6 +143,7 @@ async function showStatePrices() {
   const overview = ui('state-price-overview'); overview.replaceChildren();
   ui('state-price-rows').replaceChildren(); ui('state-price-count').textContent = '';
   ui('state-price-table-area').hidden = data.state !== 'ready';
+  ui('state-price-scroll-hint').hidden = data.state !== 'ready';
   if (data.state !== 'ready') {
     statePriceSnapshot = null;
     paragraph(overview,data.error || 'No imported state XML yet. Use the import instructions below, then read the saved selection.');
@@ -196,25 +201,75 @@ function renderLocalRates() {
   }
 }
 
-function displayReport(report) {
+function updateChapter() {
+  const links = [...document.querySelectorAll('.workspace-index nav a[href^="#"]')];
+  const visible = links.filter(anchor => {
+    const target = ui(anchor.getAttribute('href').slice(1));
+    return !anchor.hidden && target && target.getClientRects().length;
+  });
+  let active = visible[0];
+  for (const anchor of visible) if (ui(anchor.getAttribute('href').slice(1)).getBoundingClientRect().top <= 100) active = anchor;
+  for (const anchor of links) {
+    if (anchor === active) anchor.setAttribute('aria-current', 'location');
+    else anchor.removeAttribute('aria-current');
+  }
+}
+
+function displayReport(report, discardNotes = false) {
+  const sameReport = currentReport && currentReport.report === report.report;
+  const hasNotes = ui('packet-notes').files.length > 0 || ui('packet-notes-text').value.trim().length > 0;
+  if (currentReport && !sameReport && hasNotes && !discardNotes) {
+    pendingReport = report;
+    ui('report-switch-target').textContent = `Requested report: ${report.address || report.subject_taxkey} · ${report.sales_year} sales.`;
+    ui('report-switch').hidden = false;
+    // A build may still be finishing its work() callback when the choice appears.
+    ui('keep-report').disabled = false; ui('switch-report').disabled = false;
+    ui('keep-report').focus();
+    ui('report-switch').scrollIntoView({block:'nearest'});
+    announce('Your current report and notes are still open. Choose whether to keep them or switch reports.');
+    return false;
+  }
+  pendingReport = null;
+  ui('report-switch').hidden = true;
   currentReport = report;
   ui('sales-year').value = String(report.sales_year);
   ui('workspace').hidden = false;
+  ui('current-report-link').hidden = false;
   ui('report-address').textContent = report.address || 'Address not recorded';
   ui('report-context').textContent = `Parcel ${report.subject_taxkey} · ${report.sales_year} sales · Generated ${report.generated_at_utc} (UTC)`;
   ui('report-links').replaceChildren();
   link(ui('report-links'), 'Open property report', report.report_url);
   link(ui('report-links'), 'Read complete JSON audit', report.audit_url);
-  ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
-  ui('packet-notes').value = ''; ui('packet-notes-text').value = ''; showNotesSelection();
+  if (!sameReport) {
+    ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
+    ui('packet-notes').value = ''; ui('packet-notes-text').value = ''; showNotesSelection();
+  }
+  ui('search-results-panel').open = false;
+  ui('report-address').focus({preventScroll:true});
   ui('workspace').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  updateChapter();
+  return true;
+}
+
+function resolveReportSwitch(discard) {
+  if (!pendingReport) return false;
+  const report = pendingReport;
+  pendingReport = null;
+  ui('report-switch').hidden = true;
+  if (discard) {
+    displayReport(report, true);
+    announce('Report switched and notes inputs cleared. Saved notes files and earlier reports stay intact.');
+    return true;
+  }
+  ui('report-address').focus({preventScroll:true});
+  announce('Kept your current report and notes.');
+  return false;
 }
 
 async function buildReport(match) {
   await work('Building a checked property report. This can take a moment…', async () => {
     const report = await request('/api/reports', {taxkey:match.taxkey, sales_year:Number(ui('sales-year').value)});
-    displayReport(report);
-    announce('Report ready. Open it to inspect facts, history, comparisons and coverage.');
+    if (displayReport(report)) announce('Report ready. Open it to inspect facts, history, comparisons and coverage.');
   });
 }
 
@@ -241,9 +296,18 @@ async function notesBytes(file) {
   return btoa(binary);
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes};
+if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes, displayReport, resolveReportSwitch, updateChapter};
 
 if (typeof document !== 'undefined') {
+  ui('keep-report').addEventListener('click', () => { if (!busy) resolveReportSwitch(false); });
+  ui('switch-report').addEventListener('click', () => { if (!busy) resolveReportSwitch(true); });
+  window.addEventListener('scroll', () => {
+    if (navigationFrame) return;
+    navigationFrame = true;
+    window.requestAnimationFrame(() => { navigationFrame = false; updateChapter(); });
+  }, {passive:true});
+  window.addEventListener('resize', updateChapter);
+  updateChapter();
   ui('state-price-form').addEventListener('submit',event => {
     event.preventDefault();
     work('Reading the selected state-price import…',async () => {
@@ -267,15 +331,20 @@ if (typeof document !== 'undefined') {
   ui('search-form').addEventListener('submit', event => {
     event.preventDefault();
     work('Searching verified local property records…', async () => {
-      const result = await request('/api/search?q='+encodeURIComponent(ui('address').value));
+      const query = ui('address').value.trim();
       ui('search-results').replaceChildren();
-      paragraph(ui('search-results'), `${result.total.toLocaleString()} matching parcels; showing ${result.matches.length}.`);
+      ui('search-results-panel').hidden = true;
+      const result = await request('/api/search?q='+encodeURIComponent(query));
+      ui('search-results-heading').textContent = `${result.total.toLocaleString()} matches for “${query}” · showing ${result.matches.length}`;
+      ui('search-results-panel').hidden = false;
+      ui('search-results-panel').open = true;
       const list = document.createElement('ul'); list.className = 'match-list';
       for (const match of result.matches) {
         const item = document.createElement('li'), details = document.createElement('div');
         paragraph(details, match.address, 'strong');
         paragraph(details, `Parcel ${match.taxkey} · assessment year ${match.assessment_year || 'not recorded'}`, 'small');
         const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Build this report';
+        button.setAttribute('aria-label', `Build report for ${match.address}, parcel ${match.taxkey}`);
         button.addEventListener('click', () => buildReport(match));
         item.append(details,button); list.append(item);
       }
@@ -287,8 +356,7 @@ if (typeof document !== 'undefined') {
   ui('prepare-context').addEventListener('click', () => work('Preparing official historical and parcel geography…', async () => {
     if (!currentReport) throw new Error('Build or reopen a report first.');
     const result = await request('/api/context', {report:currentReport.report});
-    displayReport(result);
-    announce('Map context checked in a new report. The original report is preserved; inspect its coverage and ambiguity labels.');
+    if (displayReport(result)) announce('Map context checked in a new report. The original report is preserved; inspect its coverage and ambiguity labels.');
   }));
 
   ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
