@@ -116,7 +116,7 @@ class MonthlyDownloadTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.selected.exists());self.assertEqual(list(self.raw_root.iterdir()),[])
         self.download.failure_message=None;self.download.delay=.05
         with patch.object(downloader,'SAVE_SECONDS',.001):
-            with self.assertRaises(TimeoutError):await self.fetch()
+            with self.assertRaisesRegex(ValueError,'save exceeded.*no selected data was published'):await self.fetch()
         self.assertTrue(self.download.cancelled)
         self.assertFalse(self.selected.exists());self.assertEqual(list(self.raw_root.iterdir()),[])
 

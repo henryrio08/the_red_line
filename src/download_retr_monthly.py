@@ -14,7 +14,7 @@ from import_retr_monthly import SOURCE_URL, import_monthly, read_monthly, record
 
 
 RAW_ROOT = PROJECT_ROOT/'data/raw/retr_monthly'
-SAVE_SECONDS = 300
+SAVE_SECONDS = 600
 MONTH_NAMES = ('January','February','March','April','May','June',
                'July','August','September','October','November','December')
 
@@ -36,6 +36,7 @@ async def download_month(page, month, raw_root=RAW_ROOT, selected_root=DEFAULT_R
     if not await page.get_by_role('radio',name='XML Report',exact=True).is_checked():
         raise ValueError('XML report selection could not be verified')
     requested = datetime.now(timezone.utc)
+    print(f'{month}: requesting the public XML report.',flush=True)
     async with page.expect_download(timeout=30000) as event:
         await link.click(timeout=10000)
     download = await event.value
@@ -47,10 +48,15 @@ async def download_month(page, month, raw_root=RAW_ROOT, selected_root=DEFAULT_R
         with tempfile.TemporaryDirectory(prefix='.retr-download-',dir=raw_root) as directory:
             staging = Path(directory)
             source = staging/filename
-            await asyncio.wait_for(download.save_as(str(source)),timeout=SAVE_SECONDS)
+            print(f'{month}: download started; allowing up to {SAVE_SECONDS} seconds to save the file.',flush=True)
+            try:
+                await asyncio.wait_for(download.save_as(str(source)),timeout=SAVE_SECONDS)
+            except TimeoutError as error:
+                raise ValueError(f'Monthly XML save exceeded {SAVE_SECONDS} seconds; no selected data was published') from error
             if await download.failure():
                 raise ValueError('The browser reported a failed monthly download')
             completed = datetime.now(timezone.utc)
+            print(f'{month}: download completed; validating the statewide XML.',flush=True)
             _,digest,size,audit = read_monthly(source,month,completed.date())
             acquisition = {'format_version':1,'source_page':SOURCE_URL,'source_filename':filename,
                 'requested_at_utc':requested.isoformat(),'download_completed_at_utc':completed.isoformat(),
@@ -61,6 +67,7 @@ async def download_month(page, month, raw_root=RAW_ROOT, selected_root=DEFAULT_R
             staging.rename(archive)
         # Recheck the archived bytes before publishing. A failed import retains the archive for recovery.
         selected,snapshot = import_monthly(archive/filename,month,selected_root)
+        print(f'{month}: archived and imported the checked city selection.',flush=True)
         return archive,selected,snapshot
     except BaseException:
         try:await download.cancel()
@@ -88,7 +95,7 @@ async def run_download(month, channel):
             archive,selected,snapshot = await download_month(page,month)
             print(f'{month}: {snapshot["return_count"]} city returns. Download audit: {archive/"acquisition.json"}. Selected data: {selected}')
         except Exception as error:
-            raise RuntimeError(f'Public monthly download stopped: {error}') from error
+            raise RuntimeError(f'Public monthly download stopped: {str(error) or type(error).__name__}') from error
         finally:
             await browser.close()
 
