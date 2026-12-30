@@ -36,6 +36,8 @@ HMDA raw data and map generation are a separate analytical branch. They are not 
 
 The open report sits directly below search. The parcel results fold after a report opens; expand them to pick another parcel. Use `Your open report` in the chapter index to return to the working report. The highlighted chapter follows your position, and wide tables can receive keyboard focus and scroll with the left/right arrows.
 
+New property reports and evidence summaries now use the same field-guide design, with section shortcuts, clearer physical facts and source tables. Build a new report from search to use the new report template; reopening an older report preserves its original appearance. New packet summaries copy that original report/audit exactly. Printing a new property report includes its record checks, repeat sales and selection rules even when the screen disclosures are closed. See [packet reading and printing](evidence-packet.md#reading-and-printing).
+
 ## Updates and rate context
 
 `Download and compare` saves a new source snapshot and a full change audit. Property revisions match exact parcel keys. Sales revisions compare API row IDs within one pinned annual resource; IDs may be reassigned when the publisher replaces a file. Added rows do not establish a sale today, and removed rows do not by themselves establish a reversed transaction. Event dates, publication/modification dates and retrieval times remain separate.
@@ -60,7 +62,7 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 216 tests across thirty-one modules. Node enables six optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 218 tests across thirty-one modules. Node enables six optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 

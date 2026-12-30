@@ -10,6 +10,14 @@ By default include every displayed physical comparison, preserving physical orde
 
 The summary contains subject facts and recorded assessment year, selected-year subject sales, comparison prices/dates and physical differences, approximate location distances, sale/current record questions, scoped history, open evidence questions, and source/retrieval dates. Historical credits and licensing travel with the packet. No price adjustment or inferred condition score is introduced.
 
+## Reading and printing
+
+New reports and packet summaries share the field-guide layout: serif headings, a section index and ruled evidence. Use the section links to jump between recorded facts, comparisons, history, observations, questions and sources. Comparison summaries pair six recorded physical facts with their signed differences; an exact match is labeled `same`. Original physical rank and explicit subset omissions stay visible.
+
+The full property report keeps deeper record checks, repeat sales and selection accounting in expandable sections on screen. Its print layout uses the same escaped evidence in static print sections, so these details are included even when the screen sections are collapsed. The packet summary is static throughout. Wide tables receive keyboard focus and can scroll sideways; print layouts wrap the table contents to the page. Before sharing a PDF, review its page breaks in your browser's preview and keep the supporting audit with it.
+
+Build a new report from address search to get the current report design, then export a packet from that report. Reopening a frozen report keeps its earlier design. A new packet can use the current summary design while copying an older supporting report exactly; it does not rewrite that original evidence.
+
 ## Optional notes
 
 A separate local JSON file may supply a purpose, dated observations, source references, and additional questions. Every observation must name the subject or an included comparison, its observation date and time context, and a source/document reference. Treat notes as user-supplied and unverified. Date/context labels do not establish that an observation reflects sale-era condition. References remain text; the exporter does not fetch URLs, read attachments, follow document instructions, or validate claims.
@@ -64,4 +72,4 @@ Only explicitly supplied observations are copied. The original property report's
 
 ## Verification
 
-All 165 tests pass across twenty-five modules. Real reference exports succeeded for 2024, 2025, 2026 and the commercial subject. All six selected 2026 comparisons and the one-home subset preserve their ranks and full supporting audit. Browser checks covered the full-report relative link, explicit subset omissions, coverage/history/source labels, and no page overflow at 390 pixels. Archive extraction, exact copied bytes, manifest identities, escaped notes, and preservation of old packets on validation/render/archive failure are checked automatically. Checks ran on the development Mac; Windows execution remains local to the user's computer.
+All 218 local tests pass across thirty-one modules. Real reference exports succeeded for 2024, 2025, 2026 and the commercial subject. All six selected 2026 comparisons and the one-home subset preserve their ranks and full supporting audit. Browser checks covered the full-report relative link, explicit subset omissions, coverage/history/source labels, and no page overflow at 390 pixels. Archive extraction, exact copied bytes, manifest identities, escaped notes, and preservation of old packets on validation/render/archive failure are checked automatically. The latest Mac browser checks covered the new report/packet layouts at desktop and 390 pixels, the 320-pixel report and subset summary, comparison disclosures, heading focus and the packet's relative full-report link. New semantic checks cover resolved section links, named table regions, identical screen/print evidence bodies and rendering without input mutation. Windows/Linux code checks are recorded in [release status](release-status.md); native browser/PDF layout remains a separate review.

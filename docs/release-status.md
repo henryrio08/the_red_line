@@ -18,7 +18,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 216 local tests across 31 modules; report-flow/design checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 218 local tests across 31 modules; earlier report-flow/design checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -122,3 +122,16 @@ All 216 isolated tests pass, including the new invented-DOM workflow checks. Mac
 Documentation checks resolved all 292 local links across 27 Markdown files and matched all 142 source functions, 40 methods and 18 app helpers to the learning inventory. All 54 pre-polish app IDs remain present. All three saved report pairs still verify; the checked state history remains at three sources/900 groups/900 observations with no unresolved groups. Raw data, generated outputs and notes remain ignored.
 
 The completed report-flow/design checkpoint `8e37560` passed all checks on both Windows and Linux in [GitHub run 52836240151](https://github.com/henryrio08/the_red_line/actions/runs/52836240151). That run includes the new workflow regression and all 216 tests. Subsequent changes only save this observed CI result.
+
+
+## Property-report and evidence-packet polish
+
+Both generated documents now follow the workspace's field-guide identity. Reports have a seven-part index, skip link, focused section destinations, readable facts and sources, and physical differences before deeper location review. Packets have six chapter links, distinct cover/source dates and six labeled fact/difference pairs per comparison. Named table regions support keyboard access; the documents remain self-contained without new scripts or dependencies.
+
+Property-report disclosures reuse the same already-escaped evidence in a normal screen disclosure and a static print section. The print stylesheet shows the static version, retaining repeat sales, raw record checks and complete selection accounting without changing the reader's disclosure state. The packet remains static. Print layouts wrap source tables, preserve citations and supporting filenames, and allow long evidence to span pages. Generated-markup checks verify print-content equivalence; native PDF pagination was not automated in this pass.
+
+All 218 local tests pass. The added checks validate unique section IDs, resolved jumps, named keyboard table regions, identical screen/print detail content, unchanged rendering inputs and the six packet fact/difference pairs. Existing escaping, unavailable/unsupported states, exact original bytes, manifests, extraction and failure preservation still pass. The complete learning inventory has 143 Python functions and 40 methods; app/notes helper counts are unchanged.
+
+Real generation produced a six-comparison 2026 report and full/subset packets. The subset keeps physical rank three and lists all five omissions. Every ZIP file/manifest identity and exact copied original report/audit reconciled. The final report's underlying facts, candidates, source versions, history and review data match the earlier preview exactly. The three original frozen pairs retain their hashes; five checked report pairs are now available. State-price history remains three sources/900 groups/900 observations with zero unresolved groups.
+
+Mac browser checks covered desktop report/packet covers, section navigation and heading focus, expanded comparison checks, mobile layout, subset disclosure and the relative full-report link. The report fit 390- and 320-pixel viewports; the full packet fit 390 pixels and the subset fit both widths. Its 690-pixel source table stayed inside the scroll region. Screen reading showed no print-only duplicate evidence. No captured console warnings/errors appeared. Test tabs with temporary viewport settings were closed, leaving fresh report/packet previews at the default size. Downloaded sources, generated documents and notes remain ignored and local.
