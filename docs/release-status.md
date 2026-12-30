@@ -18,7 +18,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 216 local tests across 31 modules; earlier monthly code/guide checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 216 local tests across 31 modules; report-flow/design checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -120,3 +120,5 @@ Selected or pasted packet notes now prevent a different report from silently rep
 All 216 isolated tests pass, including the new invented-DOM workflow checks. Mac browser verification covered cancel/confirm and same-report draft preservation, heading focus, the current-report shortcut, a 548-match address search, result folding and the multi-parcel document 11654698 with its unchanged whole-return price. No packet was built from the invented draft. The page fit 1280-, 390- and 320-pixel viewports without page overflow. At 390 pixels, arrow-key focus scrolled the 980-pixel price table inside its 354-pixel region. Chapter targets measured at least 44 pixels tall. No captured browser warnings/errors were present, and the temporary viewport override was reset. Windows native-browser and file-picker results remain separate.
 
 Documentation checks resolved all 292 local links across 27 Markdown files and matched all 142 source functions, 40 methods and 18 app helpers to the learning inventory. All 54 pre-polish app IDs remain present. All three saved report pairs still verify; the checked state history remains at three sources/900 groups/900 observations with no unresolved groups. Raw data, generated outputs and notes remain ignored.
+
+The completed report-flow/design checkpoint `8e37560` passed all checks on both Windows and Linux in [GitHub run 52836240151](https://github.com/henryrio08/the_red_line/actions/runs/52836240151). That run includes the new workflow regression and all 216 tests. Subsequent changes only save this observed CI result.
