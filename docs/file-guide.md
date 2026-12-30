@@ -830,3 +830,10 @@ The same script groups parcel, date and time context before the longer reference
 The new layout and script apply when an editor is generated again. Older editor HTML keeps its embedded version, and the adjacent original report/audit remain unchanged. The learning inventory now includes eighteen notes-editor methods alongside the unchanged seven notes helpers, eighteen app helpers, 143 Python functions and 40 Python methods.
 
 All 219 local tests pass, including the new rendered-editor check. That check caught a counter lookup while a newly built row was still detached from the page. Observation and question containers are now attached before their counters initialize; adding a row works through the real renderer as well as the browser.
+
+
+## Reaching the form and saving the editor checks
+
+`templates/notes_editor.html` adds prominent writing/import shortcuts immediately after the introduction. The phone's full context and source links can still be read, while `Start writing notes` reaches the form in one action. `docs/notes-editor.md` explains the counts, guidance and saving choices, and corrects the older test totals/report-switch wording. `docs/local-app.md` and `docs/next-session.md` explain that a fresh editor is needed for the new embedded version. `docs/release-status.md` saves the observed browser results, source-copy preservation and limits of the stalled download check.
+
+Browser checks used an isolated invented report, including complete notes, draft save/restore, keep/replace/reject paste behavior, field focus and 390/320-pixel layouts. The writing shortcut appears about 400 pixels down on a phone. A download request was observed, but its event wait stalled and no matching new file was verified in Downloads; this is not a new completed-save claim. A clean real-subject preview contains no invented observations/questions, copies its original references exactly and leaves all five checked report pairs available. The existing race, failure and exact-download tests still pass with the new presentation.
