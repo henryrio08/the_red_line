@@ -84,6 +84,9 @@ These are all top-level functions in the current Python source files. VS Code's 
 
 | File | Function | Job and reason |
 | --- | --- | --- |
+| `download_retr_monthly.py` | `download_month` | Use the observed year/month/XML controls, validate the completed download, retain an acquisition audit and import checked city data. |
+| `download_retr_monthly.py` | `run_downloads` | Open an isolated visible browser, wait for operator agreement acceptance and process up to three selected months. |
+| `download_retr_monthly.py` | `main` | Validate browser/month arguments and report cancelled or failed downloads without claiming success. |
 | `import_retr.py` | `save_import` | Publish a completed selected snapshot and checked pointer atomically; shared by small and monthly imports. |
 | `import_retr_monthly.py` | `recording_month` | Validate an explicit completed recording month; do not substitute the conveyance month. |
 | `import_retr_monthly.py` | `read_monthly` | Stream and validate the full bounded statewide XML, returning whole city-containing returns and original-byte identity. |
@@ -618,3 +621,9 @@ The approved historical-page inspection established a different public acquisiti
 Every return passes the shared selected-field checks before the city filter is applied. Every recording date must match the explicitly requested completed month. Conveyance dates retain their independent values and accepted/missing/invalid/future states. A selected city return keeps its entire parcel list, including out-of-city parcels. The price is not divided or duplicated. The real source XSD allows missing property use, so the shared importer now preserves that unknown with a review flag instead of rejecting it.
 
 The reader's digest identifies the entire original statewide file, while its audit counts reconcile discarded and selected records. The selected JSON contains no party or mailing fields. Publication happens only after complete XML, valid scope and unchanged file identity; a malformed tail cannot replace good data. `save_import` shares the existing immutable publication code across both commands. Practice with the invented monthly fixture and separate temporary output: change the last recording date or truncate the closing tags, then confirm the previous pointer is unchanged. The current source inventory is 139 top-level Python functions and 40 class methods; browser helper counts are unchanged.
+
+## Learn the optional monthly download helper
+
+`download_retr_monthly.py` separates an operator decision from repeatable browser actions. It opens the public historical tool and waits for its heading after the person using it has decided whether to accept DOR's agreement. There is no Agree click, stored consent, session replay or vendor credential. It then scopes the month link to the selected year's group, verifies XML is checked and uses the browser's download object rather than inventing a file URL.
+
+The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 142 top-level Python functions (including async functions) and 40 class methods; app/notes browser helper counts are unchanged.
