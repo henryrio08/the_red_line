@@ -2,7 +2,7 @@
 
 Updated December 29, 2026. This guide describes the local property-evidence app and the separate lending-map pipeline: versioned city snapshots, address lookup, historical cards, physical comparison homes, location/condition review, notes and evidence ZIPs. The app adds saved reports, map preparation, snapshot changes, optional publisher checks, public monthly state-price imports and a dated national mortgage benchmark. The comparison cohort covers one-unit residential parcels. D5 remains the individually reviewed local archival description; other areas retain their geographic coverage and scoped broader context. The full product's remaining source, hosting and research work is recorded in [release status](release-status.md).
 
-Read this for the overall structure, then keep the [file walkthrough](file-guide.md) beside the source for detailed explanations. Both documents will change as files change, with a full review when the expanded baseline is complete.
+Start with the [complete project breakdown](project-breakdown.md) for a connected explanation without the chronological detail. Use this guide as the function/concept reference and keep the [file walkthrough](file-guide.md) beside the source when studying a specific change.
 
 ## What actually runs
 

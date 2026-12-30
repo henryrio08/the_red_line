@@ -733,3 +733,9 @@ The final monthly code/guide checkpoint `5f31fb8` also passed both Windows/Linux
 ## Correcting older explanations
 
 README now distinguishes explicit CLI refreshes from the app's optional publisher checks and labels the December 23 annual-sale numbers as a frozen reference rather than permanent current coverage. `docs/learning-guide.md` now describes browser address search through `LocalApp.search`, alongside the existing CLI, and includes the monthly import branch in its current scope. These corrections remove older prototype claims without changing source facts or application behavior. The consolidated project guide is being prepared separately as the main reading path; detailed inventories remain references.
+
+## One connected project breakdown
+
+`docs/project-breakdown.md` is the main guide to the whole project: purpose, one architecture diagram, languages and folders, source modules grouped by feature, data meanings, a search-to-report trace, snapshots/notes/packets, background updates, a change-location table, a safe comparison-rules exercise, concepts and remaining work. Its 3,556 words replace the need to read the chronological log first. The first four sections provide the big picture; the other sections are references for making changes. The detailed function inventory and this file remain available for specific questions.
+
+README and the learning guide now point there first. `docs/product-vision.md` replaces its older baseline paragraph with the current local workflow and separate remaining product work. `docs/next-session.md` no longer says notes are unimplemented, and `docs/comparison-method.md` distinguishes the CLI's 2024 default from the app's initial 2026 selection. The consolidated guide's local links and code fences were checked against the repository, and its mutable live-test details link to release/monthly status rather than repeating a soon-stale result.

@@ -41,7 +41,7 @@ The map uses 2024 Home Mortgage Disclosure Act (HMDA) data. Local tools also dow
 
 ## Plan and next session
 
-Start with the [code-learning guide](docs/learning-guide.md) for architecture, every source function, Python concepts, and worked changes. Read the [file-by-file walkthrough](docs/file-guide.md) beside the code for detailed explanations. The [current checkpoint](docs/next-session.md) gives the next steps, the [project plan](PLAN.md) lays out the milestones, [the methods plan](docs/methods.md) defines the lending analysis, and [the data audit](docs/data-audit.md) records the initial checks and cohort counts.
+Start with the [complete project breakdown](docs/project-breakdown.md) for one connected explanation of the purpose, architecture, data and ways to make changes. Use the [code-learning guide](docs/learning-guide.md) when you need an individual function or Python concept, and the [file-by-file walkthrough](docs/file-guide.md) for the detailed change history. The [current checkpoint](docs/next-session.md) gives the next steps, the [project plan](PLAN.md) lays out the milestones, [the methods plan](docs/methods.md) defines the lending analysis, and [the data audit](docs/data-audit.md) records the initial checks and cohort counts.
 
 ## First map
 
