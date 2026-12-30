@@ -4,6 +4,8 @@ The lending map, property snapshots, address lookup, history cards, and physical
 
 ## Start with the local app
 
+**Remote-download checkpoint:** read [the DOR investigation](dor-downloads.md) before starting another downloader. The official package has been inspected: retrieval requires approved credentials and an already known identifier, not a date window. Service responses differ from public XML reports. Public historical controls remain behind the agreement, and registered PAD is not established as a project-accessible complete feed. Automatic DOR downloads are not implemented. The next useful source evidence is an available repeatable export/discovery route, not another local-folder watcher or an assumed API client.
+
 Updated December 29, 2026. From the repository folder in Windows PowerShell:
 
 ```powershell

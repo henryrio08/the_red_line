@@ -16,6 +16,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Daily conveyance watch | Owner-free selected snapshot, frozen date profile, exact parcel revisions, real browser filter/refresh and 159,950-row reconciliation | Latest-per-parcel observations have no price, instrument identity or market-sale verification; month precision only. |
 | Imported current state prices | Actual public XML exports/schema, checked selected projection, separate app view, both source dates and multi-parcel tests | Manual selections; no automatic state downloader, verified amendment ledger or market-sale certification. |
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
+| DOR remote-download investigation | Official package, guide and request examples inspected; package hashes and schema differences recorded | No downloader implemented. Documented retrieval needs an already known identifier and project approval; no date-window discovery operation is documented. |
 | Code verification | 200 local tests across 29 modules; Windows/Linux CI passed for the intake app checkpoint | CI/native-browser outcomes must be observed separately. |
 
 ## External source/access work
@@ -77,3 +78,9 @@ An isolated synthetic browser workflow automatically displayed a newly arrived v
 All 200 tests passed locally across twenty-nine modules. The intake/app code checkpoint passed both Windows/Linux jobs in [GitHub run 52643310638](https://github.com/henryrio08/the_red_line/actions/runs/52643310638), commit `d79566c`. Subsequent status refinements also passed all 200 local checks. The complete learning inventory covers 134 source functions, 38 class methods and sixteen app helpers, with notes-editor counts unchanged.
 
 The final status/guide checkpoint also passed both Windows/Linux jobs in [GitHub run 52644342442](https://github.com/henryrio08/the_red_line/actions/runs/52644342442), commit `2839f7a`. All 249 local documentation links resolve and every source function/method is inventoried. The real app is running with fifteen-second local intake and daily publisher checks; the isolated synthetic server was stopped. Remote state downloading remains separate. Only this verification record changed afterward.
+
+## DOR download investigation checkpoint
+
+The [download requirements](dor-downloads.md) now identify the exact remaining source gap. The documented credentialed service retrieves one already identified return; its response format is different from public-report XML. A new visit to historical downloads stopped at the agreement. Registered PAD access and its exclusions were checked against DOR's August update. No sale report, production service call, new agreement acceptance, registration or outreach occurred in this checkpoint. Application behavior and the two saved real public-report observations were unchanged. This documentation work does not complete automatic remote acquisition.
+
+Documentation verification passed: all 259 local links across 25 Markdown files resolve, fenced code blocks are paired, the three recorded package/component hashes match the inspected bytes, and the diff passes whitespace checks. No application code changed; the earlier 200-test code checkpoint is retained as earlier evidence rather than claimed as a new run.

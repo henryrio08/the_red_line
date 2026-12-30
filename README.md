@@ -31,6 +31,8 @@ Start with automatic local intake on Windows:
 
 Keep the server running and save public XML reports with their original filenames. The [automatic-intake guide](docs/automatic-prices.md) explains stable-file checks, unresolved versions, status, limits and the remaining remote-access requirement.
 
+Automatic DOR downloading is still unimplemented. The [verified download requirements](docs/dor-downloads.md) explain why its documented identifier-based retrieval service cannot by itself discover new sales, and what access/selection evidence is needed next.
+
 ## Starting question
 
 How do mortgage application denial rates vary across Milwaukee County?
