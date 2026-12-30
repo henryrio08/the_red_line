@@ -137,7 +137,7 @@ class StatePriceWorker:
         pending = sum(r['state'] in {'waiting_for_stable_file','deferred_to_next_check'} for r in results)
         self.status = {**self.status,'state':'partial' if errors else 'waiting_for_files' if pending else 'checked',
             'checked_at_utc':now.isoformat(),'error_count':errors,'pending_files':pending,
-            'result_count':len(results),'results':results[:30],
+            'result_count':len(results),'results':sorted(results,key=lambda r:r['state'] != 'error')[:30],
             'published_history':changed,'snapshot_id':history['snapshot_id'] if history else None,
             'source_count':history['source_count'] if history else 0,
             'return_group_count':history['return_group_count'] if history else 0,

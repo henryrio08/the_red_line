@@ -7,6 +7,9 @@ let busy = false;
 let automaticEnabled = false;
 let localRateSummary = null;
 let statePriceRead = 0;
+let stateIntakeEnabled = false;
+let statePriceSnapshot = null;
+let intakePolling = false;
 
 function announce(message, error = false) {
   ui('status').textContent = message;
@@ -102,6 +105,7 @@ async function showData(announceReady = true) {
   if (library.unavailable) paragraph(ui('report-library'), `${library.unavailable} recent report(s) could not be verified. Build a new report from checked data.`);
   await showTransfers();
   await showStatePrices();
+  await showPriceIntake();
   if (announceReady) announce('Ready. Search an address to choose its exact parcel.');
 }
 
@@ -136,17 +140,26 @@ async function showStatePrices() {
   ui('state-price-rows').replaceChildren(); ui('state-price-count').textContent = '';
   ui('state-price-table-area').hidden = data.state !== 'ready';
   if (data.state !== 'ready') {
+    statePriceSnapshot = null;
     paragraph(overview,data.error || 'No imported state XML yet. Use the import instructions below, then read the saved selection.');
     return;
   }
   const summary = data.summary;
-  paragraph(overview,`Imported returns: ${summary.return_count.toLocaleString()} · Listed parcels: ${summary.parcel_count.toLocaleString()}`,'h3');
-  paragraph(overview,'Selection stated by importer: '+summary.declared_selection);
-  paragraph(overview,`Imported (UTC): ${summary.imported_at_utc} · Frozen date cutoff: ${summary.cutoff_date}. Source publication/download time is not established.`);
+  statePriceSnapshot = summary.snapshot_id;
+  const accumulated = data.view_mode === 'accumulated_observations';
+  if (accumulated) {
+    paragraph(overview,`Observed return groups: ${summary.return_group_count.toLocaleString()} · Source versions: ${summary.observation_count.toLocaleString()} · Unresolved groups: ${summary.unresolved_groups.toLocaleString()}`,'h3');
+    paragraph(overview,`${summary.source_count} distinct local exports accumulated. Missing records in a later export are retained; no current version is chosen for conflicting observations.`);
+    paragraph(overview,`History built (UTC): ${summary.built_at_utc} · Frozen date cutoff: ${summary.cutoff_date}. First-observed and build times are local processing times, not download or publication times.`);
+  } else {
+    paragraph(overview,`Imported returns: ${summary.return_count.toLocaleString()} · Listed parcels: ${summary.parcel_count.toLocaleString()}`,'h3');
+    paragraph(overview,'Selection stated by importer: '+summary.declared_selection);
+    paragraph(overview,`Imported (UTC): ${summary.imported_at_utc} · Frozen date cutoff: ${summary.cutoff_date}. Source publication/download time is not established.`);
+  }
   const counts = summary.price_states;
   paragraph(overview,`${counts.positive} positive, ${counts.zero} zero, ${counts.missing} missing and ${counts.invalid} unsupported reported prices. Missing prices are never filled from estimated value.`);
-  if (data.audit_url) link(overview,'Read complete selected state-price audit',data.audit_url);
-  ui('state-price-count').textContent = `${data.matching_count.toLocaleString()} matching city returns with accepted dates; showing ${data.rows.length}, newest conveyance dates first. Each row keeps its whole-return price.`;
+  if (data.audit_url) link(overview,accumulated ? 'Read state-price observation audit' : 'Read complete selected state-price audit',data.audit_url);
+  ui('state-price-count').textContent = `${data.matching_count.toLocaleString()} matching city ${accumulated ? 'source observations' : 'returns'} with accepted dates; showing ${data.rows.length}, newest conveyance dates first. Each row keeps its whole-return price.`;
   for (const row of data.rows) {
     const tr = document.createElement('tr');
     const price = row.sale_price.amount === null ? row.sale_price.state+' price' : '$'+row.sale_price.amount+(row.sale_price.state === 'zero' ? ' · reported zero' : '');
@@ -156,6 +169,17 @@ async function showStatePrices() {
     for (const value of [row.document_number,row.conveyance_date.value,row.recorded_date.value,price,parcels,review]) paragraph(tr,value,'td');
     ui('state-price-rows').append(tr);
   }
+}
+
+async function showPriceIntake(refreshView = false) {
+  const status = await request('/api/state-price-intake');
+  stateIntakeEnabled = status.enabled;
+  const box = ui('state-price-intake'); box.replaceChildren();
+  if (!status.enabled) { paragraph(box,'Automatic local XML intake is off. Enable the inbox option when starting the app. State downloads are a separate step.'); return; }
+  paragraph(box,`Automatic local intake: ${status.state}. Check interval: ${status.interval_seconds} seconds. Last check (UTC): ${status.checked_at_utc || 'not yet'}.`);
+  paragraph(box,`Pending files: ${status.pending_files || 0} · File errors: ${status.error_count || 0}. Remote state downloads are not automated.`);
+  for (const result of status.results || []) if (result.state === 'error') paragraph(box,(result.file ? result.file+': ' : '')+result.error);
+  if (refreshView && ((status.snapshot_id && status.snapshot_id !== statePriceSnapshot) || status.state === 'error')) await showStatePrices();
 }
 
 function renderLocalRates() {
@@ -322,4 +346,12 @@ if (typeof document !== 'undefined') {
 
   // Poll local state only; the optional Python worker owns publisher requests.
   window.setInterval(() => { if (automaticEnabled && !busy) showData(false).catch(error => announce(error.message, true)); }, 60000);
+  // Read local intake status, refreshing the price table only when its checked history changes.
+  window.setInterval(async () => {
+    if (!stateIntakeEnabled || busy || intakePolling) return;
+    intakePolling = true;
+    try { await showPriceIntake(true); }
+    catch (error) { announce(error.message,true); }
+    finally { intakePolling = false; }
+  },5000);
 }

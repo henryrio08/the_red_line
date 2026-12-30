@@ -254,6 +254,28 @@ class LocalAppTests(unittest.TestCase):
         path.write_bytes(path.read_bytes()+b'changed')
         self.assertEqual(self.app.state_prices()['state'],'invalid')
 
+    def test_automatic_history_is_shown_with_all_conflicts_and_never_falls_back_after_corruption(self):
+        from threading import Lock
+        from datetime import timedelta
+        from watch_retr import StatePriceWorker
+        from test_retr_import import raw,xml_report,child
+        from test_retr_history import NOW
+        inbox=self.root/'inbox';inbox.mkdir()
+        (inbox/'202612RETRReport.xml').write_bytes(raw(xml_report()))
+        other=xml_report();child(other,'Return/Fee/SalePrice').text='123000.00'
+        (inbox/'202612RETRReport (1).xml').write_bytes(raw(other))
+        worker=StatePriceWorker(self.app.retr,inbox,Lock(),5)
+        worker.run_once(NOW);worker.run_once(NOW+timedelta(seconds=5))
+        result=self.app.state_prices('00012345')
+        self.assertEqual(result['view_mode'],'accumulated_observations')
+        self.assertEqual(result['matching_count'],2)
+        self.assertEqual(result['summary']['unresolved_groups'],1)
+        self.assertNotIn('groups',result['summary']);self.assertNotIn('sources',result['summary'])
+        self.assertTrue(all('unresolved source versions; no current version selected' in row['review_flags'] for row in result['rows']))
+        self.assertEqual(json.loads(self.path_from_url(result['audit_url']).read_bytes())['observation_count'],2)
+        (self.app.retr/'automatic/latest.json').unlink()
+        self.assertEqual(self.app.state_prices()['state'],'invalid')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from hmda import PROJECT_ROOT
 from local_app import LocalApp
 from update_worker import UpdateWorker
+from watch_retr import StatePriceWorker
 
 
 class AppServer(ThreadingHTTPServer):
@@ -20,6 +21,7 @@ class AppServer(ThreadingHTTPServer):
         self.app = app
         self.build_lock = Lock()
         self.updates = None
+        self.price_updates = None
         super().__init__(('127.0.0.1', port), AppHandler)
 
 
@@ -72,6 +74,9 @@ class AppHandler(BaseHTTPRequestHandler):
                 if set(query) - {'q'} or ('q' in query and len(query['q']) != 1):
                     raise ValueError('Enter one state-price document, address or parcel filter')
                 self.send_json(200,self.server.app.state_prices(query.get('q',[''])[0]))
+            elif route == '/api/state-price-intake':
+                worker = getattr(self.server,'price_updates',None)
+                self.send_json(200,worker.status if worker else {'enabled':False,'remote_downloads':False})
             elif route == '/api/search':
                 query = parse_qs(parsed.query)
                 if set(query) != {'q'} or len(query['q']) != 1:
@@ -143,6 +148,8 @@ def main():
     parser.add_argument('--hmda-file', type=Path)
     parser.add_argument('--local-rates-dir', type=Path)
     parser.add_argument('--retr-dir', type=Path, help='Selected manually imported public RETR prices')
+    parser.add_argument('--state-price-inbox',type=Path,help='Opt in to automatic intake of completed local public RETR XML downloads')
+    parser.add_argument('--state-price-check-seconds',type=int,default=15,help='Local inbox check interval, 5–300 seconds')
     parser.add_argument('--check-updates-hours', type=int, default=0,
                         help='Opt in to publisher checks every 1–168 hours while running; 0 disables them')
     args = parser.parse_args()
@@ -150,10 +157,15 @@ def main():
         parser.error('Use a port between 1 and 65535')
     if not 0 <= args.check_updates_hours <= 168:
         parser.error('Use 0 to disable automatic checks, or an interval of 1–168 hours')
+    if not 5 <= args.state_price_check_seconds <= 300:
+        parser.error('Use 5–300 seconds for state-price inbox checks')
     options = {name:getattr(args, name) for name in ('reports_dir','snapshot_dir','history_dir','rates_dir','hmda_file','local_rates_dir','retr_dir')
                if getattr(args, name) is not None}
     try:
         with AppServer(args.port, LocalApp(**options)) as server:
+            if args.state_price_inbox is not None:
+                server.price_updates = StatePriceWorker(server.app.retr,args.state_price_inbox,server.build_lock,args.state_price_check_seconds)
+                Thread(target=server.price_updates.run,daemon=True,name='state-price-intake').start()
             if args.check_updates_hours:
                 server.updates = UpdateWorker(server.app, server.build_lock, args.check_updates_hours)
                 Thread(target=server.updates.run, daemon=True, name='publisher-checks').start()
@@ -162,6 +174,7 @@ def main():
                 server.serve_forever()
             finally:
                 if server.updates: server.updates.stop.set()
+                if server.price_updates: server.price_updates.stop.set()
     except KeyboardInterrupt:
         print('\nLocal app stopped.')
     except OSError as error:

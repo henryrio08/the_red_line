@@ -125,6 +125,16 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(handler.send_json.call_args.args[0],400)
             self.assertEqual(handler.server.app.mock_calls,[])
 
+    def test_intake_status_is_read_only_and_remote_downloading_is_separate(self):
+        handler=self.handler('/api/state-price-intake');handler.do_GET()
+        handler.send_json.assert_called_once_with(200,{'enabled':False,'remote_downloads':False})
+        self.assertEqual(handler.server.app.mock_calls,[])
+        handler=self.handler('/api/state-price-intake')
+        handler.server.price_updates=SimpleNamespace(status={'enabled':True,'state':'partial','remote_downloads':False})
+        handler.do_GET()
+        handler.send_json.assert_called_once_with(200,handler.server.price_updates.status)
+        self.assertEqual(handler.server.app.mock_calls,[])
+
 
 if __name__ == '__main__':
     unittest.main()

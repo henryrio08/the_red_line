@@ -21,6 +21,7 @@ from mortgage_rates import DEFAULT_RATES, download_pmms, load_pmms
 from prepare_comparison_locations import prepare_locations
 from property_lookup import DEFAULT_REPORTS, build_report, search_properties
 from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
+from retr_history import load_history, history_records
 from snapshot_changes import compare_snapshots, save_changes
 
 
@@ -91,13 +92,24 @@ class LocalApp:
             return {'state':'invalid', 'error':str(error)}
 
     def state_prices(self, query=''):
-        """Read selected manual state exports without requesting remote data or reallocating prices."""
+        """Prefer verified observation history, falling back to a manual selection before intake is used."""
         require(isinstance(query,str) and len(query) <= 100, 'Use a state-price filter of up to 100 characters')
         try:
+            directory = self.retr/'automatic'
+            if (directory/'latest.json').exists() or any(directory.glob('[0-9]*Z')):
+                try:
+                    path,history = load_history(self.retr)
+                except FileNotFoundError as error:
+                    raise ValueError('Automatic state-price history is incomplete; previous versions were retained') from error
+                rows,count = select_records({'records':history_records(history)},query)
+                return {'state':'ready','view_mode':'accumulated_observations',
+                        'summary':{key:value for key,value in history.items() if key not in {'groups','sources'}},
+                        'rows':rows,'matching_count':count,'limit':20,
+                        'audit_url':self.url(path) if path.resolve().is_relative_to(self.output) else None}
             path, snapshot = load_import(self.retr)
             rows, count = select_records(snapshot,query)
             summary = {key:value for key,value in snapshot.items() if key != 'records'}
-            return {'state':'ready','summary':summary,'rows':rows,'matching_count':count,'limit':20,
+            return {'state':'ready','view_mode':'manual_selection','summary':summary,'rows':rows,'matching_count':count,'limit':20,
                     'audit_url':self.url(path) if path.resolve().is_relative_to(self.output) else None}
         except FileNotFoundError:
             return {'state':'missing'}
