@@ -58,7 +58,7 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 184 tests across twenty-seven modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 200 tests across twenty-nine modules. Node enables five optional validator/controller methods; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 
@@ -88,3 +88,10 @@ The daily source label does not guarantee immediate or complete sales publicatio
 **Recent reported sale prices** reads selected public DOR XML reports imported with `src/import_retr.py`. Filter by document, address or parcel digits, then choose **Read imported prices**. The view shows both source dates, whole-return amounts, all parcels and raw method/review codes. Price states and declared scope are explicit; import time is not represented as download/publication time. Missing/corrupt data and empty matches clear the old table. The owner-free full selected audit is linked when stored within app outputs. The app never accepts the state agreement for you, imports a browser-supplied filesystem path or downloads state records in the periodic worker.
 
 Use the panel's PowerShell example or [the import guide](retr-prices.md). Default imports live under ignored `reports/app/state_sales/`. Configure `--retr-dir PATH` to read another selected-import folder; paths outside app outputs receive no arbitrary-file link. Each import is its own selection, not a merged live-event ledger. Existing reports/packets and annual priced comparisons stay unchanged.
+
+
+## Automatic local price updates
+
+Start with `--state-price-inbox PATH` to validate completed public XML reports automatically, independent of `--check-updates-hours`. The default local scan interval is fifteen seconds (`--state-price-check-seconds 5` is available for a five-second check). Only original report names in that folder are considered; two stable scans and bounded file-identity checks precede parsing. The browser polls local intake status and reads the price table after a new checked history, without reloading the page or running an import command. This does not download from DOR.
+
+The view prefers accumulated observations after intake is used. Earlier manual selections remain intact. Overlaps are recognized, omitted records are retained and conflicting price/date observations are all shown as unresolved. A newest file does not win. Per-file errors remain visible while valid files proceed; damaged history stays invalid rather than falling back silently. [The complete automatic-intake guide](automatic-prices.md) records Windows startup, bounds, audit files and observed browser verification.

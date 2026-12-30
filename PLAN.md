@@ -4,7 +4,7 @@ Updated December 29, 2026.
 
 Build a tool that helps Milwaukee residents and advocates examine valuations and the legacy of redlining. The [product vision](docs/product-vision.md) sets the product priorities: an address report with property facts, sourced history, transparent comparisons, and evidence people can use. The audited lending map below is its first completed analytical foundation. The assistant records explanations in the [file guide](docs/file-guide.md) and [learning guide](docs/learning-guide.md), so the user can learn and modify the finished code.
 
-**Current checkpoint: a usable local address-to-evidence app and a separate audited lending-map pipeline are implemented.** The app connects search, frozen reports, history/comparison review, map preparation, saved reports, file/paste notes, evidence ZIPs, source-change audits, optional publisher checks, national weekly context, a daily latest-conveyance watch and a separate fixed-product 2024 local-rate table. The suite has 184 tests across 27 modules, with Windows and Linux CI passing. See [Resume here](docs/next-session.md). Automatic priced-transfer acquisition with verified amendment identities, current neighborhood quotes, public hosting and valuation research remain separate work; the broader project is not declared complete.
+**Current checkpoint: a usable local address-to-evidence app and a separate audited lending-map pipeline are implemented.** The app connects search, frozen reports, history/comparison review, map preparation, saved reports, file/paste notes, evidence ZIPs, source-change audits, optional publisher checks, national weekly context, a daily latest-conveyance watch and a separate fixed-product 2024 local-rate table. The suite has 200 tests across 29 modules, with Windows and Linux CI passing. See [Resume here](docs/next-session.md). Automatic priced-transfer acquisition with verified amendment identities, current neighborhood quotes, public hosting and valuation research remain separate work; the broader project is not declared complete.
 
 ## Product roadmap after the lending baseline
 
@@ -150,3 +150,8 @@ The [daily conveyance watch](docs/live-transfers.md) is implemented with an inde
 ## Current reported-price source extension
 
 [State public XML reports](docs/retr-prices.md) now supply a supported manual price import with separate source dates, selected scope, complete nested parcel lists and review flags. The app displays the selected data and its owner-free audit, preserving annual comparisons and old evidence. [Source checks](docs/sale-price-sources.md) found a matching city/state price with conflicting dates and a December government-transfer price. This completes a usable current-price import route, not an automatic or complete live-sales feed. Vendor API access, amendment identity, measured publication behavior and broader reuse suitability remain open source work.
+
+
+## Automatic local price processing
+
+[Automatic intake](docs/automatic-prices.md) now detects stable local public XML exports, seeds checked manual data, accumulates overlaps/variants and updates the price view while the server runs. It preserves unresolved conflicts instead of choosing a newest-file winner and retains observations omitted from partial exports. File/error/retry/history-integrity and actual no-reload browser checks are implemented. This automates local processing and display; fully unattended remote state acquisition remains an external access contract, not a completed feed.

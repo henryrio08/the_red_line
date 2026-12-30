@@ -49,3 +49,8 @@ Two single-return XML downloads were found on disk and parsed after the browser'
 The full MPROP GIS layer provides conveyance date/type/fee, with no sale-price field. The checked Granicus parcel layer also lacks a sale price. The assessor GIS layer has only object/neighborhood/residential-land/geometric fields, not a priced transaction feed. These are inspected candidates, not an exhaustive claim about every municipal GIS service. The city open-data search still points to the existing annual sales resources.
 
 `src/import_retr.py` now imports the observed public XML format into a separate immutable owner-free selected snapshot. This is a working path for manually acquired current state prices; it is not an unattended live feed. Read [the import guide](retr-prices.md) for scope, limits and Windows commands. Automatic access and amendment/version completeness still require separate verification.
+
+
+## Automatic-processing boundary
+
+Automatic local intake is implemented in [the watcher/history workflow](automatic-prices.md). It processes completed public XML files without a manual import command and keeps overlapping or conflicting observations. A fresh visit to the public historical-download entry point again presented the agreement; no repeated acceptance was automated. Current published web-service instructions still require provider authorization. A supported unattended acquisition contract remains necessary for automatic new state downloads. Existing annual city-source checks continue separately.

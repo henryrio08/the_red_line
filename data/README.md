@@ -131,3 +131,8 @@ Save downloaded JSON under ignored `data/raw/evidence_notes/` and explicitly pas
 ## Public state-price XML imports
 
 The original DOR public XML export stays at the input location you choose, outside Git. It can contain party/mailing/financing data; the importer copies none of those fields. Default owner-free selected snapshots and checksum pointers live under ignored `reports/app/state_sales/`, alongside other local app outputs. Each records the exact input hash/size, import time, declared selection, both source dates, raw price/value states, complete parcel scope and review codes. Each new import is a separate selection, not a merge or a new-event alert. Read [the source contract and Windows import steps](../docs/retr-prices.md).
+
+
+## Automatic state-price observation history
+
+Completed local public XML files can be watched with `--state-price-inbox PATH`. The selected owner-free history is stored under ignored `reports/app/state_sales/automatic/` by default, with immutable versions and a checked pointer. Source hashes and local first-observed times describe file observations, not authenticated transactions or amendment precedence. Files in the inbox are not modified, copied or removed. Conflicts retain all observed variants; missing rows in a partial export do not delete prior observations. [Automatic intake](../docs/automatic-prices.md) records limits and the separate remote-download requirement.

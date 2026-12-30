@@ -185,11 +185,19 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `import_retr.py` | `field` | Require one selected XML leaf; reject missing/ambiguous structure. |
 | `import_retr.py` | `source_date` | Retain raw MM-DD-YYYY dates with frozen accepted/missing/invalid/future states. |
 | `import_retr.py` | `source_amount` | Keep exact decimal amounts and zero/missing/invalid distinctions. |
+| `import_retr.py` | `review_flags` | Recompute review conditions from selected fields and frozen date states. |
 | `import_retr.py` | `parse_export` | Project public XML into owner-free returns with complete nested parcels and review codes. |
 | `import_retr.py` | `import_export` | Publish a separate selected snapshot and pointer without copying original owner-bearing XML. |
 | `import_retr.py` | `load_import` | Verify selected JSON and its fixed import contract. |
 | `import_retr.py` | `select_records` | Filter bounded accepted-date city returns while preserving whole-return prices. |
 | `import_retr.py` | `main` | Import an explicit file/selection into a configured local folder. |
+| `retr_history.py` | `record_signature` | Recognize selected source content without derived cutoff labels or parcel-order noise. |
+| `retr_history.py` | `history_records` | Expose every observed variant at the saved cutoff with explicit unresolved conflicts. |
+| `retr_history.py` | `merge_observations` | Accumulate overlaps/variants without electing a current price or deleting omitted records. |
+| `retr_history.py` | `save_history` | Stage immutable checked observation history and atomically update its pointer. |
+| `retr_history.py` | `load_history` | Verify the history contract and checksum before displaying/extending it. |
+| `watch_retr.py` | `fingerprint` | Inspect a regular directory entry without following symlinks. |
+| `watch_retr.py` | `stable_bytes` | Bound reads and verify file identity/size/time before, during and after reading. |
 | `conveyances.py` | `conveyance_date` | Validate explicit source dates at a frozen cutoff without guessing legacy years. |
 | `conveyances.py` | `read_conveyances` | Preserve raw date/type observations and require distinct exact parcel keys. |
 | `conveyances.py` | `profile_conveyances` | Reconcile accepted/missing/unsupported/future dates and count observed months/codes. |
@@ -280,6 +288,8 @@ The current suite has 165 tests across twenty-five modules:
 - `test_snapshot_changes.py`: row-total reconciliation, repeated parcels, source identities, explicit versions, corruption and immutable audits.
 - `test_mortgage_rates.py`: visible labeled values, dates, changed/ambiguous source rejection, cache integrity and failed refresh.
 - `test_update_worker.py`: metadata-only skips, changed/missing source refresh, partial failure, stop/interval rules and advancing future-sale cutoffs.
+- `test_retr_history.py`: overlap, unresolved versions, no missing-row deletions, cutoff changes, parcel-order equivalence and immutable history.
+- `test_retr_watch.py`: stable completion, restart replay, seed/retention, malformed/changing files, conflicts, bounded work, symlinks, failed publication, corrupt pointers and shutdown.
 - `test_retr_import.py`: public XML shape, privacy projection, exact price/date states, multi-parcel scope, duplicates, parser bounds, immutable imports and checksum/path checks.
 - `test_conveyances.py`: strict dates, documented precision, future exclusion, unknown codes, reconciled profiles, bounded filters, immutable audits and parcel identity.
 - `test_local_mortgage_rates.py`: product/outcome exclusions, missing/exempt/zero rates, weighted-versus-record summaries, inclusive suppression, geographic reconciliation, source changes and immutable caches.
@@ -469,7 +479,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 126 top-level Python functions plus the following 34 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 134 top-level Python functions plus the following 38 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -503,6 +513,10 @@ The complete source inventory is 126 top-level Python functions plus the followi
 | `mortgage_rates.py` | `PageText.handle_starttag` | Enter script/style exclusions. |
 | `mortgage_rates.py` | `PageText.handle_endtag` | Leave excluded script/style content. |
 | `mortgage_rates.py` | `PageText.handle_data` | Collect only the remaining source text. |
+| `watch_retr.py` | `StatePriceWorker.__init__` | Configure one inbox, shared lock, bounded interval and local-only status. |
+| `watch_retr.py` | `StatePriceWorker.run_once` | Serialize intake and expose top-level failures without stale publication flags. |
+| `watch_retr.py` | `StatePriceWorker.scan` | Seed checked imports, detect stable reports, limit work, accumulate history and report per-file states. |
+| `watch_retr.py` | `StatePriceWorker.run` | Repeat local checks independently of daily publishers with interruptible shutdown. |
 | `update_worker.py` | `UpdateWorker.__init__` | Bound the interval and initialize stop/status state. |
 | `update_worker.py` | `UpdateWorker.check_dataset` | Compare catalog timing and refresh missing/changed or cutoff-matured data. |
 | `update_worker.py` | `UpdateWorker.run_once` | Check sources independently and report partial failures. |
@@ -517,6 +531,7 @@ The complete source inventory is 126 top-level Python functions plus the followi
 | `app.js` | `link` | Create only generated-app output links. |
 | `app.js` | `paragraph` | Insert supplied strings as text instead of markup. |
 | `app.js` | `showData` | Display checked sources, benchmark, worker state and saved reports. |
+| `app.js` | `showPriceIntake` | Display local intake progress/errors and read changed history without querying DOR. |
 | `app.js` | `showStatePrices` | Render whole-return prices, both dates, complete parcel scope and review flags; guard stale reads. |
 | `app.js` | `showTransfers` | Render checked transfer months, raw codes, counts and missing/corrupt/stale states. |
 | `app.js` | `renderLocalRates` | Filter reported tract IDs and display counts without exposing suppressed estimates. |
@@ -526,14 +541,14 @@ The complete source inventory is 126 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total fifteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total sixteen; combined with seven notes-editor helpers and seventeen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
 The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).
 
 
-The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now fifteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
+The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these pure transport helpers under Node without attaching DOM actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now sixteen app helpers, seven notes-editor helpers and seventeen notes-editor methods.
 
 
 ## Learn the historical local-rate branch
@@ -553,7 +568,7 @@ The new `conveyances` dataset selects different fields from the same MPROP resou
 
 Trace the filter form into `showTransfers`, `/api/transfers`, `LocalApp.transfer_watch`, `load_snapshot`, and `watch_rows`. This path reads local data only. The refresh button instead calls the existing same-origin POST route, downloads a new immutable acquisition and saves a full source-change audit. First acquisition means baseline; later revisions can be corrections. The optional worker checks this source separately and advances a future-date cutoff through a new acquisition, never by mutating old evidence.
 
-To practice, use invented rows in `test_conveyances.py` to add a missing date or unsupported code and predict the profile before running the tests. Compare an address filter with an exact parcel filter. Do not turn a changed date/type into a sale alert or derive price from a transfer fee. Read [the source contract and real reference result](live-transfers.md). The inventory now covers 126 top-level Python functions, 34 Python class methods and fifteen app helpers, alongside the unchanged notes-editor inventory.
+To practice, use invented rows in `test_conveyances.py` to add a missing date or unsupported code and predict the profile before running the tests. Compare an address filter with an exact parcel filter. Do not turn a changed date/type into a sale alert or derive price from a transfer fee. Read [the source contract and real reference result](live-transfers.md). The inventory now covers 134 top-level Python functions, 38 Python class methods and sixteen app helpers, alongside the unchanged notes-editor inventory.
 
 
 ## Learn the public state-price import
@@ -568,4 +583,17 @@ A state price belongs to a return, with a nested list of parcels. This differs f
 
 Trace the app form through `showStatePrices`, `/api/state-prices`, `LocalApp.state_prices`, `load_import` and `select_records`. It reads local data only. Its request ticket discards an older response after a newer read/filter; strings enter text nodes. No browser query can import an arbitrary file or invoke the state site. The optional publisher worker is unchanged. The full selected audit is served only inside generated app outputs.
 
-For practice, add a second invented parcel to a return in the test fixture. Predict the whole-return amount and multi-parcel flag before running tests; no allocation should appear on the parcels. Then blank the reported price and confirm estimated value stays separate. Use separate output folders when experimenting with actual manually downloaded XML. The complete inventory is 126 top-level Python functions, 34 Python class methods and fifteen app helpers; notes-editor counts are unchanged.
+For practice, add a second invented parcel to a return in the test fixture. Predict the whole-return amount and multi-parcel flag before running tests; no allocation should appear on the parcels. Then blank the reported price and confirm estimated value stays separate. Use separate output folders when experimenting with actual manually downloaded XML. The complete inventory is 134 top-level Python functions, 38 Python class methods and sixteen app helpers; notes-editor counts are unchanged.
+
+
+## Learn automatic local price intake
+
+`StatePriceWorker` is a second background worker, sharing the app build lock with the daily publisher worker but keeping its own shorter interval. Its source is one explicitly configured local folder. A regular report file must have the same identity/size/modification-time fingerprint in two checks, and those attributes are verified again while bounded bytes are read. Partial-download names and unrelated XML are not inputs. A file hash identifies exact bytes; it does not certify the truth of the source. Repeated unchanged files use an in-memory cache, while saved source hashes prevent replay after restart.
+
+The history separates a source reference from an observed content variant. County/document groups retain every selected version, with source hashes and first-observed local times. An omitted group in a partial export stays present. Different prices/dates under one reference remain unresolved; a newer filename, modification time or recording date does not choose a winner. Parcel order and derived date-status labels are excluded from content identity so harmless reorderings or cutoff advancement do not invent an amendment. All whole-return/parcel-scope safeguards remain intact.
+
+`merge_observations` builds a new value from a deep copy, leaving the previous history unchanged. `save_history` stages a complete JSON and atomically publishes a checksum pointer. Top-level errors retain old history and clear the current check's published/change flags. Per-file failures remain visible while other valid files proceed. Missing saved-history pointers stop extension rather than silently resetting the accumulated data. Public XML has no authenticated amendment ledger, so these are observations rather than transaction corrections.
+
+The app prefers checked history after it exists. `showPriceIntake` polls local status every five seconds and calls `showStatePrices` only for a new checked history or a history error. It does not poll the state's website. The query ticket protects newer filter choices, and intake polling is guarded against overlapping requests. Frequent clock changes are plain text, avoiding repeated screen-reader live announcements.
+
+To practice, use a separate temporary inbox/output folder and the invented XML fixture. Add an overlapping export and predict new group/variant counts, then add a conflicting amount and confirm both remain visible. Delete only a disposable test input and verify saved observations remain. Never test invented values in the real download inbox/history. [The automatic-intake guide](automatic-prices.md) explains Windows startup and the unresolved remote acquisition requirement. The complete inventory is now 134 top-level Python functions, 38 class methods and sixteen app helpers; notes-editor counts are unchanged.

@@ -21,7 +21,15 @@ The app now reads the latest conveyance date/type from Milwaukee’s daily prope
 
 ## Bring in newer reported sale prices
 
-Wisconsin DOR’s public search offers XML exports with reported prices, conveyance/recording dates and complete parcel lists. The app now has a separate **Recent reported sale prices** view for manually imported exports. It preserves whole-return amounts, unknown/non-market conditions and source-date disagreements; it does not automatically download from the state or add these records to comparison cohorts. Read [the Windows import guide](docs/retr-prices.md) and [source findings](docs/sale-price-sources.md).
+Wisconsin DOR’s public search offers XML exports with reported prices, conveyance/recording dates and complete parcel lists. The app now has a separate **Recent reported sale prices** view for manually imported exports. It preserves whole-return amounts, unknown/non-market conditions and source-date disagreements. Automatic local intake can detect completed reports, accumulate overlapping observations and refresh the page without import commands. State downloading remains a separate step; no imported observations automatically enter comparison cohorts. Read [the Windows import guide](docs/retr-prices.md) and [source findings](docs/sale-price-sources.md).
+
+Start with automatic local intake on Windows:
+
+```powershell
+.\.venv\Scripts\python.exe src\serve.py --state-price-inbox "$env:USERPROFILE\Downloads" --check-updates-hours 24
+```
+
+Keep the server running and save public XML reports with their original filenames. The [automatic-intake guide](docs/automatic-prices.md) explains stable-file checks, unresolved versions, status, limits and the remaining remote-access requirement.
 
 ## Starting question
 
@@ -174,7 +182,7 @@ The first cohort supports one-unit residential parcels with usable physical inpu
 
 Defaults are building area within 25%, construction year within 20 years, bedrooms within one, equal full baths, half baths within one, and lot area within 50%. No distance/neighborhood restriction or sale-price magnitude determines the physical order. These historical research examples are not a current valuation or a calibrated appraisal standard. MPROP physical facts may postdate the sales; condition, location, renovations, and construction style require review. See [the comparison method](docs/comparison-method.md).
 
-Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 184 tests.
+Settings are in `content/comparison_rules.json`. Copy the file before experimenting, and use `--comparison-rules PATH` plus a separate `--output-dir reports/comparison-experiment` to preserve the default report. Unsupported property types, insufficient subject fields, and no eligible matches receive distinct messages without silently widening the cohort. The complete suite has 200 tests.
 
 ## Newer sales periods
 
@@ -264,4 +272,4 @@ The current pipeline uses local data files and needs no API keys or `.env` file.
 
 Keep changes small and commit completed steps with short, casual, lowercase messages. Push after every two or three commits, or when wrapping up a session.
 
-Project status: the local property-evidence workflow and lending-map baseline are implemented, with source revision audits, optional publisher checks and national weekly and separately labeled historical local-rate context. The local suite has 184 tests; Linux and Windows CI passed for the app checkpoint. Native file-picker automation remains uncompleted. See [release status](docs/release-status.md) for the full remaining source-access, review, hosting and research work; the broader product vision is not declared complete.
+Project status: the local property-evidence workflow and lending-map baseline are implemented, with source revision audits, optional publisher checks and national weekly and separately labeled historical local-rate context. The local suite has 200 tests; Linux and Windows CI passed for the app checkpoint. Native file-picker automation remains uncompleted. See [release status](docs/release-status.md) for the full remaining source-access, review, hosting and research work; the broader product vision is not declared complete.

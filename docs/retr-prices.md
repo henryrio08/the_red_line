@@ -46,3 +46,8 @@ The public December 1–29 recording search displayed 947 returns, but only two 
 The verified export XSD checksum is `eaa4c1c12a07d38190df6c2a3efe65197927bddbfc86126d34f48f71d07082d8` (67,667 bytes). The two original single-return XML checksums are `a95951af7a556de4ccde1140bb814e70c3b773d1c9845298772448c3aac83d8e` (3,922 bytes) and `28ec6f56e6adb2aafc1d02b81ea01d109fbe95dbeb105327183488b48be18e1b` (3,806 bytes). These identify local observed exports, not a reusable download URL.
 
 Nine synthetic importer tests cover date/amount states, privacy projection, no price substitution, multi-parcel preservation, duplicate fields/identities, unsafe or oversized XML, immutable failure handling, checksum/path checks and bounded matching. No new package, `.env`, credential, paid subscription, outreach or provider-access request was added. Automatic refresh, complete amendment history, measured publication delay and broader reuse suitability remain separate source work.
+
+
+## Avoid the manual import command with local intake
+
+The app now supports automatic processing of completed local exports. Start with `--state-price-inbox PATH`; the folder watcher seeds this checked manual data and accumulates later XML observations in a separate `automatic/` history. The app then prefers that checked history, retaining original selections. Overlaps/replays are recognized, missing groups stay present and conflicts remain unresolved. The browser view refreshes automatically when history changes. This does not acquire new reports from DOR. Read [the automatic-intake setup and verification](automatic-prices.md).

@@ -15,7 +15,8 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Periodic checks | Opt-in worker, independent failure/status handling and lock/stop/interval tests | Runs while the server is running; old reports and packets remain frozen. Active annual sales resource is pinned to 2026. |
 | Daily conveyance watch | Owner-free selected snapshot, frozen date profile, exact parcel revisions, real browser filter/refresh and 159,950-row reconciliation | Latest-per-parcel observations have no price, instrument identity or market-sale verification; month precision only. |
 | Imported current state prices | Actual public XML exports/schema, checked selected projection, separate app view, both source dates and multi-parcel tests | Manual selections; no automatic state downloader, verified amendment ledger or market-sale certification. |
-| Code verification | 184 local tests across 27 modules; Windows/Linux CI passed for the price-import app checkpoint | CI/native-browser outcomes must be observed separately. |
+| Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
+| Code verification | 200 local tests across 29 modules; Windows/Linux CI passed for the intake app checkpoint | CI/native-browser outcomes must be observed separately. |
 
 ## External source/access work
 
@@ -66,3 +67,11 @@ DOR's public search is now a verified manual acquisition route. The December rec
 All 184 isolated tests pass locally across twenty-seven modules. The importer checkpoint passed [GitHub run 52601937727](https://github.com/henryrio08/the_red_line/actions/runs/52601937727), commit `f208242`. Real browser checks then displayed the imported December return, both dates, fee-exemption flag and complete selected-audit link; document filtering and no-match clearing passed. At 390 pixels the page stayed 390 pixels wide and the 980-pixel price table scrolled inside its 324-pixel container. No app console warnings/errors were captured. The selected JSON omits party/mailing/financing sections; all three existing app report pairs still verified. The new scope does not establish a Windows native-browser result.
 
 The final app/import code and learning-guide checkpoint passed all 184 checks on both Windows and Linux in [GitHub run 52603196882](https://github.com/henryrio08/the_red_line/actions/runs/52603196882), commit `e559d76`. All 237 local documentation links resolve, and every source function/method is present in the learning inventory. Subsequent changes only save this verification record.
+
+## Automatic local price intake checkpoint
+
+The app now watches an explicitly configured local report folder, validates stable public XML files, accumulates checked observations and refreshes the price view without manual import/reload. It preserves overlaps, omissions and unresolved source variants, with no newest-file winner. The real history contains the two previously verified source exports as two groups/two observations, without conflicts or copied party/mailing/financing sections. All three earlier frozen report pairs still verify.
+
+An isolated synthetic browser workflow automatically displayed a newly arrived valid report while retaining checked rows despite another malformed file. Fixing that input cleared the error and introduced an explicitly unresolved conflicting amount; both variants remained visible. No page reload, refresh button or import command was used. The 390-pixel page contained its 980-pixel table within a 324-pixel scroll region, with no captured console errors/warnings. Invented records never entered the real price history. [The setup/method record](automatic-prices.md) distinguishes local automation from the remaining remote acquisition contract.
+
+All 200 tests passed locally across twenty-nine modules. The intake/app code checkpoint passed both Windows/Linux jobs in [GitHub run 52643310638](https://github.com/henryrio08/the_red_line/actions/runs/52643310638), commit `d79566c`. Subsequent status refinements also passed all 200 local checks. The complete learning inventory covers 134 source functions, 38 class methods and sixteen app helpers, with notes-editor counts unchanged.
