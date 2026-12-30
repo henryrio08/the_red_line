@@ -68,11 +68,9 @@ async def download_month(page, month, raw_root=RAW_ROOT, selected_root=DEFAULT_R
         raise
 
 
-async def run_downloads(months, channel):
+async def run_download(month, channel):
     """Open an isolated visible browser and wait for a human to reach the public historical controls."""
-    if not 1 <= len(months) <= 3 or len(set(months)) != len(months):
-        raise ValueError('Choose one to three distinct completed months')
-    for month in months:recording_month(month,datetime.now(timezone.utc).date())
+    recording_month(month,datetime.now(timezone.utc).date())
     try:
         from playwright.async_api import async_playwright
     except ImportError as error:
@@ -84,12 +82,11 @@ async def run_downloads(months, channel):
             page = await context.new_page()
             await page.goto(SOURCE_URL,wait_until='domcontentloaded',timeout=30000)
             print('Read DOR\'s agreement in the opened browser and decide whether to accept it. '
-                  'After you reach Real Estate Historical Data, the selected XML downloads will start. '
+                  'After you reach Real Estate Historical Data, the selected XML download will start. '
                   'The helper waits up to five minutes; Ctrl+C cancels.')
             await page.get_by_role('heading',name='Real Estate Historical Data',exact=True).wait_for(state='visible',timeout=300000)
-            for month in months:
-                archive,selected,snapshot = await download_month(page,month)
-                print(f'{month}: {snapshot["return_count"]} city returns. Download audit: {archive/"acquisition.json"}. Selected data: {selected}')
+            archive,selected,snapshot = await download_month(page,month)
+            print(f'{month}: {snapshot["return_count"]} city returns. Download audit: {archive/"acquisition.json"}. Selected data: {selected}')
         except Exception as error:
             raise RuntimeError(f'Public monthly download stopped: {error}') from error
         finally:
@@ -98,11 +95,11 @@ async def run_downloads(months, channel):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--month',action='append',required=True,help='Completed recording YYYYMM; repeat for up to three months')
+    parser.add_argument('--month',required=True,help='One completed recording month as YYYYMM')
     parser.add_argument('--browser',choices=('chrome','msedge'),default='chrome',help='Use an already installed Chrome or Edge browser')
     args = parser.parse_args()
     try:
-        asyncio.run(run_downloads(args.month,args.browser))
+        asyncio.run(run_download(args.month,args.browser))
     except (OSError,ValueError,RuntimeError) as error:
         parser.exit(1,f'Could not complete monthly downloads: {error}\n')
     except KeyboardInterrupt:

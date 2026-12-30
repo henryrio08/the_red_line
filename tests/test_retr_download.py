@@ -120,13 +120,13 @@ class MonthlyDownloadTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.download.cancelled)
         self.assertFalse(self.selected.exists());self.assertEqual(list(self.raw_root.iterdir()),[])
 
-    async def test_other_origins_and_invalid_batches_fail_before_browser_work(self):
+    async def test_other_origins_and_invalid_months_fail_before_browser_work(self):
         self.page.url='https://example.org/mta/_/'
         with self.assertRaisesRegex(ValueError,'expected public DOR'):await self.fetch()
         self.assertEqual(self.page.clicks,[])
-        for months in [[],['202611','202611'],['202611']*4,['202613']]:
-            with self.subTest(months=months),self.assertRaises(ValueError):
-                await downloader.run_downloads(months,'chrome')
+        for month in ([],['202611'],'202613','2026-11',None):
+            with self.subTest(month=month),self.assertRaises(ValueError):
+                await downloader.run_download(month,'chrome')
 
 
 if __name__ == '__main__':unittest.main()

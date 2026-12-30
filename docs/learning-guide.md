@@ -85,7 +85,7 @@ These are all top-level functions in the current Python source files. VS Code's 
 | File | Function | Job and reason |
 | --- | --- | --- |
 | `download_retr_monthly.py` | `download_month` | Use the observed year/month/XML controls, validate the completed download, retain an acquisition audit and import checked city data. |
-| `download_retr_monthly.py` | `run_downloads` | Open an isolated visible browser, wait for operator agreement acceptance and process up to three selected months. |
+| `download_retr_monthly.py` | `run_download` | Open an isolated visible browser, wait for operator agreement acceptance and process one selected recording month. |
 | `download_retr_monthly.py` | `main` | Validate browser/month arguments and report cancelled or failed downloads without claiming success. |
 | `import_retr.py` | `save_import` | Publish a completed selected snapshot and checked pointer atomically; shared by small and monthly imports. |
 | `import_retr_monthly.py` | `recording_month` | Validate an explicit completed recording month; do not substitute the conveyance month. |
