@@ -60,6 +60,17 @@ class RETRImportTests(unittest.TestCase):
         self.assertNotIn('PRIVATE',json.dumps(rows))
         self.assertNotIn('TaxBill',json.dumps(rows))
 
+    def test_optional_property_use_is_preserved_as_unknown_but_repeats_are_rejected(self):
+        root=xml_report();parcel=child(root,'Return/Parcels/Parcel')
+        parcel.remove(child(parcel,'PropertyUseType'))
+        row=parse_export(raw(root),date(2026,12,29))[0]
+        self.assertEqual(row['parcels'][0]['property_use_type'],'')
+        self.assertEqual(row['sale_price']['amount'],'210000.25')
+        self.assertIn('property use not reported',row['review_flags'])
+        for _ in range(2):ET.SubElement(parcel,'{'+NAMESPACE+'}PropertyUseType').text='SINGLE'
+        with self.assertRaisesRegex(ValueError,'PropertyUseType'):
+            parse_export(raw(root),date(2026,12,29))
+
     def test_amounts_preserve_zero_missing_and_invalid_without_estimated_value_fallback(self):
         for value,state,amount in [('', 'missing',None),('0','zero','0.00'),('0.01','positive','0.01'),
                                    ('NaN','invalid',None),('-1','invalid',None),('1,000','invalid',None),

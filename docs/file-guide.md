@@ -689,3 +689,9 @@ Verification checked all 259 local links across 25 Markdown files, paired code f
 ## Approved historical-download inspection
 
 `docs/dor-downloads.md` now replaces the pending agreement checkpoint with direct observations from the owner-approved DOR historical page: visible years/month availability, statewide scope, the CSV parcel limitation, the complete XML option and actual schema/documentation controls. It records the stalled download observer separately from the recovered request that produced a partial download. This distinction matters because a click, a partial file, a completed file and a validated import are different evidence. The source's exact monthly date meaning and final XML compatibility remain checks for the finished file; no API endpoint or publication schedule is inferred.
+
+## Optional property use in real monthly exports
+
+`src/import_retr.py` now accepts an absent `PropertyUseType`, as allowed by the checked public export XSD (`minOccurs="0"`). It preserves an empty selected value and adds a “property use not reported” review flag; it does not infer a residential use or discard the return. Repeated or structured values remain invalid. This fixes the three otherwise rejected city returns discovered while inspecting the actual November statewide XML. Prices, dates and complete parcel lists retain their existing rules.
+
+`tests/test_retr_import.py` adds an invented-record regression: an omitted use is unknown with its price unchanged, while repeated optional elements still fail. It tests a real source-contract distinction without committing the owner-bearing export or depending on a live website.

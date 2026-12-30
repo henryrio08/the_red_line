@@ -75,6 +75,7 @@ def review_flags(row):
     if len(parcels) > 1:flags.append('multiple parcels; whole-return price only')
     if not all(parcel['in_city_scope'] for parcel in parcels):flags.append('includes parcels outside City of Milwaukee scope')
     if any(parcel['part_transferred'] != 'ALL' for parcel in parcels):flags.append('partial or unconfirmed parcel extent')
+    if any(not parcel['property_use_type'] for parcel in parcels):flags.append('property use not reported')
     for name, expected in (('ConveyanceType','SALE'),('GrantorGranteeRelationship','NONE'),
                            ('Ownership','FULL'),('RightsRetained','NONE')):
         if row['document_codes'][name] != expected:flags.append(name+': '+(row['document_codes'][name] or 'missing'))
@@ -128,7 +129,7 @@ def parse_export(raw, cutoff):
             parcels.append({'municipality_code':municipality,'raw_parcel_number':raw_key,'taxkey':key,
                             'in_city_scope':city,'address':field(parcel,'PhysicalPropertyAddress'),
                             'part_transferred':field(parcel,'PartOfParcelTransferred',optional=True),
-                            'property_type':field(parcel,'PropertyType'),'property_use_type':field(parcel,'PropertyUseType'),
+                            'property_type':field(parcel,'PropertyType'),'property_use_type':field(parcel,'PropertyUseType',optional=True),
                             'unit_count':field(parcel,'UnitCount',optional=True)})
         recorded = source_date(field(item,'County/RecordedDate'),cutoff)
         conveyed = source_date(field(item,'Document/ConveyanceDate'),cutoff)
