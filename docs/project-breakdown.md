@@ -85,7 +85,7 @@ Read these by the feature you want to understand, rather than alphabetically.
 | --- | --- |
 | Local app | `serve.py` handles routes and local access; `local_app.py` coordinates actions; `update_worker.py` performs optional publisher checks. |
 | City property and annual sales | `property_sources.py` defines allowed sources/fields; `download_properties.py` saves checked snapshots; `sales_periods.py` handles year-specific dates/codes; `property_lookup.py` searches and builds reports. |
-| Physical comparisons | `comparison_homes.py` selects and ranks candidates; `comparison_view.py` presents their differences. |
+| Physical comparisons | `comparison_homes.py` selects and ranks candidates; `comparison_view.py` presents their differences; `report_sections.py` keeps optional details available in screen and print views. |
 | Historical geography | `history_sources.py` and `download_history.py` obtain checked shapes; `neighborhood_history.py` intersects parcels with archival areas and builds cards. |
 | Location and condition review | `prepare_comparison_locations.py` obtains relevant parcel geometry; `comparison_review.py` checks distance/record differences; `review_view.py` presents the review questions. |
 | Evidence and notes | `evidence_packet.py` validates report/notes data; `build_evidence_packet.py` packages it; `packet_view.py` renders its summary; `build_notes_editor.py` creates the editor. |
@@ -159,13 +159,13 @@ That is the repeating pattern: **input → validate → read checked data → ca
 
 ### Reports, notes and packets
 
-The report's HTML is the readable document. Its JSON carries structured facts, source identities, methods and the full comparison accounting. A checksum links the expected HTML bytes to that audit.
+The report's HTML is the readable document. Its JSON carries structured facts, source identities, methods and the full comparison accounting. A checksum links the expected HTML bytes to that audit. The report's section index leads from property facts through comparisons, questions, history and sources. Comparison cards put recorded physical differences before the deeper source checks. The print layout includes repeat sales, record checks and selection rules even when their screen sections are collapsed: `report_sections.py` reuses the same escaped content in a print presentation.
 
 The notes editor starts from one frozen report and its allowed parcels. Notes contain user observations, references and questions. They remain unverified statements and do not overwrite recorded source facts. Browser drafts help with unfinished work; a portable notes JSON file is a separate saved copy.
 
 The app also accepts a notes file or pasted notes JSON for a packet. If either input is present when you open a different report, the app keeps your current report visible and asks whether to stay or switch and clear those inputs. Copy any pasted text you want to retain before confirming. Reopening the same report preserves the inputs. This choice protects the working page; it does not delete saved notes files or undo a report already built.
 
-The evidence builder validates the report and optional notes, records included/omitted comparisons, and packages the original supporting files with a manifest. A manifest lists the files and their identities. A source refresh does not rewrite an earlier packet. See [notes](notes-editor.md) and [packet structure](evidence-packet.md).
+The evidence builder validates the report and optional notes, records included/omitted comparisons, and packages the original supporting files with a manifest. A manifest lists the files and their identities. Its summary has a matching section index, six labeled physical facts with signed differences for each comparison, dated source details and a print layout. The original report/audit are copied exactly, so an older supporting report keeps its earlier design. A source refresh or template edit does not rewrite an earlier packet. See [notes](notes-editor.md) and [packet structure](evidence-packet.md).
 
 ## 6. Why the code has so many checks
 

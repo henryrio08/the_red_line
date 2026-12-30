@@ -5,6 +5,8 @@ import json
 import sys
 import tempfile
 import unittest
+from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,6 +15,69 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from hmda import file_sha256
 from property_lookup import build_report, find_property, number_label, recorded_sales, search_properties
 from property_sources import PROPERTY_FIELDS, SALES_FIELDS
+
+
+class MarkupNode:
+    """Small test-only tree for checking accessible document relationships."""
+
+    def __init__(self, tag, attrs):
+        self.tag, self.attrs, self.children = tag, dict(attrs), []
+
+    def text(self):
+        return ' '.join(' '.join(child if isinstance(child, str) else child.text()
+                                 for child in self.children).split())
+
+
+class ReportMarkup(HTMLParser):
+    def __init__(self, markup):
+        super().__init__()
+        self.root = MarkupNode('document', [])
+        self.stack, self.nodes = [self.root], []
+        self.feed(markup)
+
+    def handle_starttag(self, tag, attrs):
+        node = MarkupNode(tag, attrs)
+        self.stack[-1].children.append(node)
+        self.nodes.append(node)
+        if tag not in {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                       'link', 'meta', 'param', 'source', 'track', 'wbr'}:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack)-1, 0, -1):
+            if self.stack[index].tag == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, text):
+        self.stack[-1].children.append(text)
+
+    def with_class(self, name):
+        return [node for node in self.nodes if name in node.attrs.get('class', '').split()]
+
+
+def assert_report_navigation(case, markup):
+    """Every document jump and table focus target must reach named evidence."""
+    document = ReportMarkup(markup)
+    ids = Counter(node.attrs['id'] for node in document.nodes if 'id' in node.attrs)
+    case.assertTrue(ids)
+    case.assertEqual([key for key, count in ids.items() if count != 1], [])
+    fragments = [node.attrs['href'][1:] for node in document.nodes
+                 if node.tag == 'a' and node.attrs.get('href', '').startswith('#')]
+    case.assertGreater(len(fragments), 1)
+    for fragment in fragments:
+        case.assertEqual(ids[fragment], 1, 'Broken document jump: #'+fragment)
+    regions = document.with_class('table-scroll')
+    case.assertTrue(regions)
+    for region in regions:
+        case.assertEqual(region.attrs.get('role'), 'region')
+        case.assertEqual(region.attrs.get('tabindex'), '0')
+        label = region.attrs.get('aria-label', '').strip()
+        references = region.attrs.get('aria-labelledby', '').split()
+        case.assertTrue(label or references, 'Scrollable evidence needs an accessible name')
+        for reference in references:
+            case.assertEqual(ids[reference], 1)
+    return document
 
 
 def write_csv(path, fields, rows):
@@ -104,6 +169,7 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertIn("uwm.edu/marchonmilwaukee/keyterms/open-housing/", markup)
             self.assertEqual(metadata["comparison_homes"]["status"], "subject_unsupported")
             self.assertIn("Comparison homes · 2024 sales", markup)
+            assert_report_navigation(self, markup)
 
     def test_report_includes_a_selected_comparison_and_full_audit(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -130,6 +196,8 @@ class PropertyLookupTests(unittest.TestCase):
             self.assertIn('+100 sq ft',report.read_text())
             self.assertEqual(comparison['inputs']['sales_csv_sha256'],file_sha256(sales))
             self.assertEqual(metadata['report_sha256'],file_sha256(report))
+            document = assert_report_navigation(self, report.read_text())
+            self.assertEqual(len(document.with_class('comparison-card')), 1)
 
     def test_new_year_report_keeps_periods_separate_and_excludes_future_events(self):
         from sales_periods import sales_definition

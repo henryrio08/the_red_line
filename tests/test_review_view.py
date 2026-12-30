@@ -12,6 +12,7 @@ from property_lookup import number_label
 from comparison_view import render_comparisons
 from review_view import geometry_dates, render_candidate_review, render_review_overview
 from test_comparison_homes import home, sale
+from test_property_lookup import ReportMarkup
 import test_comparison_homes as comparison_fixtures
 
 
@@ -60,6 +61,36 @@ class ReviewViewTests(unittest.TestCase):
                          ', '.join(['Not established']*4))
         self.assertEqual(geometry_dates({'source_geometry_timestamps': [1767225600000]}), '2026-01-01T00:00:00+00:00')
         self.assertEqual(geometry_dates({}), 'Not established')
+
+    def test_screen_and_print_details_keep_the_same_evidence_without_mutating_inputs(self):
+        before = copy.deepcopy((self.comparisons, self.review))
+        markup = render_comparisons(self.comparisons, number_label, self.review)
+        document = ReportMarkup(markup)
+        screen = document.with_class('screen-details')
+        printed = document.with_class('print-details')
+        self.assertEqual(len(screen), 3)  # Location checks, repeat sales and selection accounting.
+        self.assertEqual(len(printed), len(screen))
+        titles = []
+        for interactive, static in zip(screen, printed):
+            summary = next(node for node in interactive.children
+                           if not isinstance(node, str) and node.tag == 'summary')
+            label = next(node for node in static.children
+                         if not isinstance(node, str) and 'disclosure-title' in node.attrs.get('class', '').split())
+            self.assertEqual(summary.text(), label.text())
+            titles.append(summary.text())
+            screen_body = ' '.join(node if isinstance(node, str) else node.text()
+                                   for node in interactive.children if node is not summary)
+            print_body = ' '.join(node if isinstance(node, str) else node.text()
+                                  for node in static.children if node is not label)
+            self.assertEqual(' '.join(screen_body.split()), ' '.join(print_body.split()))
+            self.assertNotIn('open', interactive.attrs)
+        self.assertEqual(set(titles), {'Location sources and sale/current checks',
+                                      'Sale record and repeat sales', 'Selection rules and source-row accounting'})
+        print_text = ' '.join(node.text() for node in printed)
+        for fact in ('Recorded values differ', 'source row 1', 'Source rows: 1'):
+            self.assertIn(fact, print_text)
+        self.assertIn('Parcel geometry not prepared', print_text)
+        self.assertEqual((self.comparisons, self.review), before)
 
 
 if __name__ == '__main__':

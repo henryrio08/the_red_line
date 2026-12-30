@@ -5,79 +5,182 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evidence packet · $address | The Red Line</title>
   <style>
-    :root { color-scheme:light; --ink:#282d2c; --muted:#606962; --line:#d6d9cf; --red:#a13c35; }
+    :root { color-scheme:light; --paper:#f3efe5; --white:#fffdf7; --ink:#252921; --muted:#60665b; --line:#cccdbf; --red:#a02e28; --green:#314d40; --mono:ui-monospace,"Cascadia Code",Consolas,monospace; }
     * { box-sizing:border-box; }
-    body { margin:0; color:var(--ink); background:#f5f3ed; font:15px/1.55 system-ui,sans-serif; }
-    main,header,footer { max-width:940px; margin:auto; padding:24px 30px; }
-    header { border-bottom:3px solid var(--red); display:flex; justify-content:space-between; gap:12px; }
-    .brand { font-size:21px; font-weight:800; letter-spacing:-.04em; }
-    .eyebrow,.note { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:12px; letter-spacing:.1em; }
-    h1 { font:500 clamp(30px,5vw,48px)/1.15 Georgia,serif; margin:14px 0; }
-    h2 { font:500 25px/1.25 Georgia,serif; margin:0 0 14px; }
-    h3 { font-size:17px; margin:0 0 10px; } p { margin:9px 0 14px; }
-    a { color:#85332e; text-underline-offset:3px; overflow-wrap:anywhere; }
-    a:focus-visible { outline:3px solid var(--red); outline-offset:4px; }
-    nav { display:flex; flex-wrap:wrap; gap:10px 24px; margin:20px 0; }
-    section { border-top:1px solid var(--line); padding:23px 0; }
-    dl { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; }
-    dl div { padding:10px 0; border-bottom:1px solid var(--line); }
-    dt { color:var(--muted); font-size:13px; } dd { margin:3px 0; font-weight:600; }
-    .coverage { background:#eaece4; padding:16px 20px; margin:20px 0; border-left:3px solid var(--red); }
-    .comparison { padding:18px 0; border-bottom:1px solid var(--line); }
-    .comparison p,.record-issues { font-size:14px; } .note { font-size:13px; }
-    .record-issues { padding-left:22px; }
-    .history-card { margin:20px 0; } .history-card h3 { margin-top:8px; }
-    .history-citations { padding-left:20px; font-size:13px; }
-    .observation { margin-bottom:20px; } ol,ul { padding-left:24px; } li { margin:8px 0; }
-    .table-scroll { overflow-x:auto; }
-    table { border-collapse:collapse; width:100%; font-size:12px; }
-    caption { text-align:left; font-weight:600; margin:8px 0; }
-    th,td { text-align:left; vertical-align:top; padding:10px 8px; border-bottom:1px solid var(--line); }
-    footer { border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
-    main,footer,.comparison,.observation,td,dd { overflow-wrap:anywhere; }
-    @media(max-width:600px) { main,header,footer { padding:20px; } header { flex-direction:column; } dl { grid-template-columns:1fr; } }
+    html { scroll-padding-top:24px; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main,header,footer { max-width:1040px; margin:auto; padding:24px 34px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:24px; border-top:5px solid var(--red); border-bottom:1px solid var(--ink); }
+    .brand { font:700 38px/1 Georgia,"Times New Roman",serif; letter-spacing:-1.7px; }
+    .document-label { font:11px/1.6 var(--mono); text-transform:uppercase; letter-spacing:1px; text-align:right; color:var(--red); }
+    .packet-intro { padding:20px 0 26px; }
+    .eyebrow { color:var(--red); font:600 11px/1.6 var(--mono); letter-spacing:1px; text-transform:uppercase; }
+    h1 { font:500 clamp(34px,5.2vw,58px)/1.1 Georgia,"Times New Roman",serif; letter-spacing:-1.7px; margin:12px 0 22px; }
+    h2 { display:flex; gap:15px; align-items:baseline; font:500 29px/1.2 Georgia,"Times New Roman",serif; letter-spacing:-.5px; margin:0 0 19px; scroll-margin-top:24px; }
+    .section-number { flex-shrink:0; color:var(--red); font:13px/1.4 var(--mono); letter-spacing:0; }
+    h3 { font-size:18px; line-height:1.4; margin:0 0 12px; }
+    p { margin:9px 0 16px; }
+    .purpose { font-size:18px; max-width:76ch; }
+    .note { color:var(--muted); font-size:14px; line-height:1.65; }
+    .packet-intro>.note { max-width:78ch; }
+    .record-stamp { color:var(--muted); font:11px/1.7 var(--mono); padding-top:14px; border-top:1px solid var(--line); }
+    a { color:var(--green); text-underline-offset:3px; overflow-wrap:anywhere; }
+    :focus-visible { outline:3px solid #a85625; outline-offset:4px; }
+    .skip-link { position:absolute; top:8px; left:12px; z-index:10; transform:translateY(-150%); padding:10px 16px; background:var(--white); border:1px solid var(--ink); }
+    .skip-link:focus { transform:translateY(0); }
+    .supporting-files { display:flex; gap:6px 24px; flex-wrap:wrap; margin:20px 0 12px; }
+    .supporting-files a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:650; }
+    .packet-index { border-block:1px solid var(--ink); padding:17px 0; margin:0 0 8px; }
+    .packet-index p { margin:0 0 10px; font:11px/1.5 var(--mono); text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
+    .packet-index ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); list-style:none; gap:2px 18px; margin:0; padding:0; }
+    .packet-index li { margin:0; min-width:0; }
+    .packet-index a { display:flex; gap:10px; align-items:center; min-height:44px; padding:8px 0; font-size:13px; color:var(--ink); text-decoration:none; }
+    .packet-index a:hover { color:var(--red); text-decoration:underline; }
+    .packet-index a span { color:var(--red); font:11px/1.4 var(--mono); flex-shrink:0; }
+    section { border-top:1px solid var(--line); padding:30px 0; }
+    section:first-of-type { border-top:0; }
+    section>p,section>ol { max-width:82ch; }
+    dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 30px; margin:20px 0 30px; }
+    dl div { padding:12px 0; border-bottom:1px solid var(--line); min-width:0; }
+    dt { color:var(--muted); font-size:13px; }
+    dd { margin:5px 0 0; font-size:17px; font-weight:650; }
+    .coverage { background:#e8e6db; padding:20px 22px; margin:24px 0 0; border-left:3px solid var(--red); font-size:14px; }
+    .coverage p:last-child { margin-bottom:0; }
+    .comparison { padding:24px 0; border-bottom:1px solid var(--line); }
+    .comparison:last-child { border-bottom:0; padding-bottom:0; }
+    .comparison h3 { font:500 24px/1.25 Georgia,"Times New Roman",serif; }
+    .comparison p,.record-issues { font-size:14px; }
+    .comparison-meta { font:11px/1.6 var(--mono); color:var(--muted); }
+    .comparison .comparison-price { font-size:26px; font-weight:650; }
+    .comparison-price span { display:block; font-size:13px; font-weight:400; color:var(--muted); }
+    .comparison-facts,.comparison-differences { margin:18px 0; }
+    .comparison-facts dd .delta { display:block; margin-top:5px; font-size:13px; font-weight:400; color:var(--muted); }
+    .record-issues { border-left:2px solid var(--red); margin:18px 0; padding-left:24px; }
+    .history-card { padding:22px 0 8px; border-bottom:1px solid var(--line); }
+    .history-card:last-of-type { border-bottom:0; }
+    .history-card h3 { font:500 25px/1.25 Georgia,"Times New Roman",serif; margin:10px 0 16px; }
+    .history-card>p:not(.eyebrow) { max-width:80ch; }
+    .history-citations { padding-left:20px; font-size:13px; color:var(--muted); }
+    .observation { padding:14px 0 20px 6px; border-bottom:1px solid var(--line); }
+    .observation:last-child { border-bottom:0; }
+    ol,ul { padding-left:24px; }
+    li { margin:10px 0; }
+    #questions-title+ol li { padding-left:5px; margin:17px 0; }
+    .table-hint { font-size:13px; color:var(--muted); margin:15px 0 9px; }
+    .table-scroll { overflow-x:auto; max-width:100%; border-top:1px solid var(--ink); background:var(--white); scrollbar-color:#969c8c #e7e4da; }
+    table { border-collapse:collapse; width:100%; min-width:690px; font-size:13px; line-height:1.6; font-variant-numeric:tabular-nums; }
+    caption { text-align:left; padding:12px; font:11px/1.6 var(--mono); color:var(--muted); border-bottom:1px solid var(--line); }
+    th,td { text-align:left; vertical-align:top; padding:12px; border-bottom:1px solid var(--line); }
+    thead th { background:#ebe8de; font:600 11px/1.5 var(--mono); }
+    tbody th { font-weight:600; }
+    tbody tr:nth-child(even) { background:#f6f3eb; }
+    footer { border-top:1px solid var(--ink); font:11px/1.8 var(--mono); color:var(--muted); padding-bottom:35px; }
+    main,header,footer,.comparison,.observation,th,td,dd,h1,h2,h3 { overflow-wrap:anywhere; min-width:0; }
+    @media(max-width:700px) {
+      main,header,footer { padding:22px; }
+      header { align-items:flex-start; }
+      .brand { font-size:33px; }
+      .document-label { font-size:10px; max-width:145px; }
+      .packet-intro { padding-top:10px; }
+      .packet-index ol { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 16px; }
+      dl { gap:0 22px; }
+      h2 { font-size:27px; }
+    }
+    @media(max-width:480px) {
+      main,header,footer { padding:20px 18px; }
+      header { flex-direction:column; gap:12px; }
+      .document-label { text-align:left; max-width:none; }
+      h1 { font-size:36px; letter-spacing:-1.1px; }
+      h2 { gap:11px; font-size:26px; }
+      .purpose { font-size:16px; }
+      dl { grid-template-columns:1fr; }
+      .coverage { padding:16px 18px; }
+      .supporting-files { flex-direction:column; align-items:flex-start; gap:2px; }
+      .comparison h3 { font-size:23px; }
+    }
     @page { size:letter; margin:.6in; }
     @media print {
-      body { background:white; font-size:10pt; line-height:1.4; }
+      body { background:white; color:#111; font-size:10.5pt; line-height:1.5; }
       main,header,footer { max-width:none; padding:10px 0; }
-      header { padding-top:0; } h1 { font-size:25pt; } h2 { font-size:17pt; } h3 { font-size:12pt; }
-      section { padding:15px 0; } .comparison p,.record-issues,.note { font-size:9pt; }
-      nav,.screen-only { display:none; } .comparison,.history-card,.observation { break-inside:avoid; }
-      h2,h3 { break-after:avoid; } .table-scroll { overflow:visible; }
-      th,td { padding:7px 5px; } a { color:inherit; }
+      header { border-top:3px solid #111; align-items:baseline; }
+      .brand { font-size:25pt; }
+      .document-label,.eyebrow,.section-number,.note,dt,footer { color:#333; }
+      .packet-intro { padding:10px 0 15px; }
+      h1 { font-size:28pt; letter-spacing:-.5pt; }
+      h2 { font-size:18pt; margin-bottom:13px; }
+      h3,.comparison h3,.history-card h3 { font-size:14pt; }
+      .purpose { font-size:11pt; }
+      .record-stamp { font-size:8pt; }
+      .packet-index,.skip-link,.screen-only,.table-hint { display:none; }
+      .supporting-files { margin:12px 0; gap:5px 18px; }
+      .supporting-files a { min-height:0; font-size:9pt; }
+      .supporting-files a::after { content:" (" attr(href) ")"; font-weight:400; margin-left:3px; }
+      section { padding:18px 0; break-inside:auto; }
+      dl { grid-template-columns:1fr 1fr; margin:15px 0 20px; gap:0 20px; }
+      dl div,li.observation p { break-inside:avoid; }
+      dt { font-size:9pt; } dd { font-size:11pt; }
+      .comparison,.history-card,.observation { break-inside:auto; padding:16px 0; }
+      .comparison p,.record-issues,.note,.coverage { font-size:9.5pt; }
+      .history-citations { font-size:9pt; }
+      .coverage { background:transparent; padding:13px 16px; }
+      .comparison .comparison-price { font-size:17pt; }
+      .comparison-price span,.comparison-facts dd .delta { font-size:9pt; }
+      h1,h2,h3,caption { break-after:avoid; }
+      p,li { orphans:3; widows:3; }
+      .table-scroll { overflow:visible; background:white; }
+      table { min-width:0; table-layout:fixed; font-size:8.5pt; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; }
+      th,td { padding:7px 6px; }
+      a { color:inherit; }
+      .history-citations a::after,#sources-title~p a::after { content:" (" attr(href) ")"; font-size:8pt; }
+      footer { font-size:8pt; }
     }
   </style>
 </head>
 <body>
-  <header><div class="brand">the red line</div><div class="eyebrow">Evidence packet · City of Milwaukee</div></header>
+  <a class="skip-link" href="#facts-title">Skip to recorded facts</a>
+  <header><div class="brand">the red line</div><div class="document-label">Evidence packet<br>City of Milwaukee</div></header>
   <main>
+    <div class="packet-intro">
     <div class="eyebrow">Parcel $taxkey · selected sales year $sales_year</div>
     <h1>$address</h1>
-    <p><strong>$purpose_label:</strong> $purpose</p>
+    <p class="purpose"><strong>$purpose_label:</strong> $purpose</p>
     <p class="note">This packet organizes recorded facts and open questions for informed review. It provides no estimated fair value, price adjustment, or finding of individual discrimination.</p>
-    <nav aria-label="Supporting files"><a href="$source_html">Full property report</a><a href="$source_json" download>Complete source facts and audit</a><a href="manifest.json">File manifest</a></nav>
+    <nav class="supporting-files" aria-label="Supporting files"><a href="$source_html">Full property report</a><a href="$source_json" download>Complete source facts and audit</a><a href="manifest.json">File manifest</a></nav>
     <p class="note screen-only">Use your browser's Print / Save as PDF command for this summary. Keep the supporting files with it. Extract the ZIP before opening its links.</p>
-    <section aria-labelledby="facts-title"><h2 id="facts-title">Recorded subject facts</h2>
+    <p class="record-stamp">Packet prepared (UTC): $generated<br>Frozen report generated (UTC): $source_generated</p>
+    </div>
+    <nav class="packet-index" aria-label="Packet sections"><p>In this packet</p><ol>
+      <li><a href="#facts-title"><span>01</span>Recorded facts</a></li>
+      <li><a href="#comparison-title"><span>02</span>Comparison evidence</a></li>
+      <li><a href="#history-title"><span>03</span>Historical context</a></li>
+      <li><a href="#notes-title"><span>04</span>Supplied observations</a></li>
+      <li><a href="#questions-title"><span>05</span>Open questions</a></li>
+      <li><a href="#sources-title"><span>06</span>Sources and dates</a></li>
+    </ol></nav>
+    <section aria-labelledby="facts-title"><h2 id="facts-title" tabindex="-1"><span class="section-number" aria-hidden="true">01</span>Recorded subject facts</h2>
       <p class="note">Assessment is a recorded tax assessment with its own year. Condition: not established.</p>
       <dl>$facts</dl>
       <h3>Subject sales in $sales_year</h3>$sales
       <div class="coverage"><strong>$coverage_kind</strong><p>$source_count source rows; raw observed dates $date_start through $date_end. Latest nonfuture sale date: $usable_end.</p>
       <p>Future-dated source rows: $future_count, retained in the audit and excluded from events/comparison eligibility using the retrieval cutoff $cutoff. The latest date does not establish completeness through that date.</p></div>
     </section>
-    <section aria-labelledby="comparison-title"><h2 id="comparison-title">Comparison evidence · $sales_year</h2><p>$selection</p>
+    <section aria-labelledby="comparison-title"><h2 id="comparison-title" tabindex="-1"><span class="section-number" aria-hidden="true">02</span>Comparison evidence · $sales_year</h2><p>$selection</p>
       <p class="note">$method</p><p class="note">Current MPROP characteristics do not establish sale-date condition. Location suitability, renovations, style, and amenities need dated review.</p>$comparisons
     </section>
-    <section aria-labelledby="history-title"><h2 id="history-title">Historical context and coverage</h2>$history
+    <section aria-labelledby="history-title"><h2 id="history-title" tabindex="-1"><span class="section-number" aria-hidden="true">03</span>Historical context and coverage</h2>$history
       <p class="note">Curated historical context checked on: $history_checked. Map vintage and geographic scope appear with the context above.</p>
       <p class="note">Historical grades document discriminatory evaluations; they do not rate today's residents, home quality, or this property's value. Geographic overlap does not establish the cause of an individual valuation.</p>
       <p class="note">Historical spatial data: Robert K. Nelson, LaDale Winling, et al., Mapping Inequality, University of Richmond Digital Scholarship Lab, CC BY-NC 2.5. Preserve the noncommercial license and credit. Parcel geometry: Milwaukee DOA.ITMD.GIS.</p>
     </section>
-    <section aria-labelledby="notes-title"><h2 id="notes-title">Supplied observations</h2>$notes</section>
-    <section aria-labelledby="questions-title"><h2 id="questions-title">Questions and evidence still needed</h2><ol>$questions</ol>
+    <section aria-labelledby="notes-title"><h2 id="notes-title" tabindex="-1"><span class="section-number" aria-hidden="true">04</span>Supplied observations</h2>$notes</section>
+    <section aria-labelledby="questions-title"><h2 id="questions-title" tabindex="-1"><span class="section-number" aria-hidden="true">05</span>Questions and evidence still needed</h2><ol>$questions</ol>
       <p class="note">These questions remain open. Notes do not change the source records, physical ranking, or unverified condition status.</p>
     </section>
-    <section aria-labelledby="sources-title"><h2 id="sources-title">Sources and dates</h2>
-      <div class="table-scroll" role="region" aria-label="Source dates" tabindex="0"><table><caption>Source modification or geometry date, separate from our retrieval</caption><thead><tr><th scope="col">Source</th><th scope="col">Source date (geometry dates UTC)</th><th scope="col">Retrieved (UTC)</th></tr></thead><tbody>$source_rows</tbody></table></div>
+    <section aria-labelledby="sources-title"><h2 id="sources-title" tabindex="-1"><span class="section-number" aria-hidden="true">06</span>Sources and dates</h2>
+      <p id="source-scroll-hint" class="table-hint">Scroll sideways to read every source date. Keyboard: focus the table and use the left and right arrows.</p>
+      <div class="table-scroll" role="region" aria-label="Source dates" aria-describedby="source-scroll-hint" tabindex="0"><table><caption>Source modification or geometry date, separate from our retrieval</caption><thead><tr><th scope="col">Source</th><th scope="col">Source date (geometry dates UTC)</th><th scope="col">Retrieved (UTC)</th></tr></thead><tbody>$source_rows</tbody></table></div>
       <p class="note">$review_citations. City property/sales catalogs identify Creative Commons Attribution without a specified version. Source versions, checksums, full candidate pools and record checks remain in the accompanying audit.</p>
       <p class="note">The manifest identifies the exported files by checksum. This detects file mismatches; it does not authenticate publishers or verify supplied observations.</p>
     </section>

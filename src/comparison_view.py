@@ -3,6 +3,7 @@
 import html
 
 from property_sources import site_address
+from report_sections import render_disclosure
 from review_view import render_candidate_review
 
 
@@ -56,18 +57,7 @@ def render_candidate(candidate, number_label, review_item=None, subject_location
                          f' · source row {html.escape(row["_id"])}</li>' for row in candidate["eligible_sales"])
     review_markup = render_candidate_review(review_item, subject_location) if review_item is not None else ""
     title_id = f'comparison-home-{candidate["rank"]}'
-    return (
-        f'<article class="comparison-card" aria-labelledby="{title_id}">'
-        f'<p class="eyebrow">Physical rank {candidate["rank"]} · one-unit residential</p>'
-        f'<h3 id="{title_id}">{html.escape(address)}</h3>'
-        f'<p class="comparison-price">{html.escape(number_label(sale["Sale_price"], money=True))}'
-        f'<span>Recorded sale · {html.escape(candidate["sale_date"])}</span></p>'
-        f'<p class="note">Parcel {html.escape(candidate["taxkey"])} · MPROP assessment year {features["assessment_year"]}</p>'
-        f'{review_markup}'
-        '<div class="table-scroll"><table><caption>Recorded facts and differences from the subject</caption>'
-        '<thead><tr><th scope="col">Feature</th><th scope="col">This home</th><th scope="col">Difference</th></tr></thead>'
-        f'<tbody>{table_rows}</tbody></table></div>'
-        '<details class="comparison-sale-details"><summary>Sale record and repeat sales</summary>'
+    sale_details = (
         f'<p>Sale-file address: {html.escape(sale["Address"])}</p>'
         f'<p>Sale-file finished area: {html.escape(number_label(sale["FinishedSqft"], " sq ft", zero_missing=True))}.'
         ' This is a separate recorded measure from the MPROP building area used above.</p>'
@@ -75,7 +65,20 @@ def render_candidate(candidate, number_label, review_item=None, subject_location
         'Physical characteristics may have changed between the sale and the property snapshot.</p>'
         f'<p>{len(candidate["eligible_sales"])} eligible sale row(s) for this parcel; the latest eligible date is displayed. '
         'Same-date ties use the highest source row ID.</p>'
-        f'<ul>{sale_rows}</ul></details></article>'
+        f'<ul>{sale_rows}</ul>'
+    )
+    return (
+        f'<article class="comparison-card" aria-labelledby="{title_id}">'
+        f'<p class="eyebrow">Physical rank {candidate["rank"]} · one-unit residential</p>'
+        f'<h3 id="{title_id}">{html.escape(address)}</h3>'
+        f'<p class="comparison-price">{html.escape(number_label(sale["Sale_price"], money=True))}'
+        f'<span>Recorded sale · {html.escape(candidate["sale_date"])}</span></p>'
+        f'<p class="note">Parcel {html.escape(candidate["taxkey"])} · MPROP assessment year {features["assessment_year"]}</p>'
+        f'<div class="table-scroll" role="region" aria-label="Physical differences for comparison {candidate["rank"]}" tabindex="0"><table><caption>Recorded facts and differences from the subject</caption>'
+        '<thead><tr><th scope="col">Feature</th><th scope="col">This home</th><th scope="col">Difference</th></tr></thead>'
+        f'<tbody>{table_rows}</tbody></table></div>'
+        f'{review_markup}'
+        + render_disclosure('Sale record and repeat sales', sale_details, 'comparison-sale-details') + '</article>'
     )
 
 
@@ -113,8 +116,7 @@ def render_comparisons(result, number_label, review=None):
                f'half baths ±{rules["half_bath_tolerance"]}; lot area ±{rules["lot_area_tolerance"] * 100:g}%. Bounds are inclusive.')
     accounting = "".join(f'<tr><th scope="row">{html.escape(OUTCOME_LABELS[reason])}</th><td>{count:,}</td></tr>'
                          for reason, count in result["row_outcomes"].items() if count)
-    rules_markup = (
-        '<details class="comparison-rules"><summary>Selection rules and source-row accounting</summary>'
+    rules_body = (
         f'<p><strong>{html.escape(rules["scope"])}</strong>. Distance and neighborhood are not used in this ranking.</p>'
         '<p>Subject and candidates must have one recorded unit, residential assessment class 1, matching assessment years, '
         f'and usable physical fields. Selected sale rows must record a one-unit residential sale in {rules["sales_year"]}, a positive price, '
@@ -126,8 +128,9 @@ def render_comparisons(result, number_label, review=None):
         'All ranked candidates and eligible alternative sale rows remain in the JSON export.</p>'
         f'<p>Source rows: {result["source_sale_rows"]:,}; eligible sale rows: {result["eligible_sale_rows"]:,}; '
         f'eligible parcels: {result["eligible_parcels"]:,}. Each row receives its first exclusion reason or an eligible outcome.</p>'
-        '<div class="table-scroll"><table><caption>Source-row outcomes</caption>'
+        '<div class="table-scroll" role="region" aria-label="Source-row outcomes" tabindex="0"><table><caption>Source-row outcomes</caption>'
         f'<thead><tr><th scope="col">Outcome</th><th scope="col">Rows</th></tr></thead><tbody>{accounting}</tbody></table></div>'
-        f'<p class="note">Method: {html.escape(rules["rule_id"])}. Exact resolved settings and input identities accompany the report.</p></details>'
+        f'<p class="note">Method: {html.escape(rules["rule_id"])}. Exact resolved settings and input identities accompany the report.</p>'
     )
+    rules_markup = '<div class="comparison-rules">' + render_disclosure('Selection rules and source-row accounting', rules_body, 'rules-details') + '</div>'
     return state + subject_markup + ('<div class="comparison-grid">' + cards + '</div>' if cards else "") + rules_markup

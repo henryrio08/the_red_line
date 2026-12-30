@@ -5,101 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$address | The Red Line</title>
   <style>
-    :root { color-scheme: light; --paper:#f5f3ed; --ink:#282d2c; --muted:#606962; --line:#d6d9cf; --red:#a13c35; }
+    :root { color-scheme:light; --paper:#f3efe5; --white:#fffdf7; --ink:#252921; --muted:#60665b; --line:#cccdbf; --red:#a02e28; --green:#314d40; --mono:ui-monospace,"Cascadia Code",Consolas,monospace; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui,sans-serif; }
-    a { color:#85332e; text-underline-offset:3px; }
-    a:focus-visible { outline:3px solid var(--red); outline-offset:4px; }
-    header,main,footer { max-width:1100px; margin:auto; padding:24px 32px; }
-    header { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); }
-    .brand { font-weight:800; letter-spacing:-.04em; font-size:22px; }
-    .brand::before { content:""; display:inline-block; width:25px; height:4px; margin:0 10px 5px 0; background:var(--red); }
-    .scope,.eyebrow { color:var(--muted); font-size:12px; letter-spacing:.11em; text-transform:uppercase; }
-    .hero { padding:36px 0 30px; max-width:850px; }
-    h1 { font:500 clamp(32px,5vw,58px)/1.12 Georgia,serif; letter-spacing:-.035em; margin:12px 0 20px; overflow-wrap:anywhere; }
-    h2 { font:500 28px/1.25 Georgia,serif; margin:0 0 12px; }
-    p { margin:8px 0 16px; }
-    .intro { color:var(--muted); max-width:690px; font-size:18px; }
-    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:36px; }
-    .card { background:#fffef9; border:1px solid var(--line); padding:20px; border-top:3px solid var(--red); }
-    .label { display:block; font-size:12px; color:var(--muted); margin-bottom:10px; }
-    .value { font-size:24px; line-height:1.2; font-weight:650; overflow-wrap:anywhere; }
-    .note { color:var(--muted); font-size:14px; }
-    section { padding:28px 0; border-top:1px solid var(--line); }
-    dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; margin:20px 0; }
-    dl div { display:flex; justify-content:space-between; gap:20px; border-bottom:1px solid #e0e2da; padding:12px 0; }
-    dt { color:var(--muted); } dd { margin:0; text-align:right; overflow-wrap:anywhere; }
-    .table-scroll { overflow-x:auto; }
-    table { border-collapse:collapse; width:100%; font-size:14px; }
-    caption { text-align:left; margin:10px 0; font-weight:650; }
-    th,td { text-align:left; vertical-align:top; padding:13px 12px; border-bottom:1px solid var(--line); }
-    th { color:var(--muted); font-size:12px; font-weight:600; }
+    html { scroll-padding-top:24px; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--green); text-underline-offset:3px; overflow-wrap:anywhere; }
+    :focus-visible { outline:3px solid #a85625; outline-offset:4px; }
+    header,main,footer { max-width:1240px; margin:auto; padding:24px 32px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:20px; border-top:5px solid var(--red); border-bottom:1px solid var(--ink); }
+    .brand { font:700 38px/1.1 Georgia,serif; letter-spacing:-1.7px; }
+    .scope,.eyebrow { color:var(--red); font:600 11px/1.6 var(--mono); letter-spacing:.8px; text-transform:uppercase; }
+    .scope { max-width:270px; text-align:right; }
+    .hero { padding:16px 0 32px; max-width:900px; }
+    h1 { font:500 clamp(36px,5vw,60px)/1.1 Georgia,serif; letter-spacing:-1.7px; margin:14px 0 20px; overflow-wrap:anywhere; }
+    h2 { font:500 30px/1.2 Georgia,serif; letter-spacing:-.5px; margin:0 0 14px; scroll-margin-top:24px; }
+    h3 { font-size:17px; line-height:1.4; margin:18px 0 10px; }
+    p { margin:0 0 15px; }
+    .intro { color:var(--muted); max-width:720px; font-size:17px; }
+    .note { color:var(--muted); font-size:14px; line-height:1.65; }
+    .report-layout { display:grid; grid-template-columns:155px minmax(0,1fr); gap:32px; border-top:1px solid var(--ink); padding-top:24px; }
+    .report-index { align-self:start; position:sticky; top:24px; border-left:2px solid var(--red); padding-left:12px; }
+    .index-label { color:var(--muted); font:11px/1.6 var(--mono); text-transform:uppercase; margin:0 0 12px; }
+    .report-index nav { display:flex; flex-direction:column; }
+    .report-index a { display:flex; gap:9px; align-items:center; min-height:44px; padding:9px 0; font-size:13px; text-decoration:none; color:var(--ink); }
+    .report-index a span { color:var(--red); font:11px/1.6 var(--mono); }
+    .report-index a:hover { color:var(--red); text-decoration:underline; }
+    .index-note { font:13px/1.7 Georgia,serif; color:var(--muted); margin:20px 0 0; border-top:1px solid var(--line); padding-top:14px; }
+    .report-content { min-width:0; }
+    .cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:2px solid var(--red); margin:0 0 26px; background:var(--white); }
+    .card { padding:20px; border-bottom:1px solid var(--line); min-width:0; }
+    .card:nth-child(even) { border-left:1px solid var(--line); }
+    .label { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .value { font:500 30px/1.25 Georgia,serif; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    section { padding:28px 0; border-top:1px solid var(--line); min-width:0; }
+    dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 28px; margin:20px 0; }
+    dl div { border-bottom:1px solid var(--line); padding:12px 0; min-width:0; }
+    dt { color:var(--muted); font-size:13px; } dd { margin:4px 0 0; font-weight:600; overflow-wrap:anywhere; }
+    .table-scroll { overflow-x:auto; max-width:100%; margin:14px 0; scrollbar-color:#969c8c #e7e4da; }
+    table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.6; font-variant-numeric:tabular-nums; }
+    caption { text-align:left; margin:0; padding:12px 9px; font:11px/1.6 var(--mono); color:var(--muted); border-top:1px solid var(--ink); }
+    th,td { text-align:left; vertical-align:top; padding:12px 9px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+    thead th { background:#eae6dc; color:var(--ink); font-size:12px; font-weight:650; }
+    tbody th { color:var(--muted); font-size:13px; font-weight:400; }
+    tbody tr:nth-child(even) { background:#f8f5ed; }
+    .sales-table table { min-width:600px; }
+    .table-hint { font-size:13px; color:var(--muted); margin:10px 0; }
     .sources { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
-    .source { background:#eaece4; padding:20px; overflow-wrap:anywhere; font-size:14px; }
+    .source { padding:20px 0; border-top:2px solid var(--red); overflow-wrap:anywhere; font-size:14px; min-width:0; }
     .source h3 { margin:0 0 12px; font-size:16px; }
-    .source p { margin-bottom:10px; }
-    .download { display:inline-block; padding:10px 16px; border:1px solid var(--red); border-radius:3px; text-decoration:none; font-weight:600; }
-    .history-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:22px 0; }
-    .history-card { background:#fffef9; padding:24px; border:1px solid var(--line); border-top:3px solid #6b7062; overflow-wrap:anywhere; }
-    .history-card:first-child { grid-column:1/-1; border-top-color:var(--red); }
-    .history-card h3 { font:500 24px/1.25 Georgia,serif; margin:12px 0 18px; }
+    .source p { margin-bottom:12px; }
+    .download { display:inline-flex; align-items:center; min-height:44px; padding:10px 16px; border:1px solid var(--green); text-decoration:none; font-size:14px; font-weight:600; margin:12px 0; }
+    .download:hover { background:#e3e8dc; }
+    .history-cards { margin:24px 0; }
+    .history-card { padding:24px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+    .history-card:first-child { border-top:2px solid var(--red); }
+    .history-card h3 { font:500 26px/1.25 Georgia,serif; margin:12px 0 18px; }
     .history-card .eyebrow { margin-top:0; }
-    .history-matches { padding-left:20px; font-size:14px; }
-    .history-matches li { margin-bottom:9px; }
+    .history-matches { padding-left:22px; font-size:14px; }
+    .history-matches li,.history-citations li { margin-bottom:10px; }
     .history-citations { list-style:none; padding:14px 0 0; margin:20px 0 0; border-top:1px solid var(--line); font-size:13px; }
-    .history-citations li { margin:8px 0; }
-    .candidate-review { border-block:1px solid var(--line); padding:12px 0; margin:16px 0; font-size:14px; }
+    .candidate-review { border-top:1px solid var(--line); padding:16px 0 0; margin:18px 0; font-size:14px; }
     .review-details { margin:12px 0; overflow-wrap:anywhere; }
     .review-questions { padding-left:24px; }
     .review-questions li { margin:12px 0; }
-    .comparison-state h3,.comparison-subject h3 { font-size:17px; margin:18px 0 8px; }
-    .comparison-subject { background:#eaece4; padding:16px 20px; margin:20px 0; }
+    .comparison-state { margin:22px 0; padding:16px 20px; border-left:3px solid var(--red); background:#e8e6da; }
+    .comparison-state h3 { margin:0 0 8px; }
+    .comparison-state p { margin:0; }
+    .comparison-subject { padding:16px 0; margin:20px 0; border-block:1px solid var(--line); }
+    .comparison-subject h3 { margin:0 0 10px; }
     .comparison-subject dl { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; margin:0; font-size:14px; }
-    .comparison-subject dl div { flex-direction:column; gap:3px; border:0; padding:10px 0; }
-    .comparison-subject dd { text-align:left; font-weight:650; }
-    .comparison-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-    .comparison-card { border:1px solid var(--line); background:#fffef9; padding:22px; overflow-wrap:anywhere; }
+    .comparison-subject dl div { border:0; padding:10px 0; }
+    .comparison-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+    .comparison-card { border-top:2px solid var(--red); background:var(--white); padding:20px; overflow-wrap:anywhere; min-width:0; }
     .comparison-card h3 { font:500 25px/1.2 Georgia,serif; margin:12px 0 18px; }
     .comparison-card .eyebrow { margin-top:0; }
-    .comparison-price { font-size:25px; font-weight:650; }
-    .comparison-price span { display:block; font-size:13px; font-weight:400; color:var(--muted); }
+    .comparison-price { font:500 30px/1.2 Georgia,serif; font-variant-numeric:tabular-nums; }
+    .comparison-price span { display:block; font:13px/1.6 system-ui,sans-serif; color:var(--muted); margin-top:8px; }
     .comparison-card table { font-size:13px; }
-    .comparison-card th,.comparison-card td { padding:10px 7px; }
-    .comparison-card tbody th { color:var(--muted); font-size:13px; font-weight:400; }
-    .comparison-sale-details { margin-top:18px; font-size:13px; }
-    .comparison-rules { margin:22px 0; padding:18px 20px; border:1px solid var(--line); }
+    .comparison-card th,.comparison-card td { padding:10px 6px; }
+    .comparison-sale-details { margin-top:18px; font-size:14px; }
+    .comparison-rules { margin:24px 0; padding:18px 0; border-block:1px solid var(--line); }
     .comparison-rules p,.comparison-rules table { font-size:14px; }
-    summary { cursor:pointer; font-weight:600; }
-    footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-bottom:40px; overflow-wrap:anywhere; }
-    @media(max-width:700px) {
-      header,main,footer { padding:20px; } header { flex-direction:column; gap:2px; }
-      .hero { padding:26px 0; } .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .card { padding:15px; } .value { font-size:21px; } dl,.sources,.history-cards { grid-template-columns:1fr; }
-      .comparison-grid { grid-template-columns:1fr; } .comparison-card { padding:18px; }
+    summary { cursor:pointer; font-weight:600; color:var(--green); min-height:44px; padding:10px 0; }
+    details p:first-of-type { margin-top:12px; }
+    .print-details { display:none; }
+    .disclosure-title { font-weight:700; margin-top:18px; }
+    footer { color:var(--muted); font:12px/1.7 var(--mono); border-top:1px solid var(--ink); padding-bottom:40px; overflow-wrap:anywhere; }
+    .skip-link { position:absolute; top:8px; left:12px; z-index:10; transform:translateY(-150%); padding:10px 15px; background:var(--white); border:1px solid var(--ink); }
+    .skip-link:focus { transform:translateY(0); }
+    @media(max-width:1000px) { .comparison-grid { grid-template-columns:1fr; } }
+    @media(max-width:760px) {
+      header,main,footer { padding:20px; } header { align-items:flex-start; flex-direction:column; gap:10px; } .scope { text-align:left; max-width:none; }
+      .hero { padding:12px 0 24px; } .report-layout { grid-template-columns:1fr; gap:24px; }
+      .report-index { position:static; border-left:0; padding-left:0; border-bottom:1px solid var(--line); padding-bottom:12px; }
+      .report-index nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; } .index-note { display:none; }
       .comparison-subject dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      th,td { padding:10px 8px; }
+      .sources { grid-template-columns:1fr; gap:8px; }
     }
+    @media(max-width:420px) {
+      header,main,footer { padding:18px; } .brand { font-size:34px; }
+      h1 { font-size:37px; } h2 { font-size:27px; } .intro { font-size:16px; }
+      .card { padding:15px; } .value { font-size:26px; } dl { grid-template-columns:1fr; }
+      .comparison-card { padding:16px; } .comparison-subject dl { gap:0 16px; }
+    }
+    @page { size:letter; margin:.6in; }
     @media print {
-      body { background:white; font-size:11pt; } header,main,footer { max-width:none; padding:12px 0; }
-      .hero { padding:14px 0; } h1 { font-size:30pt; } .cards { gap:8px; margin-bottom:20px; }
-      section { break-inside:avoid; padding:16px 0; } .download { display:none; }
-      .history-cards { display:block; } .history-card { break-inside:avoid; margin:14px 0; }
-      section[aria-labelledby="history-title"] { break-inside:auto; }
-      section[aria-labelledby="comparison-title"] { break-inside:auto; }
-      .comparison-grid { display:block; } .comparison-card { break-inside:avoid; margin:14px 0; }
-      .table-scroll { overflow:visible; } a { color:inherit; }
+      body { background:white; font-size:10pt; line-height:1.45; }
+      header,main,footer { max-width:none; padding:10px 0; } header { border-top-width:3px; }
+      .brand { font-size:24pt; } .scope,.eyebrow { font-size:8pt; }
+      .hero { padding:12px 0 18px; } h1 { font-size:28pt; } h2 { font-size:18pt; } h3 { font-size:12pt; }
+      .intro,.note,.candidate-review,.comparison-sale-details,.comparison-rules p,.comparison-rules table { font-size:9pt; }
+      .report-layout { display:block; border-top:0; padding-top:0; } .report-index,.skip-link,.download,.screen-only { display:none; }
+      .cards { gap:0; margin-bottom:18px; } .card { padding:12px; break-inside:avoid; } .value { font-size:20pt; }
+      section,.history-card,.comparison-rules { break-inside:auto; padding:16px 0; }
+      .comparison-grid { display:block; } .comparison-card { background:white; padding:16px 0; margin:18px 0; break-inside:auto; }
+      .comparison-card h3,.history-card h3 { font-size:16pt; } .comparison-price { font-size:20pt; }
+      .comparison-price span,.label,.comparison-card table,.comparison-card tbody th { font-size:9pt; }
+      .sources { display:block; } .source { padding:12px 0; }
+      .table-scroll { overflow:visible; } table,.sales-table table { min-width:0; width:100%; table-layout:fixed; font-size:9pt; }
+      caption,thead th,tbody th { font-size:8pt; } th,td { padding:7px 5px; }
+      thead { display:table-header-group; } tr,dl div { break-inside:avoid; }
+      h2,h3,caption,.disclosure-title { break-after:avoid; } p,li { orphans:3; widows:3; }
+      .screen-details { display:none; } .print-details { display:block; }
+      .table-hint { display:none; } a { color:inherit; } footer { font-size:8pt; }
     }
   </style>
 </head>
 <body>
-  <header><div class="brand">the red line</div><div class="scope">City of Milwaukee · Property record</div></header>
+  <a class="skip-link" href="#facts-title">Skip to property facts</a>
+  <header><div class="brand">the red line</div><div class="scope">City of Milwaukee<br>Property record · $sales_year sales</div></header>
   <main>
     <div class="hero">
       <div class="eyebrow">Property facts / parcel $taxkey</div>
       <h1>$address</h1>
       <p class="intro">A documented starting point for understanding this property, using city assessment records and selected historical sales.</p>
-      <p class="note">City of Milwaukee coverage. Source dates appear below; individual fields may refer to different periods.</p>
+      <p class="note">City of Milwaukee coverage. Source dates appear below; individual fields may refer to different periods. Condition remains unverified, and this report does not estimate a fair value.</p>
     </div>
+    <div class="report-layout">
+      <aside class="report-index"><p class="index-label">In this report</p><nav aria-label="Report sections"><a href="#facts-title"><span>01</span>Property facts</a><a href="#coverage-title"><span>02</span>Sales coverage</a><a href="#sales-title"><span>03</span>Recorded sales</a><a href="#comparison-title"><span>04</span>Comparison homes</a><a href="#review-title"><span>05</span>Open questions</a><a href="#history-title"><span>06</span>Area history</a><a href="#sources-title"><span>07</span>Sources &amp; dates</a></nav><p class="index-note">Read the record.<br>Keep the context.<br>Follow the source.</p></aside>
+      <div class="report-content">
     <div class="cards" aria-label="Recorded property highlights">
       <div class="card"><span class="label">Recorded assessment · $assessment_year</span><span class="value">$assessment_total</span></div>
       <div class="card"><span class="label">Recorded building area</span><span class="value">$building_area</span></div>
@@ -107,21 +151,22 @@
       <div class="card"><span class="label">Matching $sales_year sales rows</span><span class="value">$sale_count</span></div>
     </div>
     <section aria-labelledby="facts-title">
-      <h2 id="facts-title">What the city records</h2>
+      <h2 id="facts-title" tabindex="-1">What the city records</h2>
       <p class="note">The assessment is a recorded tax assessment. This report does not estimate a fair value or determine what caused a valuation.</p>
       <dl>$facts</dl>
       <p class="note">Records can be incomplete or outdated, especially for properties outside city assessment maintenance. Zeroes can be source defaults. Structural fields have property-type limitations; recorded building area is not automatically the same measure as finished area in sales data.</p>
     </section>
     <section aria-labelledby="coverage-title">
-      <h2 id="coverage-title">Sales coverage · $sales_year</h2>
+      <h2 id="coverage-title" tabindex="-1">Sales coverage · $sales_year</h2>
       <p><strong>$coverage_kind</strong> The file contains $source_rows source rows, with recorded dates from $observed_start to $observed_end.</p>
       <p>Latest nonfuture sale date: <strong>$usable_end</strong>. This does not establish completeness through that date. File modification and retrieval dates are listed separately below.</p>
       <p class="note">Future-dated source rows: $future_count. Dates after the snapshot retrieval date ($sales_cutoff) are retained in the audit and excluded from recorded-sale displays and comparison eligibility. Raw source dates are not corrected or assumed to be completed transfers.</p>
     </section>
     <section aria-labelledby="sales-title">
-      <h2 id="sales-title">Recorded sales in $sales_year</h2>
+      <h2 id="sales-title" tabindex="-1">Recorded sales in $sales_year</h2>
       <p>Matching rows from the city's selected valid arm's-length sales file. These published records do not provide a complete transfer history or a live closing feed.</p>
-      <div class="table-scroll" role="region" aria-label="Sales table" tabindex="0">
+      <p class="table-hint" id="sales-table-hint">Scroll sideways to see all sales columns. Keyboard: focus the table and use the left and right arrows.</p>
+      <div class="table-scroll sales-table" role="region" aria-label="Sales table" aria-describedby="sales-table-hint" tabindex="0">
         <table><caption>Sales matched by the same parcel taxkey</caption>
           <thead><tr><th scope="col">Sale date</th><th scope="col">Recorded price</th><th scope="col">Property type</th><th scope="col">Address at sale</th><th scope="col">Sold as vacant land</th></tr></thead>
           <tbody>$sales_rows</tbody>
@@ -130,25 +175,26 @@
       <p class="note">Multiple source rows are retained separately. Missing matches can reflect the selected year, transaction screening, or changed parcel identifiers. Prices alone do not establish a property's present value.</p>
     </section>
     <section aria-labelledby="comparison-title">
-      <h2 id="comparison-title">Comparison homes · $sales_year sales</h2>
+      <h2 id="comparison-title" tabindex="-1">Comparison homes · $sales_year sales</h2>
       <p>Inspect physically similar recorded homes across the City of Milwaukee, including differences that deserve closer review.</p>
       <p class="note">Prices are recorded $sales_year sales. Matching uses the MPROP snapshot for both homes, so it does not verify their condition when sold. Location, renovations, construction style, and amenities require separate review. This list supplies research examples without estimating this property's current or fair value.</p>
+      <p class="table-hint">Comparison tables can receive keyboard focus. Use left and right arrows if columns extend beyond the screen.</p>
       $comparison_section
       <p class="note">Source: City of Milwaukee property and valid-sales records. Full source dates and the complete comparison audit accompany this report.</p>
     </section>
     <section aria-labelledby="review-title">
-      <h2 id="review-title">Location and condition review</h2>
+      <h2 id="review-title" tabindex="-1">Location and condition review</h2>
       $review_section
     </section>
     <section aria-labelledby="history-title">
-      <h2 id="history-title">Neighborhood history</h2>
+      <h2 id="history-title" tabindex="-1">Neighborhood history</h2>
       <p>Read the map alongside the history behind it. Each card identifies whether it concerns this parcel's geographic match, an archival area, or Milwaukee as a whole.</p>
       <div class="history-cards">$history_cards</div>
       <p class="note">Historical lines are approximate and modern parcel boundaries can change. Archival grades describe discriminatory historical evaluations; they do not rate today's neighborhood, its residents, or this home's value.</p>
       <p class="note">Historical spatial data: Mapping Inequality, Robert K. Nelson, LaDale Winling, et al., University of Richmond Digital Scholarship Lab, CC BY-NC 2.5. Parcel geometry: Milwaukee DOA.ITMD.GIS. The accompanying JSON records prepared source versions, coverage, and the matching method when available.</p>
     </section>
     <section aria-labelledby="sources-title">
-      <h2 id="sources-title">Sources and dates</h2>
+      <h2 id="sources-title" tabindex="-1">Sources and dates</h2>
       <div class="sources">
         <div class="source"><h3>City property file · MPROP</h3>
           <p><a href="https://data.milwaukee.gov/dataset/mprop">City of Milwaukee source catalog</a></p>
@@ -165,8 +211,10 @@
       </div>
       <p class="note">Source: City of Milwaukee. Both catalogs identify Creative Commons Attribution; no license version is specified. Selected fields are formatted here; original selected values and source checksums accompany the report.</p>
       <a class="download" href="$json_filename" download>Download source facts and audit (JSON)</a>
-      <p class="note">Open the selection rules, sale details, and location checks you want included, then use your browser's Print command. Keep the accompanying JSON file with the report.</p>
+      <p class="note">Use your browser's Print / Save as PDF command. The print layout includes selection rules, repeat sales and location checks even when their screen sections are collapsed. Keep the accompanying JSON file with the report.</p>
     </section>
+      </div>
+    </div>
   </main>
   <footer>Report generated (UTC): $generated · The Red Line · Recorded facts for informed review</footer>
 </body>

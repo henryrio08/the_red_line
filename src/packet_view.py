@@ -29,12 +29,13 @@ def render_packet_comparison(entry, subject_location):
     feature_labels = [('Building area', 'building_area_sqft', ' sq ft'), ('Year built', 'year_built', ''),
                       ('Bedrooms', 'bedrooms', ''), ('Full baths', 'full_baths', ''), ('Half baths', 'half_baths', ''),
                       ('Lot area', 'lot_area_sqft', ' sq ft')]
-    facts, deltas = [], []
+    facts = []
     for label, field, suffix in feature_labels:
         value = number_label(str(features[field]), suffix)
         if field == 'year_built': value = str(features[field])
-        facts.append(f'{label}: {value}')
-        deltas.append(f'{label}: {difference_label(differences[field], suffix or (" years" if field == "year_built" else ""))}')
+        delta = difference_label(differences[field], suffix or (" years" if field == "year_built" else ""))
+        facts.append(f'<div><dt>{html.escape(label)}</dt><dd>{html.escape(value)}'
+                     f'<span class="delta">Difference: {html.escape(delta)}</span></dd></div>')
     distance = review['distance_miles']
     if distance is None:
         status = subject_location['status'] if subject_location['status'] != 'available' else review['location']['status']
@@ -45,12 +46,13 @@ def render_packet_comparison(entry, subject_location):
     issues_html = ''.join('<li>' + html.escape(f'{check["label"]}: sale file {check["sale_raw"] or "not recorded"}; MPROP {check["current_raw"] or "not recorded"}. {CHECK_LABELS[check["status"]]}.') + '</li>' for check in issues)
     issues_html = '<ul class="record-issues">' + issues_html + '</ul>' if issues else '<p class="note">All five checked sale/current fields agree. This does not verify condition.</p>'
     return (
-        '<article class="comparison">'
-        f'<h3>Physical rank {candidate["rank"]} · {html.escape(site_address(candidate["property"]) or "Address not recorded")}</h3>'
-        f'<p><strong>{html.escape(number_label(candidate["sale"]["Sale_price"], money=True))}</strong> · recorded sale {html.escape(candidate["sale_date"])} '
-        f'· parcel {html.escape(candidate["taxkey"])}</p>'
-        f'<p>{html.escape("; ".join(facts))}. MPROP assessment year {features["assessment_year"]}.</p>'
-        f'<p class="note">Differences from subject: {html.escape("; ".join(deltas))}.</p>'
+        f'<article class="comparison" aria-labelledby="packet-comparison-{candidate["rank"]}">'
+        f'<h3 id="packet-comparison-{candidate["rank"]}">Physical rank {candidate["rank"]} · {html.escape(site_address(candidate["property"]) or "Address not recorded")}</h3>'
+        f'<p class="comparison-price"><strong>{html.escape(number_label(candidate["sale"]["Sale_price"], money=True))}</strong>'
+        f'<span>Recorded sale · {html.escape(candidate["sale_date"])}</span></p>'
+        f'<p class="comparison-meta">Parcel {html.escape(candidate["taxkey"])} · MPROP assessment year {features["assessment_year"]}</p>'
+        '<p class="note">Recorded physical facts · differences from the subject</p>'
+        f'<dl class="comparison-facts">{"".join(facts)}</dl>'
         f'<p>Distance: {html.escape(location)}. <strong>Condition: Not established.</strong></p>'
         f'{issues_html}<p class="note">Differing or unresolved records need dated source review; they do not prove renovation. '
         'Sale-file finished area and MPROP building area are different measures.</p></article>'

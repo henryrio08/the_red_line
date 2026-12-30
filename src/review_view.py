@@ -3,6 +3,8 @@
 import html
 from datetime import datetime, timezone
 
+from report_sections import render_disclosure
+
 
 LOCATION_LABELS = {
     "available": "Prepared parcel geometry", "not_prepared": "Parcel geometry not prepared",
@@ -52,23 +54,24 @@ def render_candidate_review(item, subject_location):
         '<tr>' + ''.join(f'<td>{html.escape(value)}</td>' for value in (
             check["label"], check["sale_raw"] or "Not recorded", check["current_raw"] or "Not recorded", CHECK_LABELS[check["status"]])) + '</tr>'
         for check in item["record_checks"])
+    details = (
+        '<p>Distances describe approximate parcel centers. They do not establish route length, location suitability, or neighborhood quality.</p>'
+        + render_location_source(subject_location, "Subject geometry")
+        + render_location_source(item["location"], "This home's geometry")
+        + f'<p>Selected sale: {html.escape(item["sale_date"])}. Sale-file style (raw): {html.escape(item["sale_style_raw"] or "Not recorded")}.</p>'
+        f'<div class="table-scroll" role="region" aria-label="Sale and property record checks for parcel {html.escape(item["taxkey"], quote=True)}" tabindex="0"><table><caption>Selected sale file versus MPROP snapshot</caption>'
+        '<thead><tr><th scope="col">Field</th><th scope="col">Sale file</th><th scope="col">MPROP</th><th scope="col">Review</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table></div>'
+        '<p class="note">Differences can reflect corrections, timing, definitions, or changes. They do not prove renovation. '
+        'MPROP building area and sale-file finished area are different measures and are not compared here.</p>'
+    )
     return (
         '<div class="candidate-review">'
         f'<p><strong>Approximate distance:</strong> {html.escape(location)}</p>'
         '<p><strong>Condition:</strong> Not established.</p>'
         f'<p class="note">Sale/current checks: {item["record_disagreement_count"]} differing; '
         f'{item["unresolved_record_count"]} unresolved. Agreement does not verify condition.</p>'
-        '<details class="review-details"><summary>Location sources and sale/current checks</summary>'
-        '<p>Distances describe approximate parcel centers. They do not establish route length, location suitability, or neighborhood quality.</p>'
-        + render_location_source(subject_location, "Subject geometry")
-        + render_location_source(item["location"], "This home's geometry")
-        + f'<p>Selected sale: {html.escape(item["sale_date"])}. Sale-file style (raw): {html.escape(item["sale_style_raw"] or "Not recorded")}.</p>'
-        '<div class="table-scroll"><table><caption>Selected sale file versus MPROP snapshot</caption>'
-        '<thead><tr><th scope="col">Field</th><th scope="col">Sale file</th><th scope="col">MPROP</th><th scope="col">Review</th></tr></thead>'
-        f'<tbody>{rows}</tbody></table></div>'
-        '<p class="note">Differences can reflect corrections, timing, definitions, or changes. They do not prove renovation. '
-        'MPROP building area and sale-file finished area are different measures and are not compared here.</p>'
-        '</details></div>'
+        + render_disclosure('Location sources and sale/current checks', details, 'review-details') + '</div>'
     )
 
 

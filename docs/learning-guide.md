@@ -162,8 +162,9 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `comparison_homes.py` | `evaluate_sale` | Attribute a sale to its first exclusion or its physical matching pool. |
 | `comparison_homes.py` | `build_comparisons` | Reconcile every sale, choose one eligible sale per parcel, and retain the full ranked pool and rule/input identities. |
 | `comparison_view.py` | `difference_label` | Show signed physical differences, with zero represented as an exact recorded match. |
-| `comparison_view.py` | `render_candidate` | Present one home's facts, selected-year sale, differences, and eligible repeat-sale details. |
-| `comparison_view.py` | `render_comparisons` | Render the subject state, bounded display, and complete selection-rule explanation. |
+| `comparison_view.py` | `render_candidate` | Present physical facts before deeper review, with named tables and screen/print repeat-sale details. |
+| `comparison_view.py` | `render_comparisons` | Render the subject state, bounded display, and complete selection-rule explanation for screen and print. |
+| `report_sections.py` | `render_disclosure` | Reuse one owned, already-escaped evidence body in collapsible screen and always-visible print presentations. |
 | `comparison_review.py` | `parcel_location` | Load a checked exact parcel and calculate its full projected centroid, keeping missing/ambiguous states distinct. |
 | `comparison_review.py` | `record_checks` | Compare sale/current counts and years without inferring condition or renovation. |
 | `comparison_review.py` | `build_review` | Add a separate displayed-only distance/record audit while preserving all physical selections and ranks. |
@@ -171,7 +172,7 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `prepare_comparison_locations.py` | `main` | Select matching sales/rule inputs, verify hashes, and prepare locations. |
 | `review_view.py` | `geometry_dates` | Format known source milliseconds in UTC, leaving unknown source dates unresolved. |
 | `review_view.py` | `render_location_source` | Show source states, geometry dates, retrieval times and versions. |
-| `review_view.py` | `render_candidate_review` | Render approximate distance, raw record checks, and explicit unresolved condition. |
+| `review_view.py` | `render_candidate_review` | Render approximate distance, named record-check tables, unresolved condition and matching screen/print source details. |
 | `review_view.py` | `render_review_overview` | Present the subject's unresolved condition and printable questions for sourced evidence. |
 | `evidence_packet.py` | `require` | Raise readable validation errors before an export is published. |
 | `evidence_packet.py` | `validate_report` | Reconcile report identity, year, source/audit counts, displayed review, condition labels, and distance inputs. |
@@ -181,7 +182,7 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `evidence_packet.py` | `load_notes` | Check bounded dated/referenced notes as unverified data without following references. |
 | `evidence_packet.py` | `packet_data` | Copy organized evidence, notes, questions and selections without mutating the frozen report. |
 | `packet_view.py` | `source_link` | Render safe web citations and escape other references as plain text. |
-| `packet_view.py` | `render_packet_comparison` | Keep original rank, recorded sale, physical differences, location and review questions together. |
+| `packet_view.py` | `render_packet_comparison` | Pair six labeled physical values with signed differences, retaining original rank, sale context and unresolved review. |
 | `packet_view.py` | `render_packet_history` | Preserve historical scope, coverage, prose and safe citations. |
 | `packet_view.py` | `render_packet_notes` | Distinguish supplied observations and their dates/references from recorded city facts. |
 | `packet_view.py` | `render_packet` | Fill an offline print summary with explicit coverage, omissions, evidence questions and source dates. |
@@ -270,7 +271,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 216 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 218 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -414,6 +415,14 @@ Optional notes are a separate schema with observation date, time context, refere
 
 To practice, export all displayed comparisons, then request just the third using `--comparison-taxkey`. Its physical rank should still be three and all omissions should be listed. Extract the ZIP into another directory and open `packet.html`: relative links should reach the unchanged original report/audit. Try a synthetic note with a future date or another parcel ID and confirm export fails without replacing old packets. Read the valid-notes tests before supplying real observations. No PDF library is involved; the browser's print controls produce a PDF when requested locally.
 
+### Follow the report and packet presentation
+
+`templates/property_report.html` and `templates/evidence_packet.html` are the self-contained reading layouts. They contain their own styles, section indexes and print rules. A new report uses the current property template; a packet uses the current packet template while keeping the exact original report/audit beside its summary. Editing a template does not change a previously frozen output.
+
+For a comparison, trace `render_candidate` into `render_candidate_review`, then find `render_disclosure` in `report_sections.py`. The callers escape source strings while building one body of HTML. The helper reuses that body for a screen disclosure and a plain print section. The property template shows only the screen version during normal reading and the print version when printing. This deliberate second presentation keeps repeat-sale rows, selection accounting and record checks available without asking the reader to open every disclosure. It adds no browser script or new calculation, and it preserves the reader's expanded/collapsed state.
+
+In the packet, `render_packet_comparison` pairs each of six physical facts with its signed difference in a definition list (`dl`, with `dt` labels and `dd` values). Zero still means a recorded match; unknown condition remains explicit. Prices, dates, parcel IDs and original physical ranks retain their source context. To practice, change a comparison label or spacing in a template, build into a separate output folder, and compare the audit's candidate values and ranks before and after. Use the source/audit files to check the evidence and the browser to check navigation, narrow layouts and printing.
+
 ## Learn the browser notes editor
 
 Read [the editor guide](notes-editor.md), the shared schema and `validate_notes` in `evidence_packet.py`, `build_notes_editor.py`, the template, then its JavaScript. Python checks the source report and produces one self-contained HTML page with fixed subject/year and an allowed parcel list. JSON inside an inert script block is escaped against closing-tag breakout; the page parses it as data. The source report/audit remain byte-identical adjacent files.
@@ -487,7 +496,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 142 top-level Python functions plus the following 40 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 143 top-level Python functions plus the following 40 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -635,4 +644,4 @@ The reader's digest identifies the entire original statewide file, while its aud
 
 `download_retr_monthly.py` separates an operator decision from repeatable browser actions. It opens the public historical tool and waits for its heading after the person using it has decided whether to accept DOR's agreement. There is no Agree click, stored consent, session replay or vendor credential. It then scopes the month link to the selected year's group, verifies XML is checked and uses the browser's download object rather than inventing a file URL.
 
-The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 142 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and seventeen notes-editor methods.
+The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 143 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and seventeen notes-editor methods.

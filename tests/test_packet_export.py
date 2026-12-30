@@ -1,5 +1,6 @@
 """Check portable links, exact source copies, unverified notes, and complete publication."""
 
+import copy
 import hashlib
 import json
 import sys
@@ -12,8 +13,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 from build_evidence_packet import build_packet
-from packet_view import source_link
+from packet_view import render_packet, source_link
+from evidence_packet import packet_data, read_report, select_comparisons
 from test_evidence_packet import OTHER, SUBJECT, THIRD, fixture_report, notes_example
+from test_property_lookup import assert_report_navigation
 
 
 class PacketExportTests(unittest.TestCase):
@@ -50,6 +53,7 @@ class PacketExportTests(unittest.TestCase):
         self.assertIn('No user-supplied notes', markup)
         self.assertIn('@media print', markup)
         self.assertNotIn('<script', markup)
+        assert_report_navigation(self, markup)
         self.assertEqual((self.report.read_bytes(), self.report.with_suffix('.html').read_bytes()), before)
 
     def test_explicit_subset_discloses_omission_and_keeps_original_rank_and_full_audit(self):
@@ -61,6 +65,9 @@ class PacketExportTests(unittest.TestCase):
         self.assertIn(f'Omitted displayed taxkeys: {OTHER}', markup)
         source = json.loads((summary.parent/self.report.name).read_text())
         self.assertEqual(len(source['comparison_homes']['candidate_pool']), 2)
+        document = assert_report_navigation(self, markup)
+        self.assertEqual([node.attrs['aria-labelledby'] for node in document.with_class('comparison')],
+                         ['packet-comparison-2'])
 
     def test_notes_are_escaped_and_the_original_file_is_included_unverified(self):
         path = self.root/'notes.json'; notes = notes_example()
@@ -113,6 +120,26 @@ class PacketExportTests(unittest.TestCase):
         self.assertIn('outside the one-unit residential comparison cohort', markup)
         self.assertIn('Historical context and coverage', markup)
         self.assertNotIn('Physical rank 1 ·', markup)
+        assert_report_navigation(self, markup)
+
+    def test_comparison_fact_layout_preserves_frozen_values_and_input_data(self):
+        report, _ = read_report(self.report)
+        data = packet_data(report, *select_comparisons(report, [THIRD]))
+        before = copy.deepcopy(data)
+        markup = render_packet(data, {'html': self.report.with_suffix('.html').name, 'json': self.report.name},
+                               '2026-12-23T10:00:00+00:00')
+        document = assert_report_navigation(self, markup)
+        facts = document.with_class('comparison-facts')
+        self.assertEqual(len(facts), 1)
+        entries = [node for node in facts[0].children if not isinstance(node, str) and node.tag == 'div']
+        self.assertEqual(len(entries), 6)
+        text = facts[0].text()
+        self.assertIn('Building area 1,100 sq ft', text)
+        self.assertIn('+100 sq ft', text)
+        self.assertIn('Year built 1950', text)
+        self.assertIn('Half baths 0', text)
+        self.assertEqual(len(document.with_class('delta')), 6)
+        self.assertEqual(data, before)
 
     def test_source_links_allow_web_urls_and_escape_other_references(self):
         self.assertIn('href="https://example.org', source_link({'title': 'Example', 'url': 'https://example.org'}))
