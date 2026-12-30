@@ -16,7 +16,7 @@ git pull --ff-only
 
 Open [the local workspace](http://127.0.0.1:8767/). Its source controls can obtain missing city snapshots, then you can search, build/reopen a report, prepare map context, open a notes editor and export a packet. Add `--check-updates-hours 24` at startup for optional publisher checks while the server runs. Old reports and packets remain frozen. Read [the full app guide](local-app.md) and [release status](release-status.md).
 
-The current local suite has 215 tests across thirty-one modules. Earlier GitHub Linux/Windows checks passed for the intake app; new monthly-check results are recorded in [release status](release-status.md) once observed. Code tests are separate from Windows native-browser or file-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
+The current local suite has 215 tests across thirty-one modules. The final monthly code/guide checkpoint passed Windows/Linux CI, as recorded in [release status](release-status.md). Code tests are separate from the optional downloader's live command, Windows native-browser or file-picker proof. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
 
 ## Reproduce the separate lending map
 

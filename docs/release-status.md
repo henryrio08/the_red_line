@@ -18,7 +18,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Implemented visible-browser helper, verified live selectors and six simulated download-flow tests | Operator agreement decision required; a real end-to-end run of this new command remains unverified. |
-| Code verification | 215 local tests across 31 modules; earlier Windows/Linux intake CI passed | New CI/native-browser outcomes must be observed separately. |
+| Code verification | 215 local tests across 31 modules; monthly code/guide checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -95,3 +95,5 @@ The real app was restarted with the prior intake/daily-check settings. Its selec
 All 215 local tests pass. Eight monthly-reader and six fake-browser download-flow checks cover source/file/publication failures. The optional helper has not been run as a real end-to-end command; the live acquisition was through the browser tool. It requires a fresh operator agreement decision, handles one completed month per run and does not provide unattended scheduling. Source function inventory is 142 top-level Python functions (including async) and 40 class methods; app/notes helper counts are unchanged.
 
 Final local verification also resolved all 269 documentation links across 26 Markdown files, checked paired code fences and complete source-symbol coverage, confirmed the November hash/counts and all three missing-use review flags in accumulated history, and verified all three earlier frozen app report pairs. Raw archives and selected/history outputs are ignored by Git. Whitespace checks passed.
+
+The final monthly code/guide checkpoint, `5f31fb8`, passed both Windows and Linux jobs in [GitHub run 52660413631](https://github.com/henryrio08/the_red_line/actions/runs/52660413631). This includes the one-month refinement, pinned XML dependency, isolated download-flow checks and script syntax. Only this verification record and its guide references changed afterward. The optional helper's actual browser command remains a separate integration check; CI runs no live DOR request or agreement acceptance.
