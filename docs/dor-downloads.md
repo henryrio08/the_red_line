@@ -33,6 +33,14 @@ The [public historical-download entry point](https://tap.revenue.wi.gov/RETRHist
 
 The [August 19, 2026 assessor update](https://www.revenue.wi.gov/Pages/SLF/Assessor-News/2026-08-19.aspx) describes registered PAD access for assigned municipalities. It also warns that PAD omits some transactions, including exempt, gifted and partial-interest transfers. PAD is not established as an available, complete public feed for this project.
 
+## Public monthly-download lead under verification
+
+A subsequent search found [openplaces' documentation for its Wisconsin RETR downloader](https://docs.openplaces.io/en/latest/4_api/openplaces/io/scrapers/US-WI_transaction-widor-2026_scraper/index.html). It describes its own browser workflow: the operator accepts the portal terms, chooses a year and report format, and requests a month. It reports generated downloads rather than a stable file URL, and distinguishes an unpublished-month response from a successful download. This is primary documentation for that project's implementation, not a DOR specification or a successful acquisition by The Red Line. No code from that project was installed or run.
+
+The official historical page was opened again and is waiting at its agreement. Confirmation to accept that step has been requested so the actual month controls and a real file can be checked. Do not turn the external project's reported filenames, token behavior, CSV structure or publication availability into verified DOR facts before that inspection.
+
+The current intake supports the observed public-search XML format and original `YYYYMMRETRReport.xml` filename family, with a 20 MiB / ten-thousand-return bound. A monthly statewide export may need a separate filename/format adapter or bounded streaming selection; neither compatibility nor a larger limit should be assumed from the external description. In particular, the existing public-search CSV warning about incomplete parcel scope must be checked against the historical format before choosing CSV. This identifies the next concrete compatibility checks without changing the importer prematurely.
+
 ## Concrete next step
 
 Continue when there is evidence of either a repeatable public export route that can be used without unattended agreement acceptance, or DOR-approved access with a documented way to find the requested returns. Capture the actual operation, allowed selection, access requirements and a real response. Do not substitute guessed URLs, document-number enumeration or a replayed browser session.
