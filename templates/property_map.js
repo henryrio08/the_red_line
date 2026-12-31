@@ -19,7 +19,7 @@ function containsMapView(outer, inner) {
 }
 
 function parcelFingerprint(feature) {
-  return JSON.stringify([feature.geometry,feature.properties.taxkey]);
+  return JSON.stringify([feature.geometry.type,feature.geometry.coordinates,feature.properties.taxkey]);
 }
 
 class PropertyMap {

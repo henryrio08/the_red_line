@@ -967,3 +967,10 @@ Map movement now settles for 180 ms rather than 700 ms before a needed read. A R
 
 
 The enclosing-window lookup prefers the most recently checked candidate before using area as a tie-break. This avoids an older exact-window cache entry hiding the completion of a new buffered refresh. Its regression test keeps both formats on disk and verifies that the new check time/bounds win. The isolated preview now records its invented source calls in a separate temporary JSONL log so browser pan/zoom checks can verify actual request reduction without injecting code into the page.
+
+
+## Recording the smoother-movement checks
+
+The isolated browser's source log stayed at two calls after a pan, zoom-in and zoom-out inside prepared coverage. Moving beyond coverage added one source check; choosing Check outlines added one more, for six calls total. The same editor URL and unsaved invented purpose remained intact. At 390/320 pixels the toolbar stayed 44 pixels tall and no document overflow appeared. A real check returned 20 surrounding-area outlines; a nearby request reused their timestamp/content version in 0.004 seconds. These are observed checks, not an FPS or uptime guarantee.
+
+The renderer fingerprint now compares explicit geometry type/coordinates and taxkey, so JSON object field order cannot cause false replacements. Its focused driver also renders 500 invented features, changes one, and verifies one addition/removal with other layer identities retained. README, app/resume guides, the complete breakdown, reliability guide and function inventory now explain checked-area counts, the cushion/density fallback and the new rendering behavior. The `f051e13` checkpoint passed all 255 tests on Windows/Linux in [GitHub run 53035865725](https://github.com/henryrio08/the_red_line/actions/runs/53035865725).

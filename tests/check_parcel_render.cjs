@@ -28,6 +28,9 @@ const data=(features,version)=>({collection:{type:'FeatureCollection',features},
   panel.renderParcels(initial);assert.equal(added,3);assert.equal(removed,0);
   panel.renderParcels(data(initial.collection.features.map(f=>JSON.parse(JSON.stringify(f))),'same-content'));
   assert.equal(panel.parcelEntries.get(1).layer,first);assert.equal(added,3);assert.equal(removed,0);
+  const reordered=initial.collection.features.map(f=>({...f,geometry:{coordinates:f.geometry.coordinates,type:f.geometry.type}}));
+  panel.renderParcels(data(reordered,'different-field-order'));
+  assert.equal(panel.parcelEntries.get(1).layer,first);assert.equal(added,3);assert.equal(removed,0);
   const dateOnly=feature(1);dateOnly.properties.source_geometry_date=99;
   panel.renderParcels(data([dateOnly,feature(2,1),feature(4)],'changed'));
   assert.equal(added,5);assert.equal(removed,2);assert.equal(cleared,0);
@@ -38,6 +41,13 @@ const data=(features,version)=>({collection:{type:'FeatureCollection',features},
   panel.renderParcels(data([feature(1,0,'0000000011'),feature(2,1),feature(4)],'new-key'));
   assert.notEqual(panel.parcelEntries.get(1).layer,first);
   panel.parcelEntries.get(1).layer.events.get('click')();assert.equal(selected.at(-1),'0000000011');
+
+  panel.clearParcels();
+  const bulk=Array.from({length:500},(_,i)=>feature(i+1,i));panel.renderParcels(data(bulk,'bulk'));
+  const kept=panel.parcelEntries.get(250).layer,addedBefore=added,removedBefore=removed;
+  const changed=bulk.slice();changed[124]=feature(125,999);panel.renderParcels(data(changed,'bulk-one-change'));
+  assert.equal(added-addedBefore,1);assert.equal(removed-removedBefore,1);
+  assert.equal(panel.parcelEntries.get(250).layer,kept);assert.equal(layers.size,500);
 
   const outer=[-87.964,43.044,-87.960,43.048],inner=[-87.963,43.045,-87.961,43.047];
   assert.ok(containsMapView(outer,inner));
