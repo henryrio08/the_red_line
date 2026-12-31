@@ -9,7 +9,7 @@ function mapCitation(value) {
 class PropertyMap {
   constructor() {
     this.map = null; this.layers = {}; this.context = null; this.property = null;
-    this.viewTicket = 0; this.reportTicket = 0; this.timer = null; this.loadedBounds = null;
+    this.viewTicket = 0; this.reportTicket = 0; this.comparisonTicket = 0; this.timer = null;
     this.parcels = null; this.selected = null; this.comparisons = null;
   }
   text(parent, value, tag = 'p') {
@@ -33,8 +33,13 @@ class PropertyMap {
         });
       }}).addTo(this.map);
     this.selected = L.geoJSON(null,{style:{color:'#a02e28',weight:3,fillColor:'#a02e28',fillOpacity:.15}}).addTo(this.map);
+    L.control.scale({position:'bottomleft'}).addTo(this.map);
     this.map.on('moveend',()=> { clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),700); });
-    document.getElementById('map-home').addEventListener('click',()=>this.map.setView([43.045,-87.97],12));
+    document.getElementById('map-home').addEventListener('click',()=>this.map.setView([43.06,-87.97],11));
+    document.getElementById('map-selected').addEventListener('click',()=> {
+      if (this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
+      else this.status('The selected property has no checked browsing-map location. Its recorded facts remain available.');
+    });
     for (const kind of ['history','lending']) document.getElementById('layer-'+kind).addEventListener('change',()=>this.toggle(kind));
     this.loadView();
     try {
@@ -88,10 +93,11 @@ class PropertyMap {
     const list = document.createElement('dl'); list.className = 'property-fact-grid';
     for (const [label,key,suffix] of [['Assessment year','YR_ASSMT',''],['Recorded tax assessment','C_A_TOTAL',''],['Building area','BLDG_AREA',' sq ft'],['Year built','YR_BUILT',''],['Bedrooms','BEDROOMS',''],['Full / half baths','BATHS',''],['Lot area','LOT_AREA',' sq ft'],['Recorded units','NR_UNITS','']]) {
       const item=document.createElement('div'); this.text(item,label,'dt');
-      let raw=row[key], value=raw && String(raw).trim() ? String(raw) : 'Not recorded';
-      if (key==='C_A_TOTAL' && raw && Number.isFinite(Number(raw)) && Number(raw)>=0) value=Number(raw).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
-      if (suffix && raw) value=Number(raw)===0 ? 'Not established (source: 0)' : value+suffix;
-      if (key==='BATHS') value=(row.BATHS || 'Not recorded')+' / '+(row.POWDER_ROOMS || 'Not recorded');
+      const raw=row[key], present=raw!==null && raw!==undefined && String(raw).trim()!=='';
+      let value=present ? String(raw) : 'Not recorded';
+      if (key==='C_A_TOTAL' && present && Number.isFinite(Number(raw)) && Number(raw)>=0) value=Number(raw).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+      if (suffix && present) value=Number(raw)===0 ? 'Not established (source: 0)' : (Number.isFinite(Number(raw)) ? Number(raw).toLocaleString('en-US',{maximumFractionDigits:2}) : value)+suffix;
+      if (key==='BATHS') value=[row.BATHS,row.POWDER_ROOMS].map(v=>v!==null && v!==undefined && String(v).trim()!=='' ? String(v) : 'Not recorded').join(' / ');
       this.text(item,value,'dd'); list.append(item);
     }
     return list;
@@ -114,12 +120,15 @@ class PropertyMap {
   }
   showProperty(data, fit = true, focus = true) {
     this.property=data;
+    this.comparisonTicket += 1;
     if (this.comparisons && this.map) { this.map.removeLayer(this.comparisons); this.comparisons=null; }
     const panel=document.getElementById('property-panel'); panel.hidden=false;
+    document.getElementById('map-selected').hidden=false;
     document.getElementById('property-heading').textContent=data.address || 'Address not recorded';
     document.getElementById('property-identity').textContent='Parcel '+data.taxkey;
     document.getElementById('property-facts').replaceChildren(this.facts(data.property));
-    document.getElementById('property-source').textContent=(data.frozen ? 'Frozen report facts. ' : 'Checked city snapshot. ')+'Source modified: '+(data.source_modified || 'Not recorded')+' · Retrieved (UTC): '+(data.retrieved_at_utc || 'Not recorded')+'. '+(data.geometry_error ? 'Parcel location unavailable: '+data.geometry_error : '');
+    const shapeCount=data.geometry ? data.geometry.features.length : null;
+    document.getElementById('property-source').textContent=(data.frozen ? 'Frozen report facts. ' : 'Checked city snapshot. ')+'Source modified: '+(data.source_modified || 'Not recorded')+' · Retrieved (UTC): '+(data.retrieved_at_utc || 'Not recorded')+'. '+(data.geometry_error ? 'Parcel location unavailable: '+data.geometry_error : shapeCount===0 ? 'No matching parcel shape was returned.' : shapeCount>1 ? shapeCount+' shapes share this key; location needs review.' : '');
     this.history(data.history);
     if (this.map) this.selected.clearLayers();
     if (this.map && data.geometry) {
@@ -165,17 +174,17 @@ class PropertyMap {
     } catch (_) { if (ticket===this.reportTicket) this.status('The frozen report stays open; its browsing-map location could not load.'); }
   }
   async locateComparison(key) {
-    const ticket=this.reportTicket;
+    const ticket=this.reportTicket, comparisonTicket=++this.comparisonTicket;
     try {
       const data=await request('/api/map/property',{taxkey:key});
-      if (ticket!==this.reportTicket) return;
+      if (ticket!==this.reportTicket || comparisonTicket!==this.comparisonTicket) return;
       if (this.map && data.geometry) {
         if (this.comparisons) this.map.removeLayer(this.comparisons);
         this.comparisons=L.geoJSON(data.geometry,{style:{color:'#58388b',weight:3,fillOpacity:.2}}).addTo(this.map);
         if (this.comparisons.getLayers().length) this.map.fitBounds(this.comparisons.getBounds(),{padding:[50,50],maxZoom:18});
         this.status('Comparison parcel '+key+' located in purple. Your selected report and notes stay open.');
       } else this.status('Comparison geometry unavailable; its recorded facts remain in the report.');
-    } catch (error) { if (ticket===this.reportTicket) this.status('Comparison location could not load: '+error.message); }
+    } catch (error) { if (ticket===this.reportTicket && comparisonTicket===this.comparisonTicket) this.status('Comparison location could not load: '+error.message); }
   }
 }
 if (typeof module !== 'undefined' && module.exports) module.exports={mapCitation,PropertyMap};

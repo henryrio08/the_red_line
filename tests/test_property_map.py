@@ -48,3 +48,10 @@ class PropertyMapTests(unittest.TestCase):
         self.assertEqual((result['source_count'],result['count'],result['outside_view_count']),(2,1,1))
         outside['properties']['OBJECTID']=1
         with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':2} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[self.feature(),outside]})
+
+class PropertyMapBrowserTests(unittest.TestCase):
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node is optional for map response-order checks')
+    def test_browser_preserves_latest_view_selection_and_zero_facts(self):
+        import subprocess
+        result=subprocess.run(['node',str(Path(__file__).with_name('check_property_map.cjs'))],capture_output=True,text=True,check=True)
+        self.assertIn('property map checks passed',result.stdout)

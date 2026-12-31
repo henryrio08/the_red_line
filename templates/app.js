@@ -399,6 +399,10 @@ if (typeof document !== 'undefined') {
 
   ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
     if (!currentReport) throw new Error('Build a report first.');
+    if (ui('notes-frame').getAttribute('src')) {
+      ui('notes-frame').scrollIntoView({block:'nearest'});
+      announce('Your notes editor is already open. Keep writing or save your JSON there.'); return;
+    }
     const result = await request('/api/editors', {report:currentReport.report});
     ui('editor-result').replaceChildren(); link(ui('editor-result'), 'Open notes editor in a tab', result.editor_url);
     ui('notes-frame').src = result.editor_url; ui('notes-frame').hidden = false;

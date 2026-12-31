@@ -4,14 +4,14 @@ A project to help Milwaukee residents examine housing valuations, understand his
 
 ## Open the local app
 
-The browser workspace now supports address search, separate annual reports, map preparation, saved reports, notes editors, evidence ZIPs, source-change audits, a daily property-transfer watch, imported state sale prices, a dated national mortgage benchmark and a separate 2024 local-rate table. On Windows, from this repository folder after creating your environment:
+The main screen is now an interactive Milwaukee parcel map. Select an outline or search an address; property facts, history, physical comparisons, notes and evidence summaries open in the adjacent panel. Optional checked 1937 historical areas and 2024 lending outcomes provide distinct map layers. Saved reports, source updates, imported state prices and mortgage context remain available under Sources & data. On Windows, from this repository folder after creating your environment:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe src\serve.py
 ```
 
-Open [http://127.0.0.1:8767/](http://127.0.0.1:8767/). Download missing property/sales snapshots from the app's source controls, search an address, and choose its exact parcel. Keep the terminal open; Ctrl+C stops it. Optional publisher checks use `--check-updates-hours 24` while the server is running. Each computer keeps its own ignored data.
+Open [http://127.0.0.1:8767/](http://127.0.0.1:8767/). Use **Sources & data** to download missing property/sales snapshots. Choose an exact parcel on the map or through search, then select **Build evidence report**. The main map uses locally included Leaflet assets and public parcel geometry without street tiles; fresh browsing shapes still need internet access. Keep the terminal open; Ctrl+C stops it. Optional publisher checks use `--check-updates-hours 24` while the server is running. Each computer keeps its own ignored data.
 
 Read [the complete app guide](docs/local-app.md) for setup, map context, notes, update rules and verification. [Release status](docs/release-status.md) distinguishes this usable local release from remaining live-data, review, hosting and research work. Current neighborhood mortgage quotes and a verified real-time transfer feed are not connected.
 

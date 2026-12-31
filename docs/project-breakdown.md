@@ -8,7 +8,7 @@ For a first pass, read sections 1–4. Then run the app and follow the example i
 
 The Red Line helps someone start with a Milwaukee home, examine recorded facts and comparisons, understand documented historical context, and assemble evidence for further review. The purpose is to help residents question housing valuations and inherited assumptions about neighborhoods.
 
-The app brings together information that usually lives in separate places. A homeowner can look at a property's recorded size and assessment, inspect physically similar homes across the city, see where an archival map covers the parcel, add dated observations and questions, and export a packet with its sources attached.
+The main workspace is an interactive parcel map. Selecting an outline or searching an address opens a property/evidence panel alongside it. Historical areas and lending outcomes are optional, separately labeled layers. On phones, the map comes first and the tools follow below. The app brings together information that usually lives in separate places. A homeowner can look at a property's recorded size and assessment, inspect physically similar homes across the city, see where an archival map covers the parcel, add dated observations and questions, and export a packet with its sources attached.
 
 The code currently organizes evidence. It does not calculate the one correct price for a home, establish why an individual appraisal differs, or decide that someone discriminated. Those conclusions need more than a pattern in public data. Training a model on existing prices would also reproduce aspects of those prices unless its target and evaluation were carefully designed.
 
@@ -91,6 +91,7 @@ Read these by the feature you want to understand, rather than alphabetically.
 | Evidence and notes | `evidence_packet.py` validates report/notes data; `build_evidence_packet.py` packages it; `packet_view.py` renders its summary; `build_notes_editor.py` creates the editor. |
 | Transfer and state-price observations | `conveyances.py` handles the city's latest transfer fields. `import_retr.py` handles small public XML; `import_retr_monthly.py` streams monthly XML; `download_retr_monthly.py` assists public browser downloading. `watch_retr.py` watches completed local reports; `retr_history.py` accumulates observations. |
 | Source changes and rates | `snapshot_changes.py` compares selected snapshot rows; `mortgage_rates.py` reads the national benchmark; `local_mortgage_rates.py` summarizes the fixed historical HMDA product. |
+| Main map | `property_map.py` validates bounded public parcel views and checked local context; `property_map.js` renders parcels, facts, history and comparison locations. `local_app.py` and `serve.py` connect exact selection and frozen report summaries. |
 | Lending map | `hmda.py` holds shared cohort rules; `explore.py` inspects input; `prepare_hmda.py` selects records; `summarize_tracts.py` counts outcomes; `download_boundaries.py` obtains tract shapes; `join_boundaries.py` joins them; `build_map.py` creates the map. |
 
 ## 4. What each data feature means
@@ -151,9 +152,9 @@ Now search an address and follow this path in VS Code:
 3. `serve.py` accepts that local route and calls `LocalApp.search`.
 4. `local_app.py` loads a checked MPROP snapshot and calls `search_properties` in `property_lookup.py`.
 5. Matching parcel choices return as JSON. JavaScript labels the expandable results with the submitted search; the user chooses the exact parcel instead of the program guessing an ambiguous address.
-6. Creating a report calls `LocalApp.create_report`, then shared `build_report`. It uses the selected annual sales data, comparison rules and prepared context.
+6. Selecting a search result or map outline calls `openMapProperty`, the `/api/map/property` route and `LocalApp.map_property`. Checked MPROP facts, exact parcel geometry and sourced history appear in the panel. **Build evidence report** then calls `LocalApp.create_report` and shared `build_report`. It uses the selected annual sales data, comparison rules and prepared context.
 7. The builder creates HTML and a JSON audit. The app verifies the pair and publishes the completed version.
-8. The open report appears directly below search, receives keyboard focus at its heading and gets a shortcut in the chapter index. The parcel list folds so the report actions are close at hand.
+8. The report opens in the adjacent evidence panel. `PropertyMap.openReport` reads frozen facts/comparisons from `/api/map/report`; browsing geometry remains separate. Shortcuts reach notes and packets, which open inside named frames in that panel. An open editor or selected/pasted notes activates the keep/switch choice before a different property/report replaces the workspace.
 
 That is the repeating pattern: **input → validate → read checked data → calculate → save complete result → display**. If a number is wrong, trace backward along that path before changing how it is formatted.
 

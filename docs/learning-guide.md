@@ -119,6 +119,9 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `build_map.py` | `geometry_points` | Walk nested coordinates to supply points for initial map bounds. |
 | `build_map.py` | `build` | Validate the join, fill the template, and save HTML and report metadata. |
 | `build_map.py` | `main` | Parse report paths and invoke the builder. |
+| `property_map.py` | `map_bounds` | Validate one finite Milwaukee-area geographic envelope. |
+| `property_map.py` | `browse_parcels` | Reconcile a bounded city response and filter exact intersections without owner fields. |
+| `property_map.py` | `map_context` | Project checked history/lending layers without analytical low-count rates. |
 | `property_sources.py` | `fetch_action` | Read successful public CKAN responses over verified HTTPS. |
 | `property_sources.py` | `read_resource` | Verify the pinned resource, complete-copy flag, and catalog reuse terms; retain source provenance. |
 | `property_sources.py` | `normalize_taxkey` | Preserve parcel IDs as text, accepting ten digits or their 3-4-3 grouping. |
@@ -278,6 +281,7 @@ The current suite has 220 tests across thirty-one modules. The main checks are l
 - `test_boundaries.py`: invented polygons and an injected downloader check geometry, complete responses, and cache integrity.
 - `test_join.py`: geographic accounting, unmatched records, and rejection of modified inputs.
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
+- `test_property_map.py`: bounded source reconciliation, owner-free geometry, missing context and optional Node checks for stale response order and zero-valued facts.
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
 - `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
 - `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, report provenance, annual isolation, and missing-period failure.
@@ -505,7 +509,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 143 top-level Python functions plus the following 40 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 146 top-level Python functions plus the following 44 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -516,6 +520,10 @@ The complete source inventory is 143 top-level Python functions plus the followi
 | `local_app.py` | `LocalApp.state_prices` | Read selected manual state prices with declaration, whole-return scope and restricted audit link. |
 | `local_app.py` | `LocalApp.transfer_watch` | Read a bounded verified transfer view with separate source/retrieval times and cache age. |
 | `local_app.py` | `LocalApp.search` | Return bounded ambiguous address matches with retrieval time. |
+| `local_app.py` | `LocalApp.map_layers` | Offer checked optional context with explicit missing states. |
+| `local_app.py` | `LocalApp.map_view` | Browse a bounded city parcel window without building evidence. |
+| `local_app.py` | `LocalApp.map_property` | Read exact checked property facts, cached geometry and sourced history. |
+| `local_app.py` | `LocalApp.map_report` | Read the frozen report facts/comparisons for the adjacent panel. |
 | `local_app.py` | `LocalApp.create_report` | Publish a new complete frozen report pair. |
 | `local_app.py` | `LocalApp.checked_report` | Require a validated original app report pair. |
 | `local_app.py` | `LocalApp.requested` | Check the optional subset's shape before shared selection. |
@@ -567,11 +575,12 @@ The complete source inventory is 143 top-level Python functions plus the followi
 | `app.js` | `displayReport` | Open a frozen context, preserve same-report inputs, or keep a proposed switch pending while notes are present. |
 | `app.js` | `resolveReportSwitch` | Keep the current report and notes, or explicitly switch and clear temporary notes inputs. |
 | `app.js` | `buildReport` | Request a new selected-year parcel report. |
+| `app.js` | `openMapProperty` | Guard notes before exact selection, preserve failed loads and connect checked facts to the map. |
 | `app.js` | `showNotesSelection` | Identify the explicit optional notes file and byte count. |
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total eighteen; combined with seven notes-editor helpers and eighteen notes-editor methods, the named browser inventory is complete. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds `mapCitation` and twelve `PropertyMap` methods, inventoried below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
@@ -664,3 +673,28 @@ The asynchronous `download_month` function waits for a bounded download, verifie
 | `lending_map.js` | `initializeLendingMap` | Keep filtering independent of map libraries, mount the existing map and restore its audited county bounds. |
 
 These two lending-map helpers join the existing app/notes inventory; Python functions and methods are unchanged. `build_map.py` still validates the same joined input and removes analytical low-count rates from the browser data. The layout moves the map before longer supporting sections on mobile. `check_lending_map.cjs` tests behavior with invented rows and a fake map; the real browser separately checks rendered geography. The map now uses tract boundaries without a street basemap after blocked tile requests were observed. Internet access still loads Leaflet. Rebuild the map after changing its template or helper script.
+
+
+## Main map: trace a selection without losing evidence
+
+The main screen now uses `property_map.js` and locally vendored Leaflet; the separate generated lending map still uses its existing external libraries. Browser geometry and evidence are separate: `loadView` displays a complete bounded city response, while `map_property` resolves the exact key from the checked city snapshot and exact geometry cache. `map_report` returns frozen facts/comparisons. Moving the map or locating a comparison does not rerank homes or rewrite a report.
+
+| Browser member | Purpose |
+| --- | --- |
+| `mapCitation` | Accept HTTP/HTTPS citations; reject executable/local schemes. |
+| `PropertyMap.constructor` | Hold one map, selected facts, layer groups and request counters. |
+| `PropertyMap.text` | Insert strings as text nodes, never supplied markup. |
+| `PropertyMap.status` | Announce browsing state and recoverable errors. |
+| `PropertyMap.init` | Mount locally supplied Leaflet, parcel selection, scale, controls and prepared layers. |
+| `PropertyMap.loadView` | Debounce/bound nearby shapes and ignore older responses. |
+| `PropertyMap.toggle` | Show separately labeled archival/lending layers and their legends. |
+| `PropertyMap.facts` | Format recorded facts while preserving zero and missing-value meanings. |
+| `PropertyMap.history` | Render scoped reviewed cards with safe source links. |
+| `PropertyMap.showProperty` | Update facts/history, clear stale highlights and optionally focus/locate the home. |
+| `PropertyMap.openReport` | Read frozen report facts and displayed comparisons into the panel. |
+| `PropertyMap.locateSubject` | Locate the report subject without replacing its frozen facts. |
+| `PropertyMap.locateComparison` | Locate a comparison without replacing the selected report or notes. |
+
+A request counter is a sequence number: a response may change the screen only if it still belongs to the latest view, report or comparison choice. This matters because public requests can finish in a different order from the clicks that started them. `check_property_map.cjs` resolves invented responses backward to verify that protection. It also checks safe citation schemes and recorded numeric zeros. `openMapProperty` extends the existing pending switch choice to map clicks and any open editor; confirmed failed loads retain the previous work. Re-preparing an open editor keeps its form instead of replacing it.
+
+Read the map template for structure, its CSS for the desktop/phone layout, this class for browser behavior, and `property_map.py` for trusted source checks. For a first small change, edit the map heading and reload. For a behavioral exercise, study the delayed-response test before changing a request counter. No new `.env`, database, accounts or valuation model are needed for this workspace.

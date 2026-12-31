@@ -6,7 +6,7 @@ Help Milwaukee residents and community advocates examine housing valuations, und
 
 ## The central user journey
 
-Start with an address or parcel. Show its recorded physical characteristics, sales history, and source dates. Explain the surrounding area's documented history. Let the user inspect transparent comparisons with physically similar homes, including comparisons beyond the immediate neighborhood. Export the relevant records, selection rules, history, dates, and uncertainty as an evidence packet.
+Start on the interactive map. Let someone browse parcels or search an address, then open the selected property and evidence tools alongside the map. On phones, the map comes first and the tools follow below. Show recorded physical characteristics, sales history, and source dates. Explain the surrounding area's documented history. Let the user inspect transparent comparisons with physically similar homes, including comparisons beyond the immediate neighborhood. Export the relevant records, selection rules, history, dates, and uncertainty as an evidence packet.
 
 The first audience is a homeowner or community advocate reviewing a valuation. An appraiser or researcher should be able to inspect the same evidence. Sale price, tax assessment, lender appraisal, mortgage amount, mortgage rate, and lending denial rate must remain separate measures with explicit labels.
 
