@@ -80,3 +80,6 @@ All 245 local tests pass across 33 modules. The first background-map checkpoint 
 The isolated Mac browser kept one outline and an unsaved invented note through timeout, retry, recovery and empty results. The editor URL stayed the same. Map dimensions remained 778 × 324 pixels through status/retry changes. At 390 and 320 pixels, document width stayed contained and retry remained reachable.
 
 A separate real city check returned local progress in 0.0053 seconds and eight checked outlines on the next poll. After restarting the real server, the same eight outlines and original check timestamp loaded from disk in 0.012 seconds. These are observations from that run, not an uptime or performance guarantee. Unvisited/expired views still depend on the public service. [Release status](release-status.md) records later verification.
+
+
+The final correction also passed all 245 tests on Windows/Linux in [GitHub run 52924031551](https://github.com/henryrio08/the_red_line/actions/runs/52924031551), code checkpoint `f7111d5`. A forced refresh of a still-recent cache now keeps its pending/failed state visible until recovery. The final real browser checked 57 initial-window outlines and 79 in the selected report's window, while its six frozen comparisons stayed unchanged. The isolated preview was closed after verification.

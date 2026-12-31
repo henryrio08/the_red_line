@@ -947,3 +947,6 @@ The isolated preview also disables publisher/context acquisition controls and pr
 ## Distinguishing a forced refresh from a recent cache hit
 
 A review found that an explicit refresh of a still-recent saved view could return old data as ready on its next poll, hiding the pending/failed check. `src/parcel_cache.py` now tracks the failed view key and excludes an active/failed same-view check from that shortcut. Other recent views can still load immediately. `tests/test_parcel_cache.py` checks progress, failure/cooldown and recovery for this exact case. The full suite now passes 245 local tests across 33 modules; the previously observed Windows/Linux checkpoint had 244 before this additional case.
+
+
+The final code `f7111d5` passed all 245 tests on both Windows and Linux in [GitHub run 52924031551](https://github.com/henryrio08/the_red_line/actions/runs/52924031551). The final real browser showed 57 checked initial-window outlines and 79 around the reopened 2024 subject, with the same six frozen comparisons. All six report pairs and the three original saved hashes verify; real price history remains unchanged. Documentation checks resolved 298 local links across 28 Markdown files and the complete 151-function/50-method Python inventory. This documentation-only commit records those results and closes the isolated preview while leaving the real app available.
