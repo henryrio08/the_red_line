@@ -24,6 +24,7 @@ global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))
   assert.equal(mapCitation('file:///private/notes.json'),null);
   assert.equal(mapCitation('https://example.org/source'),'https://example.org/source');
   const panel=new PropertyMap();
+  panel.updateSelection=()=>{}; // Selection presentation is exercised by its dedicated driver.
   const facts=panel.facts({BEDROOMS:0,BATHS:0,POWDER_ROOMS:0,BLDG_AREA:'1130.00000',LOT_AREA:'0',C_A_TOTAL:'0'});
   assert.equal(facts.children[1].children[1].textContent,'$0');
   assert.equal(facts.children[2].children[1].textContent,'1,130 sq ft');

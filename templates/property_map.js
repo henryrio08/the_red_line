@@ -30,6 +30,7 @@ class PropertyMap {
     this.parcels = null; this.selected = null; this.comparisons = null;
     this.parcelEntries = new Map(); this.parcelVersion = null;
     this.outlineCoverage = null; this.outlinesReusable = false; this.resizeObserver = null; this.picker = null;
+    this.selectedHalo = null; this.selectionLabel = null; this.locationPending = false;
   }
   text(parent, value, tag = 'p') {
     const node = document.createElement(tag); node.textContent = String(value); parent.append(node); return node;
@@ -41,6 +42,7 @@ class PropertyMap {
     if (typeof PropertyPicker !== 'undefined') {this.picker=new PropertyPicker(this);this.picker.init();}
     this.parcels = L.geoJSON(null,{style:{color:'#596b5b',weight:1,fillColor:'#fffdf7',fillOpacity:.55},
       onEachFeature:(feature,layer)=>this.bindParcel(feature,layer)}).addTo(this.map);
+    this.selectedHalo = L.geoJSON(null,{interactive:false,style:{color:'#fffdf7',weight:8,opacity:.95,fillOpacity:0}}).addTo(this.map);
     this.selected = L.geoJSON(null,{interactive:false,style:{color:'#a02e28',weight:3,fillColor:'#a02e28',fillOpacity:.15}}).addTo(this.map);
     L.control.scale({position:'bottomleft'}).addTo(this.map);
     if (typeof ResizeObserver !== 'undefined') {
@@ -48,14 +50,11 @@ class PropertyMap {
       this.resizeObserver.observe(document.getElementById('property-map'));
     }
     this.map.on('movestart',()=>this.cancelView());
-    this.map.on('moveend',()=> { clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),180); });
+    this.map.on('moveend',()=> { this.updateSelection(); clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),180); });
     document.getElementById('map-home').addEventListener('click',()=>this.map.setView([43.06,-87.97],11));
     document.getElementById('map-retry').addEventListener('click',()=>this.loadView(true));
     document.getElementById('map-refresh').addEventListener('click',()=>this.loadView(true));
-    document.getElementById('map-selected').addEventListener('click',()=> {
-      if (this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
-      else this.status('The selected property has no checked browsing-map location. Its recorded facts remain available.');
-    });
+    document.getElementById('map-selected').addEventListener('click',()=>this.locateSelected());
     for (const kind of ['history','lending']) document.getElementById('layer-'+kind).addEventListener('change',()=>this.toggle(kind));
     this.loadView();
     try {
@@ -102,6 +101,7 @@ class PropertyMap {
     }
     this.parcelVersion=result.data_version || null;
     if (this.comparisons) this.comparisons.bringToFront();
+    if (this.selectedHalo) this.selectedHalo.bringToFront();
     this.selected.bringToFront();
   }
   clearParcels() {
@@ -198,7 +198,7 @@ class PropertyMap {
       }});
     }
     if (box.checked) this.layers[kind].addTo(this.map).bringToBack(); else this.map.removeLayer(this.layers[kind]);
-    this.parcels.bringToFront(); this.selected.bringToFront();
+    this.parcels.bringToFront(); if(this.selectedHalo)this.selectedHalo.bringToFront(); this.selected.bringToFront();
     const legend = document.getElementById('map-legend'); legend.replaceChildren();
     if (document.getElementById('layer-history').checked) this.text(legend,'1937 archival grades: A green · B blue · C yellow · D red. Outside the historical map is unmapped. '+this.context.history.credit);
     if (document.getElementById('layer-lending').checked) this.text(legend,'2024 denial rate: pale to dark purple <5%, 5–<10%, 10–<15%, 15–<20%, ≥20%. Gray: fewer than '+this.context.lending.minimum+' decisions. White: no eligible decisions. County scope; descriptive outcomes.');
@@ -235,7 +235,8 @@ class PropertyMap {
   }
   showProperty(data, fit = true, focus = true) {
     this.property=data;
-    if(this.picker){this.picker.clearPreview();this.picker.renderList();}
+    this.locationPending=false;
+    if(this.picker){this.picker.clearPreview();this.picker.decorateLayers();this.picker.renderList();}
     this.comparisonTicket += 1;
     if (this.comparisons && this.map) { this.map.removeLayer(this.comparisons); this.comparisons=null; }
     const panel=document.getElementById('property-panel'); panel.hidden=false;
@@ -246,12 +247,41 @@ class PropertyMap {
     const shapeCount=data.geometry ? data.geometry.features.length : null;
     document.getElementById('property-source').textContent=(data.frozen ? 'Frozen report facts. ' : 'Checked city snapshot. ')+'Source modified: '+(data.source_modified || 'Not recorded')+' · Retrieved (UTC): '+(data.retrieved_at_utc || 'Not recorded')+'. '+(data.geometry_error ? 'Parcel location unavailable: '+data.geometry_error : shapeCount===0 ? 'No matching parcel shape was returned.' : shapeCount>1 ? shapeCount+' shapes share this key; location needs review.' : '');
     this.history(data.history);
-    if (this.map) this.selected.clearLayers();
+    this.setSelectedGeometry(data.geometry);
     if (this.map && data.geometry) {
-      this.selected.addData(data.geometry); this.selected.bringToFront();
       if (fit && this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
     }
     if (focus) { document.getElementById('property-heading').focus({preventScroll:true}); panel.scrollIntoView({block:'nearest'}); }
+  }
+  updateSelection() {
+    const property=this.property, button=document.getElementById('map-selected');
+    button.hidden=!property;
+    document.getElementById('map-selected-address').textContent=property ? property.address || 'Parcel '+property.taxkey : '';
+    if(property)button.setAttribute('title','Return to selected property: '+(property.address || property.taxkey)+' · Parcel '+property.taxkey);
+    const hasShape=this.map && this.selected && this.selected.getLayers().length;
+    document.getElementById('map-selection-state').textContent=!property ? 'Choose an outline or find a home.' : this.locationPending ? 'Locating selected parcel…' : !hasShape ? 'Location unavailable' : this.map.getBounds().contains(this.selected.getBounds().getCenter()) ? 'Selected label in view' : 'Selected label off screen';
+  }
+  setSelectedGeometry(geometry) {
+    if(this.map) {
+      this.selected.clearLayers();if(this.selectedHalo)this.selectedHalo.clearLayers();
+      if(this.selectionLabel){this.map.removeLayer(this.selectionLabel);this.selectionLabel=null;}
+      if(geometry) {
+        if(this.selectedHalo){this.selectedHalo.addData(geometry);this.selectedHalo.bringToFront();}
+        this.selected.addData(geometry);this.selected.bringToFront();
+        if(this.property && this.selected.getLayers().length) {
+          const label=document.createElement('div');
+          this.text(label,'Selected · '+this.property.taxkey,'small');this.text(label,this.property.address || 'Address not recorded','strong');
+          this.selectionLabel=L.tooltip({permanent:true,interactive:false,direction:'top',className:'selected-home-label',offset:[0,-8],opacity:1}).setContent(label).setLatLng(this.selected.getBounds().getCenter()).addTo(this.map);
+        }
+      }
+    }
+    this.updateSelection();
+  }
+  locateSelected() {
+    if(this.picker)this.picker.clearPreview();
+    if(this.map && this.selected.getLayers().length)this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
+    else this.status('The selected property has no checked browsing-map location. Its recorded facts remain available.');
+    this.updateSelection();
   }
   async openReport(report) {
     const ticket=++this.reportTicket;
@@ -281,13 +311,14 @@ class PropertyMap {
   }
   async locateSubject(key, ticket) {
     if (!this.map) return;
-    this.selected.clearLayers();
+    this.locationPending=true;this.setSelectedGeometry(null);
     try {
       const data=await request('/api/map/property',{taxkey:key});
       if (ticket!==this.reportTicket || !data.geometry) return;
-      this.selected.addData(data.geometry); this.selected.bringToFront();
+      this.setSelectedGeometry(data.geometry);
       if (this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
     } catch (_) { if (ticket===this.reportTicket) this.status('The frozen report stays open; its browsing-map location could not load.'); }
+    finally {if(ticket===this.reportTicket){this.locationPending=false;this.updateSelection();}}
   }
   async locateComparison(key) {
     const ticket=this.reportTicket, comparisonTicket=++this.comparisonTicket;

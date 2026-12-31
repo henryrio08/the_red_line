@@ -54,6 +54,12 @@ class PropertyMapTests(unittest.TestCase):
         with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':2} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[self.feature(),outside]})
 
 class PropertyMapBrowserTests(unittest.TestCase):
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node is optional for selected-property checks')
+    def test_browser_keeps_subject_label_geometry_and_location_states_together(self):
+        import subprocess
+        result=subprocess.run(['node',str(Path(__file__).with_name('check_map_selection.cjs'))],capture_output=True,text=True,check=True)
+        self.assertIn('map selection checks passed',result.stdout)
+
     @unittest.skipUnless(__import__('shutil').which('node'),'Node is optional for map response-order checks')
     def test_browser_preserves_latest_view_selection_and_zero_facts(self):
         import subprocess

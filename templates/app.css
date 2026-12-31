@@ -352,3 +352,24 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
 
 .parcel-browser>input { width:100%; }
 .parcel-actions button { min-height:44px; }
+
+/* The subject keeps its own label, white halo and return control while browsing. */
+#map-selected { min-width:0; max-width:45%; height:44px; text-align:left; border-color:var(--red); background:#f7e7de; }
+#map-selected small,#map-selected strong { display:block; overflow:hidden; text-overflow:ellipsis; }
+#map-selected small { font:9px/12px var(--mono); text-transform:uppercase; letter-spacing:.5px; }
+#map-selected strong { font-size:12px; line-height:17px; }
+#map-selection-state { flex:1; min-width:0; max-height:44px; overflow:auto; font-size:11px; line-height:14px; color:var(--muted); }
+#map-refresh { flex-shrink:0; }
+.map-return { align-items:center; }
+.selected-home-label { border:1px solid var(--red); border-left:4px solid var(--red); border-radius:0; padding:7px 10px; background:var(--white); color:var(--ink); box-shadow:2px 2px 0 #25292122; pointer-events:none; max-width:230px; }
+.selected-home-label small,.selected-home-label strong { display:block; }
+.selected-home-label small { color:var(--red); font:9px/1.4 var(--mono); }
+.selected-home-label strong { font:600 13px/1.4 system-ui,sans-serif; overflow-wrap:anywhere; }
+.selected-home-label.leaflet-tooltip-top:before { border-top-color:var(--red); }
+.parcel-key { list-style:none; display:flex; flex-wrap:wrap; gap:4px 18px; padding:0; margin:0 0 8px; font-size:11px; color:var(--muted); }
+.parcel-key li { display:flex; align-items:center; gap:6px; }
+.key-line { width:21px; height:10px; display:inline-block; border:1px solid #596b5b; background:#fffdf7; }
+.selected-line { border:3px solid var(--red); background:#f7e7de; }
+.preview-line { border:2px dashed #8a5c20; }
+.comparison-line { border:3px solid #58388b; background:#e4dbef; }
+@media(max-width:390px) { .parcel-key { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; } #map-selected { max-width:42%; padding:5px 7px; } #map-refresh { font-size:11px; padding:5px 7px; } }

@@ -1016,3 +1016,12 @@ Real search resolved the written/shortened/grouped-ID example to the same parcel
 
 
 The final property-finder code `0a22ec2` passed all 266 tests and browser-script checks on both Windows and Linux in [GitHub run 53046290681](https://github.com/henryrio08/the_red_line/actions/runs/53046290681). Documentation checks resolved 314 local links across 29 Markdown files, paired code fences and the complete 157-function/54-method Python inventory. Subsequent changes save these explanations and observed results.
+
+
+## Keeping the selected home recognizable while browsing
+
+`templates/property_map.js` now keeps the selected geometry, its white halo and one permanent address label together through `setSelectedGeometry`. The label is placed at the selected geometry's bounding-box center as a browsing aid; it is not a surveyed entrance or independently geocoded home position. It uses the selected checked/frozen address, rather than replacing that identity with a newer nearby label. Empty/missing geometry removes the label and halo while retaining property facts. Late report-location responses still cannot replace the newest selection.
+
+`updateSelection` keeps the map's return control labeled with the selected address and distinguishes a label in view, off screen, still locating, or unavailable. `locateSelected` removes an amber preview and returns to the red subject without changing evidence/notes. The halo remains passive, and report/selected overlays retain click-through behavior. `templates/app.html` adds the address/control state and a four-part outline key; `templates/app.css` gives the subject label, halo key and compact control the field-guide appearance without adding a new toolbar row.
+
+`tests/check_map_selection.cjs` exercises the real presentation methods with invented layers: one plain-text label for multiple shapes, matching halo geometry, in/out-of-view state, recentering without evidence changes, empty/missing shapes, failed lookup and stale response protection. `tests/test_property_map.py` runs it when Node is available; the older transport driver delegates selection presentation to this focused check.
