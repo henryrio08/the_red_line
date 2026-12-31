@@ -37,7 +37,7 @@ const ids = [
   'status', 'sales-year', 'workspace', 'report-address', 'report-context',
   'report-links', 'editor-result', 'packet-result', 'packet-notes',
   'packet-notes-text', 'notes-selection', 'report-switch', 'report-switch-target',
-  'keep-report', 'switch-report', 'current-report-link', 'search-results-panel',
+  'keep-report', 'switch-report', 'current-report-link', 'search-results-panel', 'notes-frame', 'packet-frame',
 ];
 const elements = new Map(ids.map(id => [id, new Element(id)]));
 let navigation = [];
@@ -132,6 +132,16 @@ assert.equal(displayReport(first), false);
 assert.equal(resolveReportSwitch(true), true);
 assert.equal(ui('packet-notes').files.length, 0);
 assert.equal(ui('report-address').textContent, first.address);
+
+// An open editor is protected even when the parent packet inputs are empty.
+ui('notes-frame').setAttribute('src', '/files/app/editors/invented/notes_editor.html');
+assert.equal(displayReport(second), false);
+assert.equal(resolveReportSwitch(false), false);
+assert.ok(ui('notes-frame').getAttribute('src'));
+assert.equal(displayReport(second), false);
+assert.equal(resolveReportSwitch(true), true);
+assert.equal(ui('notes-frame').getAttribute('src'), null);
+assert.equal(ui('notes-frame').hidden, true);
 
 // The chapter indicator follows visible sections and does not steal focus.
 function chapter(id, top, hidden = false) {

@@ -4,6 +4,7 @@
 const ui = id => document.getElementById(id);
 let currentReport = null;
 let pendingReport = null;
+let pendingProperty = null;
 let navigationFrame = false;
 let busy = false;
 let automaticEnabled = false;
@@ -217,8 +218,9 @@ function updateChapter() {
 
 function displayReport(report, discardNotes = false) {
   const sameReport = currentReport && currentReport.report === report.report;
-  const hasNotes = ui('packet-notes').files.length > 0 || ui('packet-notes-text').value.trim().length > 0;
+  const hasNotes = ui('packet-notes').files.length > 0 || ui('packet-notes-text').value.trim().length > 0 || Boolean(ui('notes-frame') && ui('notes-frame').getAttribute('src'));
   if (currentReport && !sameReport && hasNotes && !discardNotes) {
+    pendingProperty = null;
     pendingReport = report;
     ui('report-switch-target').textContent = `Requested report: ${report.address || report.subject_taxkey} · ${report.sales_year} sales.`;
     ui('report-switch').hidden = false;
@@ -229,7 +231,7 @@ function displayReport(report, discardNotes = false) {
     announce('Your current report and notes are still open. Choose whether to keep them or switch reports.');
     return false;
   }
-  pendingReport = null;
+  pendingReport = null; pendingProperty = null;
   ui('report-switch').hidden = true;
   currentReport = report;
   ui('sales-year').value = String(report.sales_year);
@@ -243,15 +245,22 @@ function displayReport(report, discardNotes = false) {
   if (!sameReport) {
     ui('editor-result').replaceChildren(); ui('packet-result').replaceChildren();
     ui('packet-notes').value = ''; ui('packet-notes-text').value = ''; showNotesSelection();
+    if (ui('notes-frame')) { ui('notes-frame').removeAttribute('src'); ui('notes-frame').hidden = true; ui('packet-frame').removeAttribute('src'); ui('packet-frame').hidden = true; }
   }
   ui('search-results-panel').open = false;
   ui('report-address').focus({preventScroll:true});
   ui('workspace').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   updateChapter();
+  if (typeof window !== 'undefined' && window.redlineMap) window.redlineMap.openReport(report);
   return true;
 }
 
 function resolveReportSwitch(discard) {
+  if (pendingProperty) {
+    const key = pendingProperty; pendingProperty = null; ui('report-switch').hidden = true;
+    if (discard) { openMapProperty(key, true); return true; }
+    ui('report-address').focus({preventScroll:true}); announce('Kept your property, report and notes.'); return false;
+  }
   if (!pendingReport) return false;
   const report = pendingReport;
   pendingReport = null;
@@ -270,6 +279,29 @@ async function buildReport(match) {
   await work('Building a checked property report. This can take a moment…', async () => {
     const report = await request('/api/reports', {taxkey:match.taxkey, sales_year:Number(ui('sales-year').value)});
     if (displayReport(report)) announce('Report ready. Open it to inspect facts, history, comparisons and coverage.');
+  });
+}
+
+async function openMapProperty(taxkey, discardNotes = false) {
+  if (busy) return;
+  const notesOpen = ui('packet-notes').files.length || ui('packet-notes-text').value.trim() || ui('notes-frame').getAttribute('src');
+  if (currentReport && currentReport.subject_taxkey !== taxkey && notesOpen && !discardNotes) {
+    pendingReport = null; pendingProperty = taxkey;
+    ui('report-switch-target').textContent = 'Requested property: parcel '+taxkey+'. Save notes from the open editor or copy pasted text before switching.';
+    ui('report-switch').hidden = false; ui('keep-report').focus(); ui('report-switch').scrollIntoView({block:'nearest'});
+    announce('Your current property and notes are kept until you choose whether to switch.'); return;
+  }
+  await work('Reading the exact property and checked parcel geometry…', async () => {
+    window.redlineMap.reportTicket += 1;
+    const data = await request('/api/map/property',{taxkey});
+    if (currentReport && currentReport.subject_taxkey !== taxkey) {
+      currentReport = null; pendingReport = null; pendingProperty = null;
+      ui('workspace').hidden = true; ui('current-report-link').hidden = true;
+      ui('packet-notes').value = ''; ui('packet-notes-text').value = ''; showNotesSelection();
+      for (const id of ['notes-frame','packet-frame']) { ui(id).removeAttribute('src'); ui(id).hidden=true; }
+    }
+    window.redlineMap.showProperty(data);
+    announce('Property selected. Read its facts and history, then build a frozen evidence report for comparisons and notes.');
   });
 }
 
@@ -299,6 +331,10 @@ async function notesBytes(file) {
 if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes, displayReport, resolveReportSwitch, updateChapter};
 
 if (typeof document !== 'undefined') {
+  window.openMapProperty = openMapProperty;
+  ui('build-selected-report').addEventListener('click', () => { if (window.redlineMap && window.redlineMap.property) buildReport(window.redlineMap.property); });
+  ui('show-data-tools').addEventListener('click',()=> { ui('source-tools').open=true; ui('source-tools').scrollIntoView({block:'start'}); });
+
   ui('keep-report').addEventListener('click', () => { if (!busy) resolveReportSwitch(false); });
   ui('switch-report').addEventListener('click', () => { if (!busy) resolveReportSwitch(true); });
   window.addEventListener('scroll', () => {
@@ -345,7 +381,9 @@ if (typeof document !== 'undefined') {
         paragraph(details, `Parcel ${match.taxkey} · assessment year ${match.assessment_year || 'not recorded'}`, 'small');
         const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Build this report';
         button.setAttribute('aria-label', `Build report for ${match.address}, parcel ${match.taxkey}`);
-        button.addEventListener('click', () => buildReport(match));
+        button.addEventListener('click', () => openMapProperty(match.taxkey));
+        button.textContent = 'Select property';
+        button.setAttribute('aria-label', `Select property ${match.address}, parcel ${match.taxkey}`);
         item.append(details,button); list.append(item);
       }
       ui('search-results').append(list);
@@ -362,7 +400,8 @@ if (typeof document !== 'undefined') {
   ui('build-editor').addEventListener('click', () => work('Preparing the offline notes editor…', async () => {
     if (!currentReport) throw new Error('Build a report first.');
     const result = await request('/api/editors', {report:currentReport.report});
-    ui('editor-result').replaceChildren(); link(ui('editor-result'), 'Open notes editor', result.editor_url);
+    ui('editor-result').replaceChildren(); link(ui('editor-result'), 'Open notes editor in a tab', result.editor_url);
+    ui('notes-frame').src = result.editor_url; ui('notes-frame').hidden = false;
     announce('Notes editor ready. Download your JSON there, then select it here for a packet.');
   }));
 
@@ -380,6 +419,7 @@ if (typeof document !== 'undefined') {
       ui('packet-result').replaceChildren();
       link(ui('packet-result'), 'Open evidence summary', result.packet_url);
       link(ui('packet-result'), 'Download packet ZIP', result.zip_url);
+      ui('packet-frame').src = result.packet_url; ui('packet-frame').hidden = false;
       announce('Packet ready'+(result.notes_included ? ' with unverified supplied notes.' : ' without supplied notes.')+' Extract the ZIP before opening its links.');
     });
   });

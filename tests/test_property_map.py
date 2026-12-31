@@ -41,3 +41,10 @@ class PropertyMapTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             result=map_context(Path(directory),Path(directory))
         self.assertIsNone(result['history']);self.assertIsNone(result['lending']);self.assertEqual(len(result['limits']),2)
+    def test_source_envelope_candidates_are_reconciled_before_exact_filtering(self):
+        outside=self.feature();outside['properties']['OBJECTID']=2
+        outside['geometry']['coordinates']=[[[x+.01,y] for x,y in ring] for ring in outside['geometry']['coordinates']]
+        result=browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':2} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[self.feature(),outside]})
+        self.assertEqual((result['source_count'],result['count'],result['outside_view_count']),(2,1,1))
+        outside['properties']['OBJECTID']=1
+        with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':2} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[self.feature(),outside]})

@@ -50,7 +50,7 @@ class ServerTests(unittest.TestCase):
             self.assertTrue(handler.close_connection)
 
     def test_each_valid_action_uses_its_own_service_and_returns_created(self):
-        for route, name in (('/api/reports','create_report'),('/api/editors','create_editor'),
+        for route, name in (('/api/reports','create_report'),('/api/map/property','map_property'),('/api/editors','create_editor'),
                             ('/api/packets','create_packet'),('/api/refresh','refresh'),
                             ('/api/rates/refresh','refresh_rates'),('/api/context','prepare_context'),
                             ('/api/rates/historical','build_historical_rates')):
@@ -80,6 +80,18 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(handler.send_json.call_args.args[0], 400)
             self.assertEqual(handler.server.app.mock_calls, [])
 
+    def test_map_reads_validate_single_query_before_services(self):
+        for path,name,value in [('/api/map/layers','map_layers',None),
+                                ('/api/map/view?bbox=-87.963,43.045,-87.961,43.047','map_view',['-87.963','43.045','-87.961','43.047']),
+                                ('/api/map/report?report=app%2Freports%2Fone.json','map_report','app/reports/one.json')]:
+            handler=self.handler(path);getattr(handler.server.app,name).return_value={'ready':True};handler.do_GET()
+            if value is None:getattr(handler.server.app,name).assert_called_once_with()
+            else:getattr(handler.server.app,name).assert_called_once_with(value)
+            handler.send_json.assert_called_once_with(200,{'ready':True})
+        for path in ['/api/map/view','/api/map/view?bbox=a&bbox=b','/api/map/report?report=a&other=b']:
+            handler=self.handler(path);handler.do_GET();self.assertEqual(handler.send_json.call_args.args[0],400)
+            self.assertEqual(handler.server.app.mock_calls,[])
+
     def test_generated_file_requests_go_through_the_restricted_resolver(self):
         handler = self.handler('/files/app/%2e%2e/outside.json')
         handler.server.app.file_path.side_effect = ValueError('Invalid generated-file path')
@@ -89,6 +101,13 @@ class ServerTests(unittest.TestCase):
         handler = self.handler('/data/raw/private.csv'); handler.do_GET()
         self.assertEqual(handler.send_json.call_args.args[0], 404)
         self.assertEqual(handler.server.app.mock_calls, [])
+
+    def test_embedded_owned_html_keeps_same_origin_frame_policy(self):
+        for frameable,expected in ((False,'DENY'),(True,'SAMEORIGIN')):
+            handler=self.handler('/');handler.send_response=Mock();handler.send_header=Mock();handler.end_headers=Mock();handler.wfile=io.BytesIO()
+            AppHandler.send_bytes(handler,200,b'invented','text/html',frameable=frameable)
+            handler.send_header.assert_any_call('X-Frame-Options',expected)
+            self.assertEqual(handler.wfile.getvalue(),b'invented')
 
     def test_status_shows_automatic_mode_without_enabling_it_from_a_browser_request(self):
         handler = self.handler('/api/status')

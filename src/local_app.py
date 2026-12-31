@@ -156,7 +156,7 @@ class LocalApp:
     def map_report(self, relative):
         """Read the selected frozen comparison data for the adjacent evidence panel."""
         report, _ = read_report(self.checked_report(relative))
-        return {key:report[key] for key in ('taxkey','property','sales_period','comparison_homes','comparison_review','neighborhood_history')}
+        return {key:report[key] for key in ('taxkey','property','sales_period','comparison_homes','comparison_review','neighborhood_history','sources')}
 
     def create_report(self, payload):
         """Publish a new complete report pair while retaining every earlier app report."""

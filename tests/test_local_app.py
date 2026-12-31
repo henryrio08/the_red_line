@@ -47,6 +47,23 @@ class LocalAppTests(unittest.TestCase):
             self.assertIn('2026-12-28', result['retrieved_at_utc'])
             with self.assertRaises(ValueError): self.app.search('a')
 
+    def test_map_selection_projects_geometry_and_failed_location_keeps_facts_and_reports(self):
+        path=self.root/'properties.csv';write_csv(path,PROPERTY_FIELDS,[property_row()])
+        meta={'snapshot_id':'invented','resource_last_modified':'2026-12-01','retrieved_at_utc':'2026-12-28T00:00:00Z'}
+        before=self.report.read_bytes()
+        geometry={'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Polygon','coordinates':[]},'properties':{'OWNER':'never return'}}]}
+        with patch('local_app.load_snapshot',return_value=(path,meta)), patch('local_app.build_history',return_value={'cards':[]}), patch('local_app.download_parcel',return_value=(geometry,{'source':'invented'})):
+            result=self.app.map_property({'taxkey':SUBJECT})
+            self.assertEqual(result['taxkey'],SUBJECT);self.assertNotIn('OWNER',str(result))
+            self.assertEqual(result['geometry']['features'][0]['properties'],{'taxkey':SUBJECT})
+            for invalid in ({'taxkey':SUBJECT,'extra':1},{'taxkey':'bad'},{}):
+                with self.assertRaises(ValueError):self.app.map_property(invalid)
+        with patch('local_app.load_snapshot',return_value=(path,meta)), patch('local_app.build_history',return_value={'cards':[]}), patch('local_app.download_parcel',side_effect=OSError('invented outage')):
+            result=self.app.map_property({'taxkey':SUBJECT})
+            self.assertIsNone(result['geometry']);self.assertIn('outage',result['geometry_error']);self.assertEqual(result['property']['TAXKEY'],SUBJECT)
+        frozen=self.app.map_report(self.relative)
+        self.assertEqual(frozen['taxkey'],SUBJECT);self.assertEqual(self.report.read_bytes(),before)
+
     def test_new_reports_keep_old_pairs_and_failed_builds_leave_no_partial_report(self):
         before = self.report.read_bytes()
         def build(key, snapshots, staged, history, sales_year):

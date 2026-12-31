@@ -254,3 +254,56 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
   .rates-table { overflow:visible }
   body { background:white }
 }
+
+/* The main map and its adjacent, independently scrolling research panel. */
+.map-first { height:100dvh; overflow:hidden; }
+.map-first .masthead { max-width:none; height:92px; padding:16px 26px; }
+.map-first .brand { font-size:34px; }
+.map-first .brand span { margin-top:7px; }
+.map-nav { display:flex; align-items:center; gap:20px; }
+.map-nav a { min-height:44px; display:inline-flex; align-items:center; font-size:14px; }
+.map-workspace { max-width:none; padding:0; display:grid; grid-template-columns:minmax(0,1fr) 460px; height:calc(100dvh - 92px); }
+.map-stage { position:relative; min-width:0; padding:20px; display:flex; flex-direction:column; border:0; }
+.map-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:14px; }
+.map-heading .eyebrow { margin-bottom:5px; }
+.map-heading h1 { font-size:32px; letter-spacing:-.8px; margin:0; }
+.map-heading h1 br { display:none; }
+.map-heading h1 em { margin-left:6px; }
+.map-layers { display:flex; flex-wrap:wrap; gap:8px 24px; margin-bottom:12px; }
+.map-layers label { display:flex; align-items:center; gap:8px; min-height:44px; font-size:13px; }
+.map-layers input { width:18px; height:18px; min-height:0; }
+#property-map { flex:1; min-height:280px; width:100%; border:1px solid var(--line); background:#e6e7df; }
+#map-status { margin:9px 0 5px; font-size:13px; color:var(--muted); }
+.map-credit { font:10px/1.6 var(--mono); margin:0; color:var(--muted); }
+.map-legend { margin:4px 0 8px; font-size:12px; background:var(--white); padding:10px 12px; border-left:2px solid var(--red); }
+.map-side { min-width:0; overflow:auto; padding:20px 22px 40px; border-left:1px solid var(--ink); scroll-padding-top:18px; }
+.map-side .panel { padding:22px 0; }
+.map-side .search-sheet { margin:18px 0; padding:18px; box-shadow:3px 3px 0 #d9d5c9; }
+.map-side .search-row { flex-wrap:wrap; }
+.map-side .search-row .grow { flex-basis:100%; }
+.map-side .section-heading { margin-bottom:14px; }
+.map-side .section-heading h2 { font-size:26px; }
+.map-side .search-row>button { flex:1; }
+.map-side .workflow-grid { grid-template-columns:1fr; }
+.map-side .dataset-grid { grid-template-columns:1fr; }
+.map-side .dataset+.dataset { border-left:0; padding-left:0; }
+.map-side .saved-report { align-items:flex-start; flex-direction:column; gap:8px; }
+.map-side .actions { gap:8px 14px; }
+.property-fact-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; margin:18px 0; }
+.property-fact-grid div { border-top:1px solid var(--line); padding:12px 0; min-width:0; }
+.property-fact-grid dt { font-size:12px; color:var(--muted); }
+.property-fact-grid dd { margin:4px 0 0; font-weight:650; overflow-wrap:anywhere; }
+.map-history-card,.map-comparison { border-top:1px solid var(--line); padding:16px 0; }
+.map-history-card h3,.map-comparison h3 { font:500 22px/1.3 Georgia,serif; }
+.map-history-card p,.map-comparison p { font-size:14px; }
+.map-history-card ul { padding-left:20px; font-size:12px; }
+.map-side iframe { display:block; width:100%; height:650px; border:1px solid var(--line); margin-top:14px; background:var(--white); }
+.map-side #packet-frame { height:750px; }
+.leaflet-container { font-family:system-ui,sans-serif; }
+.leaflet-control-zoom a { width:44px!important; height:44px!important; line-height:44px!important; }
+.leaflet-tooltip { font:13px/1.5 system-ui,sans-serif; }
+@media(min-width:1500px) { .map-workspace { grid-template-columns:minmax(0,1fr) 520px; } }
+@media(max-width:900px) { .map-first { height:auto; overflow:auto; } .map-first .masthead { height:auto; padding:16px 18px; gap:15px; flex-wrap:wrap; } .map-nav { gap:12px; flex-wrap:wrap; } .map-workspace { height:auto; grid-template-columns:1fr; } .map-stage { height:70dvh; min-height:520px; padding:16px 18px; } .map-heading h1 { font-size:25px; } .map-heading h1 em { display:block; margin:3px 0 0; } .map-heading { align-items:flex-start; } .map-heading button { font-size:12px; } .map-side { overflow:visible; border-left:0; border-top:1px solid var(--ink); padding:20px 18px 35px; } }
+@media(max-width:390px) { .map-layers { gap:0 12px; } .map-layers label { font-size:12px; } .map-nav { gap:6px 12px; } }
+
+.map-stage { overflow:auto; }

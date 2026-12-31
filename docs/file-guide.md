@@ -865,3 +865,18 @@ The lending-map checkpoint `91d72fc` passed both Windows/Linux jobs in [GitHub r
 `templates/vendor/` keeps the already-used Leaflet 1.9.4 JavaScript, CSS and BSD license locally. The assets came from the same pinned npm distribution used by the prior map, with verified HTTPS via the project's certificate bundle. No map tile provider, account or key is introduced.
 
 `tests/test_property_map.py` uses invented shapes to check coordinate bounds, dense-view limits, complete response checks, duplicate rejection, owner-field projection, unchanged inputs and missing context states. A separate live test loaded eight shapes in a small Milwaukee window. This is browsing geometry, not a claim of complete current sales or a replacement for frozen report sources.
+
+
+## Making the map the main workspace
+
+`templates/app.html` puts the interactive parcel map first and keeps a separately scrolling property/evidence panel next to it. Address search remains the keyboard-friendly route to exact parcel selection. The panel preserves the earlier report, context preparation, notes, packet, saved-library and source/update controls. Notes and printable summaries now also open in named same-origin frames alongside the map, with their standalone links retained. On phones the map comes first and the panel follows vertically.
+
+`templates/app.css` gives the workspace the existing paper, ink and crimson field-guide identity. Desktop map and evidence columns fill the window independently; narrow layouts stack without squeezing the writing tools. It adds readable property facts, historical cards, comparison summaries and larger map controls.
+
+`templates/property_map.js` owns browsing geometry and optional context layers. Parcel outlines can be selected by click or keyboard. Exact selection reads checked city facts and sourced historical cards. Opening a saved report shows its frozen facts and comparisons; locating a comparison changes only the map highlight. Request counters prevent older browsing/report responses from replacing newer choices. Historical grades and lending outcomes use distinct scales; low-count lending rates remain undisplayed. No street basemap is requested.
+
+`templates/app.js` connects search results and map clicks to that same selection path. Evidence is built only after exact selection. An open notes editor, selected notes file or pasted notes activates the existing keep/switch choice before changing reports/properties. Cancelling preserves the current workspace. Confirming closes the editor only after the next property loads successfully. Saved files and frozen reports remain intact.
+
+The live city test found that ArcGIS can return envelope candidates outside the exact requested geographic window. `src/property_map.py` now validates and reconciles the entire response before filtering exact intersections locally, retaining source/visible/outside counts. This is explicit spatial filtering rather than an incomplete download. The initial real view returned 93 candidates, including 18 outside the exact window.
+
+`tests/test_property_map.py` checks that reconciliation and duplicate rejection even for outside candidates. `tests/test_local_app.py` checks owner-free geometry projection, failed-location facts and frozen report preservation. `tests/test_serve.py` covers map routes, ambiguous query rejection and same-origin frame headers. `tests/check_app_workflow.cjs` adds open-editor preservation/clearing checks. The CI workflow checks the new browser script's syntax. All 229 local tests pass at this checkpoint; complete live interaction and responsive checks are still in progress.

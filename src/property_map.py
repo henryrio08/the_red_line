@@ -45,19 +45,23 @@ def browse_parcels(values, fetch=request_json):
     source = fetch(url)
     features = collection_features(source)
     if len(features) != count: raise ValueError('Parcel shapes changed during loading; try this view again')
-    clean, seen = [], set()
+    clean, seen, outside = [], set(), 0
     for feature in features:
         p = feature.get('properties') or {}
         key = normalize_taxkey(p.get('TAXKEY'))
         identity = p.get('OBJECTID')
         if type(identity) is not int or identity in seen: raise ValueError('Invalid or repeated parcel shape identifier')
         polygon = polygon_geometry(feature.get('geometry'))
-        if not polygon.intersects(box(*bounds)):
-            raise ValueError('The parcel source returned a shape outside the requested view')
         seen.add(identity)
+        # ArcGIS can return envelope candidates outside the exact WGS84 window.
+        # Validate the complete response first, then disclose our exact filtering.
+        if not polygon.intersects(box(*bounds)):
+            outside += 1
+            continue
         clean.append({'type':'Feature','geometry':feature['geometry'],
                       'properties':{'taxkey':key,'object_id':identity,'source_geometry_date':p.get('GIS_DATETIME')}})
     return {'state':'ready','collection':{'type':'FeatureCollection','features':clean},'count':len(clean),
+            'source_count':count,'outside_view_count':outside,
             'source_url':PARCEL_LAYER,'checked_at_utc':datetime.now(timezone.utc).isoformat(),
             'message':f'{len(clean):,} parcel shapes in this view. Select an outline to read its property record.'}
 
