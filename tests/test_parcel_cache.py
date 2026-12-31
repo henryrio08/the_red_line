@@ -169,3 +169,17 @@ class ParcelCacheTests(unittest.TestCase):
         with patch.object(Path,'unlink',side_effect=PermissionError('invented locked file')):
             with self.assertRaises(PermissionError):self.cache._save('a'*64,BOUNDS,saved)
         self.assertEqual(set(self.root.glob('*.json')),before)
+
+    def test_forced_recent_view_keeps_progress_and_failure_visible_until_recovery(self):
+        self.fill()
+        response=self.cache.view(BOUNDS,refresh=True)
+        self.assertEqual(response['state'],'cached');self.assertTrue(response['refreshing'])
+        self.assertTrue(self.cache.view(BOUNDS)['refreshing']);self.assertEqual(len(self.jobs),1)
+        self.cache.fetch=lambda url: (_ for _ in ()).throw(TimeoutError('invented forced refresh outage'))
+        self.jobs.pop()()
+        failed=self.cache.view(BOUNDS)
+        self.assertEqual(failed['state'],'cached');self.assertFalse(failed['refreshing'])
+        self.assertEqual(failed['retry_in_seconds'],30);self.assertEqual(failed['count'],1)
+        self.now+=30;self.cache.fetch=self.fetch
+        self.assertTrue(self.cache.view(BOUNDS)['refreshing']);self.jobs.pop()()
+        self.assertEqual(self.cache.view(BOUNDS)['state'],'ready');self.assertIsNone(self.cache.failed_key)

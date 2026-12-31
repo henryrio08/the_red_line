@@ -942,3 +942,8 @@ A real city check returned progress in 0.0053 seconds and eight validated outlin
 `docs/parcel-map-reliability.md` collects user-visible behavior, limits, implementation flow and a Windows TEST ONLY preview procedure. README, app/resume guides, release status, the complete breakdown and function inventory explain the new layer without calling it report evidence. The code checkpoint `85032e3` passed all 244 tests on both Windows/Linux in [GitHub run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522).
 
 The isolated preview also disables publisher/context acquisition controls and prepared real context layers. Its invented browsing source and temporary evidence stay separate even if those controls are clicked during a manual check.
+
+
+## Distinguishing a forced refresh from a recent cache hit
+
+A review found that an explicit refresh of a still-recent saved view could return old data as ready on its next poll, hiding the pending/failed check. `src/parcel_cache.py` now tracks the failed view key and excludes an active/failed same-view check from that shortcut. Other recent views can still load immediately. `tests/test_parcel_cache.py` checks progress, failure/cooldown and recovery for this exact case. The full suite now passes 245 local tests across 33 modules; the previously observed Windows/Linux checkpoint had 244 before this additional case.

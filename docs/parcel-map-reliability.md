@@ -75,7 +75,7 @@ Choose Retry. Saved geometry should remain while the replacement check runs, the
 
 ## Verified at this checkpoint
 
-All 244 local tests pass across 33 modules. The first background-map checkpoint passed Windows/Linux in [GitHub run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). Tests cover cache identity/expiry, concurrent clients, cooldowns, malformed/partial responses, failed writes/pruning, source bounds, cancelled/late browser reads, deadlines and bounded polling.
+All 245 local tests pass across 33 modules. The first background-map checkpoint passed Windows/Linux in [GitHub run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). Tests cover cache identity/expiry, concurrent clients, cooldowns, malformed/partial responses, failed writes/pruning, source bounds, cancelled/late browser reads, deadlines and bounded polling.
 
 The isolated Mac browser kept one outline and an unsaved invented note through timeout, retry, recovery and empty results. The editor URL stayed the same. Map dimensions remained 778 × 324 pixels through status/retry changes. At 390 and 320 pixels, document width stayed contained and retry remained reachable.
 

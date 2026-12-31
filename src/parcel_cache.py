@@ -112,6 +112,7 @@ class ParcelViewCache:
         self.retry_at = 0
         self.failures = 0
         self.error = None
+        self.failed_key = None
         self.storage_note = None
 
     def _read(self, key, bounds):
@@ -182,6 +183,7 @@ class ParcelViewCache:
                     while len(self.memory) > MAX_VIEWS: self.memory.popitem(last=False)
                     self.outcomes.pop(key, None)
                     self.error, self.failures, self.retry_at, self.storage_note = None, 0, 0, note
+                    self.failed_key = None
             else:
                 # Empty source responses must not erase an earlier checked nonempty view.
                 with self.lock:
@@ -192,6 +194,7 @@ class ParcelViewCache:
                 self.failures = min(self.failures+1, 3)
                 self.retry_at = self.clock()+min(30 * 2**(self.failures-1), 120)
                 self.error = str(error)
+                self.failed_key = key
         finally:
             with self.lock: self.active = None
 
@@ -215,7 +218,8 @@ class ParcelViewCache:
                            (f'Keeping {saved["count"]} saved outlines checked {stamp}; they may be outdated. ' if saved else '')+
                            'This does not establish that no properties exist here. Try another view or retry shortly.')
                 return self._reply(saved, 'cached' if saved else 'empty', message, retry_in_seconds=math.ceil(outcome[1]-now))
-            if saved and now-datetime.fromisoformat(stamp).timestamp() < FRESH_SECONDS and not refresh:
+            if (saved and now-datetime.fromisoformat(stamp).timestamp() < FRESH_SECONDS and not refresh
+                    and self.active != key and self.failed_key != key):
                 return self._reply(saved, 'ready', f'{saved["count"]} saved parcel outlines · checked {stamp}.', cache_status='recent')
             if now < self.retry_at:
                 delay = math.ceil(self.retry_at-now)

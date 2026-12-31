@@ -19,7 +19,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 244 local tests across 33 modules; background-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 245 local tests across 33 modules; background-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -188,6 +188,6 @@ The recovery-code checkpoint `97ed911` passed all 230 tests on both Windows and 
 
 Browsing HTTPS has a six-second socket timeout and bounded reads; truncated transfers become recoverable failures. This is not a six-second total-transfer guarantee. Failures share 30/60/120-second cooldowns. Browser reads have an eight-second deadline, cancel on map movement and poll progress at most twenty waits. A force-refresh appears on the first retry only. The fixed canvas/overlay retry controls keep the viewport stable as progress changes; retained outlines from another window are explicitly dated and labeled incomplete.
 
-All 244 local tests pass across 33 modules. The background-map code `85032e3` passed both Windows/Linux jobs in [run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). An isolated browser fixture retained a saved outline and an unsaved invented note across timeout, cooldown retry, recovery and empty responses, with the same editor URL and 778 × 324 map dimensions. Phone checks at 390/320 pixels stayed within document width. This fixture used no public calls or real evidence.
+All 245 local tests pass across 33 modules. The background-map code `85032e3` passed both Windows/Linux jobs in [run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). An isolated browser fixture retained a saved outline and an unsaved invented note across timeout, cooldown retry, recovery and empty responses, with the same editor URL and 778 × 324 map dimensions. Phone checks at 390/320 pixels stayed within document width. This fixture used no public calls or real evidence.
 
 The separate real API returned initial progress in 0.0053 seconds, then eight checked city outlines on the next poll. After a real server restart, the same eight outlines and original check timestamp loaded from disk in 0.012 seconds. These are observed timings, not a service-level guarantee. New/expired views remain source-dependent. [The reliability guide](parcel-map-reliability.md) records exact policy and repeat instructions.
