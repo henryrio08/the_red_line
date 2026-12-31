@@ -36,6 +36,7 @@ class PropertyMap {
     L.control.scale({position:'bottomleft'}).addTo(this.map);
     this.map.on('moveend',()=> { clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),700); });
     document.getElementById('map-home').addEventListener('click',()=>this.map.setView([43.06,-87.97],11));
+    document.getElementById('map-retry').addEventListener('click',()=>this.loadView());
     document.getElementById('map-selected').addEventListener('click',()=> {
       if (this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
       else this.status('The selected property has no checked browsing-map location. Its recorded facts remain available.');
@@ -51,6 +52,7 @@ class PropertyMap {
   async loadView() {
     if (!this.map) return;
     const ticket = ++this.viewTicket;
+    document.getElementById('map-retry').hidden=true;
     if (this.map.getZoom() < 16) { this.parcels.clearLayers(); this.status('Zoom in to a few blocks for parcel outlines, or search an address.'); return; }
     const b = this.map.getBounds();
     const bounds = [b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
@@ -63,7 +65,10 @@ class PropertyMap {
       if (ticket !== this.viewTicket) return;
       this.parcels.clearLayers(); this.parcels.addData(result.collection); this.selected.bringToFront();
       this.status(result.message);
-    } catch (error) { if (ticket === this.viewTicket) { this.parcels.clearLayers(); this.status('Parcel outlines could not load: '+error.message+' Address search still works.'); } }
+    } catch (error) { if (ticket === this.viewTicket) {
+      document.getElementById('map-retry').hidden=false;
+      this.status('New parcel outlines could not load: '+error.message+' Previously loaded shapes remain at their recorded locations; this view may be incomplete. Retry here or use address search.');
+    } }
   }
   toggle(kind) {
     const box = document.getElementById('layer-'+kind), data = this.context && this.context[kind];

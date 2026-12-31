@@ -64,7 +64,8 @@ def browse_parcels(values, fetch=request_json):
     return {'state':'ready','collection':{'type':'FeatureCollection','features':clean},'count':len(clean),
             'source_count':count,'outside_view_count':outside,
             'source_url':PARCEL_LAYER,'checked_at_utc':datetime.now(timezone.utc).isoformat(),
-            'message':f'{len(clean):,} parcel shapes in this view. Select an outline to read its property record.'}
+            'message':(f'{len(clean):,} parcel shapes in this view. Select an outline to read its property record.' if clean else
+                       'No matching parcel shapes were returned for this view. This does not establish that no properties exist here. Try another view or address search.')}
 
 
 def map_context(history_dir, processed_dir):

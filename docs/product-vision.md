@@ -1,6 +1,6 @@
 # The Red Line: purpose and product direction
 
-Updated December 29, 2026.
+Updated December 31, 2026.
 
 Help Milwaukee residents and community advocates examine housing valuations, understand historical discrimination, and assemble evidence for informed review. The lending map is the foundation; the product's purpose is to make questionable assumptions visible and usable, rather than simply display disparities.
 

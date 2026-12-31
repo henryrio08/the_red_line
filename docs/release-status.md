@@ -1,6 +1,6 @@
 # Release status and remaining work
 
-Updated December 29, 2026.
+Updated December 31, 2026.
 
 The interactive parcel map is now the main app, with property/evidence tools alongside it on desktop and below it on phones. The local property-evidence workflow is implemented: address search, exact parcel selection, separate annual sales, sourced historical coverage, transparent physical comparisons, map preparation, recorded-fact review, notes, frozen evidence packets, immutable updates and national-rate context. The HMDA lending map remains reproducible separately. The [local app guide](local-app.md) is the quickest route to using the software, and the [learning guide](learning-guide.md) explains the code.
 
@@ -172,4 +172,9 @@ A live ArcGIS response included 93 envelope candidates, 18 outside the exact geo
 
 All 230 local tests pass. New coverage includes bounds/count/projection checks, invalid properties, stale view/report/comparison responses, safe citation schemes, correct zero facts, exact property failure preservation, map routes and same-origin frame headers. A confirmed failed property request preserves the old report, editor and pasted notes; a successful one clears temporary inputs only after the new record loads. Six frozen report pairs verify, the three original recorded hashes still match, and imported price history remains three sources, 900 groups/observations and zero unresolved groups. The Python inventory reconciles 146 top-level functions and 44 methods; documentation links/fences were checked.
 
-The first map checkpoint `dcdb79a` passed Windows/Linux CI in [run 52918876507](https://github.com/henryrio08/the_red_line/actions/runs/52918876507). Later map-polish checks are recorded after their runs complete. Remaining product work includes timely unattended sale acquisition under a verified source contract, current neighborhood mortgage quotes, broader reviewed history, practical user/research review, and public hosting. This checkpoint completes the main-map workspace rather than those external source/research dependencies.
+The first map checkpoint `dcdb79a` passed Windows/Linux CI in [run 52918876507](https://github.com/henryrio08/the_red_line/actions/runs/52918876507). The final code checkpoint `1f841a1` also passed both Windows/Linux jobs with all 230 tests in [run 52920116661](https://github.com/henryrio08/the_red_line/actions/runs/52920116661). Remaining product work includes timely unattended sale acquisition under a verified source contract, current neighborhood mortgage quotes, broader reviewed history, practical user/research review, and public hosting. This checkpoint completes the main-map workspace rather than those external source/research dependencies.
+
+
+The final API check also verified 114 archival areas, 302 lending tracts, omitted analytical rates, local asset responses and same-origin generated HTML headers. Two later public parcel requests timed out. A map-side retry control and an explicit incomplete-view message now retain previous browsing shapes without closing reports/editors. The delayed-response driver checks this failure behavior. Fresh nearby outlines still depend on the city's service; an outage is not represented as zero parcels or complete coverage.
+
+A later fresh browser request returned an empty checked intersection result rather than timing out. That result is not treated as proof that no properties exist in the area. The empty-view message directs the user to another view/address search. This live pass did not verify the new timeout button in a real outage; its retention/retry behavior is checked by the simulated browser driver.

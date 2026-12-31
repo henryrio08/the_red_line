@@ -31,6 +31,8 @@ class PropertyMapTests(unittest.TestCase):
         def fetch(url):calls.append(url);return {'count':501}
         result=browse_parcels([-87.963,43.045,-87.961,43.047],fetch)
         self.assertEqual(result['state'],'zoom');self.assertEqual(len(calls),1)
+        empty=browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':0} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[]})
+        self.assertEqual(empty['count'],0);self.assertIn('does not establish',empty['message'])
     def test_partial_duplicate_and_mismatched_source_shapes_fail(self):
         for features,count in [([],1),([self.feature(),self.feature()],2),([self.feature()],2)]:
             def fetch(url):return {'count':count} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':features}

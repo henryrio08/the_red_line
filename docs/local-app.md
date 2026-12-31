@@ -1,6 +1,6 @@
 # Run the local property-evidence app
 
-Updated December 29, 2026. The local app opens on an interactive parcel map with an adjacent property/evidence panel. It connects address search, frozen property/history/comparison reports, map preparation, embedded notes editors and summaries, evidence ZIPs, source changes and mortgage context. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
+Updated December 31, 2026. The local app opens on an interactive parcel map with an adjacent property/evidence panel. It connects address search, frozen property/history/comparison reports, map preparation, embedded notes editors and summaries, evidence ZIPs, source changes and mortgage context. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
 
 ## Windows start
 
@@ -43,7 +43,7 @@ New property reports and evidence summaries now use the same field-guide design,
 
 ## Map browsing and context layers
 
-The main map uses locally included Leaflet 1.9.4 assets; no account, key, tile provider or street basemap is configured. Live parcel requests go only to the pinned Milwaukee city service. At close zoom the server first checks the source count, then validates a complete response of at most 500 shapes. Wide/dense views ask you to zoom. ArcGIS envelope candidates outside the exact geographic window are checked and explicitly filtered; the response retains source, displayed and outside counts. Nearby outlines are browsing data and are not saved as report evidence. Selecting an exact key uses the existing checked parcel-cache workflow. Missing geometry leaves recorded facts available.
+The main map uses locally included Leaflet 1.9.4 assets; no account, key, tile provider or street basemap is configured. Live parcel requests go only to the pinned Milwaukee city service. At close zoom the server first checks the source count, then validates a complete response of at most 500 shapes. Wide/dense views ask you to zoom. ArcGIS envelope candidates outside the exact geographic window are checked and explicitly filtered; the response retains source, displayed and outside counts. If a public request times out, previously loaded shapes stay at their recorded locations and the status labels the new view potentially incomplete. Use **Retry parcel outlines** without reloading your report or editor. Nearby outlines are browsing data and are not saved as report evidence. Selecting an exact key uses the existing checked parcel-cache workflow. Missing geometry leaves recorded facts available.
 
 The optional 1937 layer uses the checked local Mapping Inequality archive, with attribution/license shown. The 2024 outcome layer uses checked local Census/HMDA outputs and display rates only; gray low-count and white no-decision areas are distinct. These overlays do not assign a historical grade or lending rate to a selected property. Prepare historical context through a report; prepare lending outputs with the separate pipeline. Missing/invalid context is labeled instead of fetched or inferred silently. Frozen report facts remain distinct from current browsing geometry.
 

@@ -7,7 +7,7 @@ class Element {
   append(...nodes){this.children.push(...nodes);}
   replaceChildren(...nodes){this.children=[...nodes];}
 }
-const elements=new Map([['map-status',new Element()]]);
+const elements=new Map([['map-status',new Element()],['map-retry',new Element()]]);
 global.document={createElement:()=>new Element(),getElementById:id=>elements.get(id)};
 const pending=[];
 global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}));
@@ -30,17 +30,20 @@ global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))
   pending[1].resolve({collection:'latest',message:'latest view'});await second;
   pending[0].resolve({collection:'stale',message:'stale view'});await first;
   assert.deepEqual(shapes,['latest']);assert.equal(elements.get('map-status').textContent,'latest view');
+  const failedView=panel.loadView();pending[2].reject(new Error('invented outage'));await failedView;
+  assert.deepEqual(shapes,['latest']);assert.equal(elements.get('map-retry').hidden,false);
+  assert.match(elements.get('map-status').textContent,/view may be incomplete/);
   const subject=panel.locateSubject('1111111111',panel.reportTicket);
   panel.reportTicket++;
-  pending[2].resolve({geometry:{features:[]}});await subject;
+  pending[3].resolve({geometry:{features:[]}});await subject;
   const locations=[];
   global.L={geoJSON:geometry=>({addTo(){locations.push(geometry);return this;},getLayers:()=>[],})};
   const comparison1=panel.locateComparison('2222222222'),comparison2=panel.locateComparison('3333333333');
-  pending[4].resolve({geometry:'latest comparison'});await comparison2;
-  pending[3].resolve({geometry:'old comparison'});await comparison1;
+  pending[5].resolve({geometry:'latest comparison'});await comparison2;
+  pending[4].resolve({geometry:'old comparison'});await comparison1;
   assert.deepEqual(locations,['latest comparison']);
   const comparison3=panel.locateComparison('4444444444');panel.reportTicket++;
-  pending[5].resolve({geometry:'wrong report'});await comparison3;
+  pending[6].resolve({geometry:'wrong report'});await comparison3;
   assert.deepEqual(locations,['latest comparison']);
   console.log('property map checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
