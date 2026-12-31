@@ -18,7 +18,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 220 local tests across 31 modules; earlier notes-editor checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 220 local tests across 31 modules; lending-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -157,3 +157,5 @@ Final checks resolved all 298 local documentation links across 27 Markdown files
 The map now uses the civic field-guide layout, with map/table jump links, a mobile map before the longer legend/methods, larger controls, a named scroll region and an explicit table display-status column. Search announces match/no-match counts. The original Folium map is mounted into its page slot after initialization and refitted to the same bounds; a reset restores the county view. Filtering remains usable when external map libraries fail. Street requests returned blocked images during the browser check, so this view uses audited tract geometry without a street basemap.
 
 All 220 local tests pass, including new map-control regression checks and inclusive color-bin cases. Real rendering retains 302 polygons, 174 displayed rates, 121 low-count areas and seven areas without eligible decisions. County totals remain 7,783 decisions/712 denials/9.15%, with 7,782 mapped and one unlocated decision. Browser checks covered the desktop layout, search/no-match/clear, county reset and 390-pixel containment with 302 rendered paths. Generated maps stay ignored. The lending data remains retrospective and descriptive; live data, broader archival research, user review and public deployment remain separate work.
+
+The lending-map checkpoint `91d72fc` passed all 220 tests and checks on Windows and Linux in [GitHub run 52897104263](https://github.com/henryrio08/the_red_line/actions/runs/52897104263). Source inventories and all 299 local documentation links across 27 Markdown files were checked. Subsequent changes save this observed result and correct the README/resume/learning descriptions of the now-removed street basemap.

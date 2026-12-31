@@ -248,7 +248,7 @@ Executable scripts have a `main`; shared helper modules do not. The `if __name__
 
 ## Where the web code lives
 
-Folium converts Python map instructions into HTML and JavaScript using Leaflet. The browser receives aggregate tract data, not application-level records. Map libraries and street tiles still need internet access.
+Folium converts Python map instructions into HTML and JavaScript using Leaflet. The browser receives aggregate tract data, not application-level records. Map libraries still need internet access.
 
 `templates/map_panel.html` contains HTML for the sidebar/table, CSS for appearance and responsive layout, and a small JavaScript search handler. HTML describes elements, CSS styles them, and JavaScript reacts to typing. Python's `string.Template` replaces dollar-sign placeholders with validated counts and generated markup. Preserve those placeholders when editing text.
 

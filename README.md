@@ -111,7 +111,7 @@ On macOS or Linux:
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Preparation must finish before summarization, and the join must finish before map generation. On macOS/Linux, open `reports/lending_map_2024.html` in a browser after building it. Internet access is needed for the first boundary download and for map libraries and street tiles. Cached boundaries are verified and reused; `--refresh` on the downloader obtains a new copy.
+Preparation must finish before summarization, and the join must finish before map generation. On macOS/Linux, open `reports/lending_map_2024.html` in a browser after building it. Internet access is needed for the first boundary download and for map libraries. Cached boundaries are verified and reused; `--refresh` on the downloader obtains a new copy.
 
 Use `--csv PATH` on exploration or preparation to select a different local filename. To change the display threshold, run summarization with `--min-decisions 30`, then rerun the join and map builder so their checksums and display fields remain consistent.
 

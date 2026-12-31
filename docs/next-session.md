@@ -40,7 +40,7 @@ git pull --ff-only
 Start-Process .\reports\lending_map_2024.html
 ```
 
-Keep the local raw file named `data/raw/hmda_2024_milwaukee.csv`. The data, virtual environment, and generated reports are excluded from Git, so each computer needs its own copies. Requirements now include Folium for the map and certifi for verified HTTPS downloads. No API keys are needed for this stage. Internet access downloads the boundaries and loads map libraries and street tiles; the browser report is not fully offline.
+Keep the local raw file named `data/raw/hmda_2024_milwaukee.csv`. The data, virtual environment, and generated reports are excluded from Git, so each computer needs its own copies. Requirements now include Folium for the map and certifi for verified HTTPS downloads. No API keys are needed for this stage. Internet access downloads the boundaries and loads map libraries; the browser report is not fully offline.
 
 Expected reference results:
 
