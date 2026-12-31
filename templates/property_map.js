@@ -93,7 +93,8 @@ class PropertyMap {
         this.parcels.clearLayers(); this.parcels.addData(result.collection); this.selected.bringToFront();
         this.outlineCheckedAt=result.checked_at_utc || null;
       } else if (result.state === 'zoom') this.parcels.clearLayers();
-      this.status(result.message+(result.storage_note ? ' '+result.storage_note : ''));
+      const retained=!result.collection && this.parcels.getLayers().length && this.outlineCheckedAt;
+      this.status(result.message+(retained ? ' Previously loaded outlines remain at their recorded locations, checked (UTC) '+this.outlineCheckedAt+'; coverage of this view may be incomplete.' : '')+(result.storage_note ? ' '+result.storage_note : ''));
       const retry=document.getElementById('map-retry');
       retry.hidden=result.refreshing || !['cached','empty','error'].includes(result.state);
       if (result.refreshing) {

@@ -11,6 +11,7 @@ import tempfile
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
+from http.client import HTTPException
 from pathlib import Path
 from threading import Lock, Thread
 from urllib.request import Request, urlopen
@@ -40,8 +41,11 @@ def view_key(bounds):
 def request_parcel_json(url):
     """Bound public browsing reads and socket waits without changing evidence downloads."""
     request = Request(url, headers={'User-Agent':'TheRedLine/0.1 educational research', 'Accept':'application/json'})
-    with urlopen(request, context=ssl.create_default_context(cafile=certifi.where()), timeout=6) as response:
-        raw = response.read(MAX_BYTES + 1)
+    try:
+        with urlopen(request, context=ssl.create_default_context(cafile=certifi.where()), timeout=6) as response:
+            raw = response.read(MAX_BYTES + 1)
+    except HTTPException as error:
+        raise OSError('The city parcel connection ended before its response was complete') from error
     if len(raw) > MAX_BYTES:
         raise ValueError('This parcel view is too detailed; zoom closer')
     value = json.loads(raw)

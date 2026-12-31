@@ -931,3 +931,14 @@ The script keeps old outlines when the city returns no shapes and preserves the 
 `src/parcel_cache.py` now makes room before writing a new cache file: a locked old file cannot cause unbounded disk growth. Its reader also rejects unexpected collection/feature/geometry fields. `tests/test_parcel_cache.py` checks the locked-file case and these malformed inputs. The full local suite passes 244 tests across 33 modules at this checkpoint.
 
 `tests/preview_parcel_cache.py` is a separate manual browser fixture, labeled TEST ONLY. It serves invented report/parcel data from a temporary folder on port 8769 and uses a small state file to simulate delay, timeout, empty results and clock aging. It makes no city requests and touches no real evidence. The same real app, cache, editor and HTTP code run behind that fixture. It is intended to verify visible recovery and notes preservation in addition to isolated tests; close the test server when finished.
+
+
+## Saving the observed reliability checks
+
+The isolated browser retained one saved outline and an unsaved invented purpose through timeout, cooldown, successful recovery and empty results. The editor URL stayed unchanged, and the map stayed 778 × 324 pixels as progress/retry changed. Both 390/320-pixel document widths remained contained. The script now explicitly dates retained outlines when the current window has no saved result, so visible older geometry cannot be mistaken for a newly complete view. The preview state reader accepts a UTF-8 BOM for Windows PowerShell.
+
+A real city check returned progress in 0.0053 seconds and eight validated outlines on the next poll. Restarting the real server retained that exact checked timestamp and loaded the same eight outlines in 0.012 seconds. These timings describe this run only. The city remains a dependency for unvisited/expired views. `request_parcel_json` now converts an incomplete HTTP transfer into a recoverable source failure; its test covers a truncated response as well as size/socket limits.
+
+`docs/parcel-map-reliability.md` collects user-visible behavior, limits, implementation flow and a Windows TEST ONLY preview procedure. README, app/resume guides, release status, the complete breakdown and function inventory explain the new layer without calling it report evidence. The code checkpoint `85032e3` passed all 244 tests on both Windows/Linux in [GitHub run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522).
+
+The isolated preview also disables publisher/context acquisition controls and prepared real context layers. Its invented browsing source and temporary evidence stay separate even if those controls are clicked during a manual check.

@@ -24,7 +24,7 @@ from test_property_map import PropertyMapTests
 
 def preview(port, state_file):
     state_file.write_text(json.dumps({'mode':'ok','delay_seconds':2,'offset_seconds':0}))
-    def settings(): return json.loads(state_file.read_text())
+    def settings(): return json.loads(state_file.read_text(encoding='utf-8-sig'))
     def clock(): return time.time()+float(settings()['offset_seconds'])
     feature=PropertyMapTests().feature()
     def fetch(url):
@@ -45,6 +45,9 @@ def preview(port, state_file):
         destination=app.output/'reports'/'fixture';destination.mkdir(parents=True)
         for path in (report_path,report_path.with_suffix('.html')):shutil.copyfile(path,destination/path.name)
         app.parcel_views=ParcelViewCache(app.output/'parcel_views',fetch=fetch,clock=clock)
+        app.map_layers=lambda:{'history':None,'lending':None,'limits':['Context is disabled in the isolated test preview.']}
+        def disabled(*args,**kwargs):raise ValueError('Source acquisition is disabled in the isolated TEST ONLY preview')
+        app.refresh=disabled;app.refresh_rates=disabled;app.prepare_context=disabled
         def selected_property(payload):
             if payload != {'taxkey':SUBJECT}:raise ValueError('Only the invented test subject is available')
             return {'taxkey':SUBJECT,'address':'INVENTED TEST PROPERTY','property':report['property'],

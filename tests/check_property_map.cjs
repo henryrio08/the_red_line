@@ -32,7 +32,7 @@ global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))
   assert.equal(facts.children[6].children[1].textContent,'Not established (source: 0)');
   const shapes=[];
   panel.map={getZoom:()=>17,getBounds:()=>({getWest:()=>-87.963,getSouth:()=>43.045,getEast:()=>-87.961,getNorth:()=>43.047}),removeLayer(){},fitBounds(){}};
-  panel.parcels={clearLayers(){shapes.length=0;},addData(value){shapes.push(value);}};
+  panel.parcels={clearLayers(){shapes.length=0;},addData(value){shapes.push(value);},getLayers:()=>shapes};
   panel.selected={bringToFront(){},clearLayers(){},addData(){throw new Error('Stale subject must not render');}};
   const first=panel.loadView(),second=panel.loadView();
   pending[1].resolve({state:'ready',collection:collection('latest'),message:'latest view'});await second;
@@ -86,6 +86,8 @@ global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))
   // Empty source results keep visible shapes; polling stops after twenty waits.
   const empty=panel.loadView();pending[11].resolve({state:'empty',collection:null,message:'no matching shapes',refreshing:false});await empty;
   assert.deepEqual(shapes,[collection('retained')]);assert.equal(elements.get('map-retry').hidden,false);
+  assert.match(elements.get('map-status').textContent,/coverage of this view may be incomplete/);
+  assert.match(elements.get('map-status').textContent,/2026-12-31T00:00:00Z/);
   const capped=panel.readView([-87.963,43.045,-87.961,43.047],panel.viewTicket,20);
   pending[12].resolve({state:'loading',collection:null,refreshing:true,message:'still working'});await capped;
   assert.equal(timers.size,0);assert.equal(elements.get('map-retry').hidden,false);

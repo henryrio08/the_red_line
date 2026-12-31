@@ -147,6 +147,10 @@ class ParcelCacheTests(unittest.TestCase):
                 response.read.return_value=raw
                 with self.assertRaises(ValueError):request_parcel_json('https://example.org')
 
+            from http.client import IncompleteRead
+            response.read.side_effect=IncompleteRead(b'partial',10)
+            with self.assertRaisesRegex(OSError,'before its response was complete'):request_parcel_json('https://example.org')
+
     def test_pruning_only_removes_owned_cache_entries(self):
         result=self.fill(); saved=json.loads(next(self.root.glob('*.json')).read_bytes())['result']
         unrelated=self.root/'keep-me.json';unrelated.write_text('not a cache entry')
