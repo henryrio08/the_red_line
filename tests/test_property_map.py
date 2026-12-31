@@ -1,0 +1,43 @@
+"""Bounded owner-free map browsing and failure states with invented polygons."""
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+from urllib.parse import parse_qs,urlsplit
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+from property_map import browse_parcels,map_bounds,map_context
+
+class PropertyMapTests(unittest.TestCase):
+    def feature(self):
+        return {'type':'Feature','properties':{'TAXKEY':'0012345678','OBJECTID':1,'OWNER':'never expose'},
+                'geometry':{'type':'Polygon','coordinates':[[[-87.962,43.046],[-87.9615,43.046],[-87.9615,43.0465],[-87.962,43.0465],[-87.962,43.046]]]}}
+    def test_projection_and_queries_keep_only_public_map_fields(self):
+        feature=self.feature(); before=copy.deepcopy(feature); calls=[]
+        def fetch(url):
+            calls.append(parse_qs(urlsplit(url).query))
+            return {'count':1} if 'returnCountOnly' in calls[-1] else {'type':'FeatureCollection','features':[feature]}
+        result=browse_parcels([-87.963,43.045,-87.961,43.047],fetch)
+        self.assertEqual(result['count'],1); self.assertEqual(feature,before)
+        self.assertNotIn('OWNER',str(result));self.assertEqual(calls[1]['outFields'],['TAXKEY,OBJECTID,GIS_DATETIME'])
+        self.assertEqual(result['collection']['features'][0]['properties']['taxkey'],'0012345678')
+    def test_invalid_or_large_envelopes_do_not_fetch(self):
+        def forbidden(url):raise AssertionError('Unexpected query')
+        for bounds in ([True,43,-87.9,43.1],['nan',43,-87.9,43.1],[-90,43,-87.9,43.1],[1,2],[-87.9,43,-88,43.1]):
+            with self.assertRaises(ValueError):browse_parcels(bounds,forbidden)
+        self.assertEqual(browse_parcels([-88,43,-87.9,43.1],forbidden)['state'],'zoom')
+    def test_dense_views_do_not_download_or_truncate_shapes(self):
+        calls=[]
+        def fetch(url):calls.append(url);return {'count':501}
+        result=browse_parcels([-87.963,43.045,-87.961,43.047],fetch)
+        self.assertEqual(result['state'],'zoom');self.assertEqual(len(calls),1)
+    def test_partial_duplicate_and_mismatched_source_shapes_fail(self):
+        for features,count in [([],1),([self.feature(),self.feature()],2),([self.feature()],2)]:
+            def fetch(url):return {'count':count} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':features}
+            with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],fetch)
+        feature=self.feature();feature['properties']['TAXKEY']='untrusted'
+        with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':1} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[feature]})
+    def test_missing_context_is_labeled_without_downloads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result=map_context(Path(directory),Path(directory))
+        self.assertIsNone(result['history']);self.assertIsNone(result['lending']);self.assertEqual(len(result['limits']),2)

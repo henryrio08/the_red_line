@@ -20,6 +20,11 @@ from local_mortgage_rates import DEFAULT_LOCAL_RATES, build_local_rates, load_lo
 from mortgage_rates import DEFAULT_RATES, download_pmms, load_pmms
 from prepare_comparison_locations import prepare_locations
 from property_lookup import DEFAULT_REPORTS, build_report, search_properties
+from property_lookup import find_property
+from neighborhood_history import build_history
+from history_sources import download_parcel
+from property_map import browse_parcels, map_context
+from hmda import DEFAULT_OUTPUT_DIR
 from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
 from retr_history import load_history, history_records
 from snapshot_changes import compare_snapshots, save_changes
@@ -122,6 +127,36 @@ class LocalApp:
         properties, metadata = load_snapshot('mprop', self.snapshots)
         matches, count = search_properties(properties, query, limit=20)
         return {'matches': matches, 'total': count, 'retrieved_at_utc': metadata['retrieved_at_utc']}
+
+    def map_layers(self):
+        """Offer prepared context layers with explicit missing/invalid states."""
+        return map_context(self.history, DEFAULT_OUTPUT_DIR)
+
+    def map_view(self, bounds):
+        """Browse a bounded city parcel window; this does not build evidence."""
+        return browse_parcels(bounds)
+
+    def map_property(self, payload):
+        """Resolve one exact property and its checked geometry, without replacing reports."""
+        require(set(payload) == {'taxkey'}, 'Select one property parcel')
+        key = normalize_taxkey(payload['taxkey'])
+        path, metadata = load_snapshot('mprop', self.snapshots)
+        row = find_property(path, key)
+        geometry, geometry_source, geometry_error = None, None, None
+        try:
+            geometry, geometry_source = download_parcel(key, self.history)
+            geometry = {'type':'FeatureCollection','features':[
+                {'type':'Feature','geometry':f['geometry'],'properties':{'taxkey':key}} for f in geometry['features']]}
+        except (OSError, ValueError, KeyError) as error: geometry_error = str(error)
+        return {'taxkey':key,'address':site_address(row),'property':row,'snapshot_id':metadata['snapshot_id'],
+                'retrieved_at_utc':metadata['retrieved_at_utc'],'source_modified':metadata['resource_last_modified'],
+                'geometry':geometry,'geometry_source':geometry_source,'geometry_error':geometry_error,
+                'history':build_history(key,self.history)}
+
+    def map_report(self, relative):
+        """Read the selected frozen comparison data for the adjacent evidence panel."""
+        report, _ = read_report(self.checked_report(relative))
+        return {key:report[key] for key in ('taxkey','property','sales_period','comparison_homes','comparison_review','neighborhood_history')}
 
     def create_report(self, payload):
         """Publish a new complete report pair while retaining every earlier app report."""

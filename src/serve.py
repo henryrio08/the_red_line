@@ -34,14 +34,14 @@ class AppHandler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         return self.headers.get('Host') in {f'127.0.0.1:{port}', f'localhost:{port}'}
 
-    def send_bytes(self, status, raw, content_type, attachment=None):
+    def send_bytes(self, status, raw, content_type, attachment=None, frameable=False):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(raw)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
-        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('X-Frame-Options', 'SAMEORIGIN' if frameable else 'DENY')
         if attachment:
             self.send_header('Content-Disposition', f'attachment; filename="{attachment}"')
         self.end_headers()
@@ -64,6 +64,14 @@ class AppHandler(BaseHTTPRequestHandler):
                 self.send_json(200, {**data, 'automatic_updates':worker.status if worker else {'enabled':False}})
             elif route == '/api/reports':
                 self.send_json(200, self.server.app.library())
+            elif route == '/api/map/layers':
+                self.send_json(200, self.server.app.map_layers())
+            elif route in {'/api/map/view','/api/map/report'}:
+                query = parse_qs(parsed.query)
+                field = 'bbox' if route.endswith('/view') else 'report'
+                if set(query) != {field} or len(query[field]) != 1: raise ValueError('Use one map query')
+                action = self.server.app.map_view if field == 'bbox' else self.server.app.map_report
+                self.send_json(200, action(query[field][0].split(',') if field == 'bbox' else query[field][0]))
             elif route == '/api/transfers':
                 query = parse_qs(parsed.query, keep_blank_values=True)
                 if set(query) - {'q'} or ('q' in query and len(query['q']) != 1):
@@ -82,16 +90,17 @@ class AppHandler(BaseHTTPRequestHandler):
                 if set(query) != {'q'} or len(query['q']) != 1:
                     raise ValueError('Enter one address search')
                 self.send_json(200, self.server.app.search(query['q'][0]))
-            elif route in {'/', '/assets/app.js', '/assets/app.css'}:
-                name = {'/':'app.html', '/assets/app.js':'app.js', '/assets/app.css':'app.css'}[route]
+            elif route in {'/', '/assets/app.js', '/assets/app.css','/assets/property_map.js','/assets/leaflet.js','/assets/leaflet.css'}:
+                name = {'/':'app.html', '/assets/app.js':'app.js', '/assets/app.css':'app.css',
+                        '/assets/property_map.js':'property_map.js','/assets/leaflet.js':'vendor/leaflet.js','/assets/leaflet.css':'vendor/leaflet.css'}[route]
                 path = PROJECT_ROOT/'templates'/name
-                content_type = {'app.html':'text/html; charset=utf-8', 'app.js':'text/javascript; charset=utf-8',
-                                'app.css':'text/css; charset=utf-8'}[name]
+                content_type = 'text/html; charset=utf-8' if name.endswith('.html') else 'text/javascript; charset=utf-8' if name.endswith('.js') else 'text/css; charset=utf-8'
                 self.send_bytes(200, path.read_bytes(), content_type)
             elif route.startswith('/files/'):
                 path = self.server.app.file_path(unquote(route.removeprefix('/files/')))
                 content_type = mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
-                self.send_bytes(200, path.read_bytes(), content_type, path.name if path.suffix == '.zip' else None)
+                self.send_bytes(200, path.read_bytes(), content_type, path.name if path.suffix == '.zip' else None,
+                                frameable=path.suffix == '.html')
             else:
                 self.send_json(404, {'error':'Page not found.'})
         except FileNotFoundError:
@@ -122,6 +131,7 @@ class AppHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError('Send one JSON object')
             routes = {'/api/reports':self.server.app.create_report, '/api/editors':self.server.app.create_editor,
+                      '/api/map/property':self.server.app.map_property,
                       '/api/packets':self.server.app.create_packet, '/api/refresh':self.server.app.refresh,
                       '/api/rates/refresh':self.server.app.refresh_rates, '/api/context':self.server.app.prepare_context,
                       '/api/rates/historical':self.server.app.build_historical_rates}

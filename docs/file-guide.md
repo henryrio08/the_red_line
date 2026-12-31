@@ -854,3 +854,14 @@ The final editor checkpoint `e4a9cad` passed both Windows/Linux jobs in [GitHub 
 Final map documentation checks resolved 299 local links across 27 Markdown files and verified source inventories/fences. The old and new map metadata identify the same joined input hash. `docs/methods.md` now explains the current map presentation and its external-library requirement separately from later research.
 
 The lending-map checkpoint `91d72fc` passed both Windows/Linux jobs in [GitHub run 52897104263](https://github.com/henryrio08/the_red_line/actions/runs/52897104263). README, the resume guide and learning guide now say internet access loads map libraries, without claiming street tiles are part of the new view. This final documentation update saves the observed CI result and keeps startup descriptions consistent.
+
+
+## Property-map service groundwork
+
+`src/property_map.py` validates finite Milwaukee-area view envelopes, requires a city source count before fetching at most 500 shapes, rejects incomplete/duplicate responses and projects geometry to parcel identifiers and source geometry dates only. Wide/dense views ask the user to zoom instead of silently truncating. Context layers come only from checked local historical/lending files; analytical low-count lending rates are omitted.
+
+`src/local_app.py` connects bounded browsing, prepared layers, exact property selection and frozen report data to the existing service. Selecting a property reuses the checked MPROP record and exact parcel-cache workflow; an unavailable geometry source stays labeled. `src/serve.py` adds explicit map routes and owned static assets. Generated HTML can be embedded by the same local origin, while other responses retain frame denial; original report/export validation remains unchanged.
+
+`templates/vendor/` keeps the already-used Leaflet 1.9.4 JavaScript, CSS and BSD license locally. The assets came from the same pinned npm distribution used by the prior map, with verified HTTPS via the project's certificate bundle. No map tile provider, account or key is introduced.
+
+`tests/test_property_map.py` uses invented shapes to check coordinate bounds, dense-view limits, complete response checks, duplicate rejection, owner-field projection, unchanged inputs and missing context states. A separate live test loaded eight shapes in a small Milwaukee window. This is browsing geometry, not a claim of complete current sales or a replacement for frozen report sources.
