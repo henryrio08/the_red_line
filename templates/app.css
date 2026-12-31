@@ -349,3 +349,6 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
 }
 .map-canvas.has-preview #map-retry { right:auto; left:68px; }
 @media(max-width:900px) { .map-canvas.has-preview #map-retry { left:auto; right:12px; bottom:auto; top:218px; } }
+
+.parcel-browser>input { width:100%; }
+.parcel-actions button { min-height:44px; }

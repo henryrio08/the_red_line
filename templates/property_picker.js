@@ -12,6 +12,19 @@ function filterPropertyRows(rows, query) {
   return rows.filter(row=>tokens.every(token=>(row.label+' '+row.taxkey).toLocaleLowerCase('en-US').includes(token)));
 }
 
+function checkedPropertyLabels(data, keys) {
+  const wanted=new Set(keys), seen=new Set();
+  const fail=()=> {throw new Error('The local address-label response was incomplete or invalid.');};
+  if(!data || typeof data.snapshot_id!=='string' || !data.snapshot_id || !Array.isArray(data.properties) || data.properties.length!==wanted.size)fail();
+  for(const record of data.properties) {
+    if(!record || Object.keys(record).length!==5 || !['taxkey','address','assessment_year','record_state','record_count'].every(key=>Object.hasOwn(record,key)))fail();
+    if(!wanted.has(record.taxkey) || seen.has(record.taxkey) || typeof record.address!=='string' || !(record.assessment_year===null || typeof record.assessment_year==='string') || !Number.isInteger(record.record_count))fail();
+    if(!(record.record_state==='found' && record.record_count===1 || record.record_state==='missing' && record.record_count===0 || record.record_state==='ambiguous' && record.record_count>=2))fail();
+    seen.add(record.taxkey);
+  }
+  return data.properties;
+}
+
 class PropertyPicker {
   constructor(owner) {
     this.owner=owner; this.labels=new Map(); this.source=null;
@@ -58,22 +71,25 @@ class PropertyPicker {
     const ticket=++this.labelTicket;
     if (this.labelController)this.labelController.abort();
     const controller=new AbortController();this.labelController=controller;
-    const deadline=setTimeout(()=>controller.abort(),8000);
+    let timedOut=false;
+    const deadline=setTimeout(()=>{timedOut=true;controller.abort();},8000);
     document.getElementById('browse-source').textContent='Reading recorded addresses from the checked city snapshot…';
     document.getElementById('browse-retry').hidden=true;
     try {
       const response=await fetch('/api/map/labels?taxkeys='+encodeURIComponent(keys.join(',')),{signal:controller.signal,cache:'no-store'});
       const data=await response.json();if(!response.ok)throw new Error(data.error || 'Labels could not load');
       if(ticket!==this.labelTicket)return;
+      const records=checkedPropertyLabels(data,keys);
       if(this.source && this.source.snapshot_id!==data.snapshot_id)this.labels.clear();
       this.source={snapshot_id:data.snapshot_id,source_modified:data.source_modified,retrieved_at_utc:data.retrieved_at_utc};
-      for(const record of data.properties) {this.labels.delete(record.taxkey);this.labels.set(record.taxkey,record);}
+      for(const record of records) {this.labels.delete(record.taxkey);this.labels.set(record.taxkey,record);}
       while(this.labels.size>2000)this.labels.delete(this.labels.keys().next().value);
       this.decorateLayers();this.renderList();
       document.getElementById('browse-source').textContent='Address labels: city snapshot modified '+data.source_modified+' · retrieved (UTC) '+data.retrieved_at_utc+'. Labels and map outlines can have different dates.';
     } catch(error) {
       if(ticket!==this.labelTicket)return;
-      document.getElementById('browse-source').textContent='Address labels could not update. Parcel numbers remain usable; earlier labels keep their previously checked source. '+error.message;
+      const previous=this.source ? 'Earlier labels use the city snapshot modified '+this.source.source_modified+' · retrieved (UTC) '+this.source.retrieved_at_utc+'.' : 'No checked address labels are available; parcel numbers remain usable.';
+      document.getElementById('browse-source').textContent='Address labels could not update. '+previous+' '+(timedOut ? 'The local request took too long.' : error.message);
       document.getElementById('browse-retry').hidden=false;
     } finally {clearTimeout(deadline);if(this.labelController===controller)this.labelController=null;}
   }
@@ -148,9 +164,9 @@ class PropertyPicker {
     if(this.previewLayer)this.previewLayer.clearLayers();this.previewKey=null;
     document.getElementById('map-preview').hidden=true;document.querySelector('.map-canvas').classList.remove('has-preview');
     if(restoreFocus) {
-      const target=this.previewTrigger && this.previewTrigger.isConnected ? this.previewTrigger : document.getElementById('browse-filter');
-      target.focus({preventScroll:true});
+      const target=this.previewTrigger && this.previewTrigger.isConnected ? this.previewTrigger : document.getElementById('browse-summary');
+      target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
     }
   }
 }
-if(typeof module!=='undefined' && module.exports)module.exports={propertyLabel,filterPropertyRows,PropertyPicker};
+if(typeof module!=='undefined' && module.exports)module.exports={propertyLabel,filterPropertyRows,checkedPropertyLabels,PropertyPicker};

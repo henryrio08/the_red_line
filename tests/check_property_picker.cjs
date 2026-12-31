@@ -1,7 +1,7 @@
 /* Invented DOM/layers: browsing and preview never replace active evidence. */
 'use strict';
 const assert=require('node:assert/strict');
-const {PropertyPicker,propertyLabel,filterPropertyRows}=require('../templates/property_picker.js');
+const {PropertyPicker,propertyLabel,filterPropertyRows,checkedPropertyLabels}=require('../templates/property_picker.js');
 class Element {
   constructor(){this.children=[];this.events=new Map();this.attrs=new Map();this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.isConnected=true;this.classList={add(){},remove(){}};}
   set innerHTML(_){throw new Error('Labels must be text, never markup');}
@@ -44,7 +44,7 @@ const source=(properties,id='invented-1')=>({properties,snapshot_id:id,source_mo
  picker.clearPreview(true);assert.equal(document.activeElement,trigger);assert.equal(elements.get('map-preview').hidden,true);
  picker.labels.set(key,{...records[1],record_state:'ambiguous',address:''});picker.preview(key);
  assert.equal(elements.get('preview-select').disabled,true);elements.get('preview-select').events.get('click')();assert.equal(selected.length,1);
- picker.clearPreview();
+ picker.previewTrigger.isConnected=false;picker.clearPreview(true);assert.equal(document.activeElement,elements.get('browse-summary'));
  picker.highlight(records[0].taxkey);assert.equal(owner.parcelEntries.get(1).layer.style.weight,2);picker.highlight(null);assert.equal(owner.parcelEntries.get(1).layer.style.weight,1);
  // A delayed old label reply must not replace a newer source's labels.
  const old=picker.loadLabels([records[0].taxkey]),latest=picker.loadLabels([records[0].taxkey]);
@@ -53,7 +53,11 @@ const source=(properties,id='invented-1')=>({properties,snapshot_id:id,source_mo
  assert.equal(picker.labels.size,1);assert.equal(picker.labels.get(records[0].taxkey).address,'<b>INVENTED PLAIN TEXT</b>');
  assert.ok(owner.parcelEntries.get(1).label.textContent.includes('<b>INVENTED PLAIN TEXT</b>'));
  assert.ok(owner.parcelEntries.get(1).layer.getElement().attrs.get('aria-label').includes('INVENTED PLAIN TEXT'));
- const failed=picker.loadLabels([records[0].taxkey]);requests[3].reject(new Error('invented labels unavailable'));await failed;
- assert.equal(elements.get('browse-retry').hidden,false);assert.equal(picker.labels.size,1);assert.equal(owner.note,'invented unsaved note');assert.equal(timers.size,0);
+ const before=picker.labels.get(records[0].taxkey);
+ const malformed=picker.loadLabels([records[0].taxkey]);requests[3].resolve(source([],'bad-source'));await malformed;
+ assert.equal(picker.labels.get(records[0].taxkey),before);assert.equal(picker.source.snapshot_id,'invented-new');
+ for(const bad of [source([{...records[0],OWNER:'no'}]),source([{...records[0],record_count:2}]),source([{...records[0],taxkey:records[1].taxkey}])])assert.throws(()=>checkedPropertyLabels(bad,[records[0].taxkey]));
+ const failed=picker.loadLabels([records[0].taxkey]);requests[4].reject(new Error('invented labels unavailable'));await failed;
+ assert.equal(elements.get('browse-retry').hidden,false);assert.match(elements.get('browse-source').textContent,/2026-12-31T00:00:00Z/);assert.equal(picker.labels.size,1);assert.equal(owner.note,'invented unsaved note');assert.equal(timers.size,0);
  console.log('property picker checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

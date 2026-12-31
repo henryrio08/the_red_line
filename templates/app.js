@@ -373,7 +373,7 @@ if (typeof document !== 'undefined') {
       ui('search-results').replaceChildren();
       ui('search-results-panel').hidden = true;
       const result = await request('/api/search?q='+encodeURIComponent(query));
-      ui('search-results-heading').textContent = `${result.total.toLocaleString()} matches for “${query}” · showing ${result.matches.length}`;
+      ui('search-results-heading').textContent = `${result.total.toLocaleString()} ${result.total===1 ? 'match' : 'matches'} for “${query}” · showing ${result.matches.length}`;
       ui('search-results-panel').hidden = false;
       ui('search-results-panel').open = true;
       const list = document.createElement('ul'); list.className = 'match-list';
@@ -388,7 +388,7 @@ if (typeof document !== 'undefined') {
         item.append(details,button); list.append(item);
       }
       ui('search-results').append(list);
-      announce(result.total ? 'Choose the exact parcel from the results.' : 'No matching city parcels. Try a shorter address fragment.');
+      announce(result.total ? 'Choose the exact parcel from the results.' : 'No matching city parcels. Check all ten parcel digits, or try a shorter street address.');
     });
   });
 
