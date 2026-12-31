@@ -328,7 +328,7 @@ async function notesBytes(file) {
   return btoa(binary);
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes, displayReport, resolveReportSwitch, updateChapter};
+if (typeof module !== 'undefined' && module.exports) module.exports = {notesSource, notesBytes, displayReport, resolveReportSwitch, updateChapter, openMapProperty};
 
 if (typeof document !== 'undefined') {
   window.openMapProperty = openMapProperty;

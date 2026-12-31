@@ -47,7 +47,8 @@ def browse_parcels(values, fetch=request_json):
     if len(features) != count: raise ValueError('Parcel shapes changed during loading; try this view again')
     clean, seen, outside = [], set(), 0
     for feature in features:
-        p = feature.get('properties') or {}
+        p = feature.get('properties')
+        if not isinstance(p, dict): raise ValueError('Expected parcel shape properties')
         key = normalize_taxkey(p.get('TAXKEY'))
         identity = p.get('OBJECTID')
         if type(identity) is not int or identity in seen: raise ValueError('Invalid or repeated parcel shape identifier')

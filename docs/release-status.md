@@ -2,12 +2,13 @@
 
 Updated December 29, 2026.
 
-The local property-evidence workflow is implemented: address search, exact parcel selection, separate annual sales, sourced historical coverage, transparent physical comparisons, map preparation, recorded-fact review, notes, frozen evidence packets, immutable updates and national-rate context. The HMDA lending map remains reproducible separately. The [local app guide](local-app.md) is the quickest route to using the software, and the [learning guide](learning-guide.md) explains the code.
+The interactive parcel map is now the main app, with property/evidence tools alongside it on desktop and below it on phones. The local property-evidence workflow is implemented: address search, exact parcel selection, separate annual sales, sourced historical coverage, transparent physical comparisons, map preparation, recorded-fact review, notes, frozen evidence packets, immutable updates and national-rate context. The HMDA lending map remains reproducible separately. The [local app guide](local-app.md) is the quickest route to using the software, and the [learning guide](learning-guide.md) explains the code.
 
 ## Checked now
 
 | Capability | Evidence | Limit |
 | --- | --- | --- |
+| Main map workspace | Live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | City parcels need public service access; optional context needs checked local files; no street basemap. |
 | Notes validation and download | Shared Python/browser corpus, transfer failure/race checks, actual saved Chrome JSON through packet export | A native-picker selection has not completed through the available automation surfaces. UTF-8 decoder/repeated-import unit checks are not native-picker proof. |
 | Local address-to-packet workflow | Mac browser search, exact selection, 2025/2026 context, editor/packet generation and saved-report/map preparation | Each computer needs its own ignored source snapshots. Windows browser interaction is separate from Windows code tests. |
 | Source revisions | Verified immutable snapshots, full comparison audit and failed-acquisition preservation | API row changes are not authenticated transfer corrections or a real-time sales feed. |
@@ -18,7 +19,7 @@ The local property-evidence workflow is implemented: address search, exact parce
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 220 local tests across 31 modules; lending-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 230 local tests across 32 modules; first map-workspace checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -159,3 +160,16 @@ The map now uses the civic field-guide layout, with map/table jump links, a mobi
 All 220 local tests pass, including new map-control regression checks and inclusive color-bin cases. Real rendering retains 302 polygons, 174 displayed rates, 121 low-count areas and seven areas without eligible decisions. County totals remain 7,783 decisions/712 denials/9.15%, with 7,782 mapped and one unlocated decision. Browser checks covered the desktop layout, search/no-match/clear, county reset and 390-pixel containment with 302 rendered paths. Generated maps stay ignored. The lending data remains retrospective and descriptive; live data, broader archival research, user review and public deployment remain separate work.
 
 The lending-map checkpoint `91d72fc` passed all 220 tests and checks on Windows and Linux in [GitHub run 52897104263](https://github.com/henryrio08/the_red_line/actions/runs/52897104263). Source inventories and all 299 local documentation links across 27 Markdown files were checked. Subsequent changes save this observed result and correct the README/resume/learning descriptions of the now-removed street basemap.
+
+
+## Main interactive map workspace verification
+
+The main route now opens an interactive Milwaukee parcel map. Its side panel reads exact checked property facts/history, shows frozen report comparisons, locates a comparison in purple and returns to the red subject outline. History folds and evidence shortcuts reach comparisons, notes and packets. Newly generated editors and summaries open inside named same-origin frames with standalone links retained. Preparing an already open editor keeps its form. Editor notes require an explicit selected/pasted JSON copy before packet inclusion.
+
+Live Mac browser checks selected 4212 W HIGHLAND BL from the map, then built a 2024 report for 10376 W VILLA AV with six comparisons from 759 eligible parcels. A comparison location, embedded editor/summary, keyboard parcel selection, keep/cancel and successful confirmed change to 2040 W BOLIVAR AV all worked. Historical/lending legends retained distinct scales and low-count states. Desktop, 390-pixel and 320-pixel layouts were checked. At 320 pixels, the document stayed 320 pixels wide; the editor frame was 284 pixels and its content stayed within 282 pixels. Repeated Prepare retained the same editor URL. No new completed browser download or native-file-picker claim is made.
+
+A live ArcGIS response included 93 envelope candidates, 18 outside the exact geographic window. The browser rendered 75 intersections after full source-count/identity/shape checks. The API retains source/displayed/outside counts; wide/dense requests ask for closer zoom instead of truncating. Nearby shapes are browsing data. Frozen facts/comparisons remain separate from current exact-key browsing geometry. Main-map Leaflet 1.9.4 JavaScript/CSS/license are included locally; no tile provider is configured. Existing generated lending maps retain their separate external-library workflow.
+
+All 230 local tests pass. New coverage includes bounds/count/projection checks, invalid properties, stale view/report/comparison responses, safe citation schemes, correct zero facts, exact property failure preservation, map routes and same-origin frame headers. A confirmed failed property request preserves the old report, editor and pasted notes; a successful one clears temporary inputs only after the new record loads. Six frozen report pairs verify, the three original recorded hashes still match, and imported price history remains three sources, 900 groups/observations and zero unresolved groups. The Python inventory reconciles 146 top-level functions and 44 methods; documentation links/fences were checked.
+
+The first map checkpoint `dcdb79a` passed Windows/Linux CI in [run 52918876507](https://github.com/henryrio08/the_red_line/actions/runs/52918876507). Later map-polish checks are recorded after their runs complete. Remaining product work includes timely unattended sale acquisition under a verified source contract, current neighborhood mortgage quotes, broader reviewed history, practical user/research review, and public hosting. This checkpoint completes the main-map workspace rather than those external source/research dependencies.

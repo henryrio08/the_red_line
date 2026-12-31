@@ -1,7 +1,7 @@
 /* Report switching in a small invented DOM: no service, real notes or saved outputs. */
 const assert = require('node:assert/strict');
 // Import before installing document so the page's startup requests do not run.
-const {displayReport, resolveReportSwitch, updateChapter} = require('../templates/app.js');
+const {displayReport, resolveReportSwitch, updateChapter, openMapProperty} = require('../templates/app.js');
 
 class Element {
   constructor(id = '') {
@@ -159,4 +159,31 @@ assert.equal(navigation[0].getAttribute('aria-current'), null);
 assert.equal(navigation[2].getAttribute('aria-current'), null);
 assert.equal(document.activeElement, focused);
 
-process.stdout.write('report workflow checks passed\n');
+// A failed confirmed property request must not discard the old editor or notes.
+(async()=>{
+  navigation=[];
+  let selectedProperty=null;
+  window.redlineMap={reportTicket:0,openReport(){},showProperty(data){selectedProperty=data;}};
+  displayReport(first);
+  ui('notes-frame').setAttribute('src','/files/app/editors/invented/notes_editor.html');
+  ui('packet-notes-text').value=draft;
+  await openMapProperty(second.subject_taxkey);
+  assert.equal(ui('report-switch').hidden,false);
+  assert.equal(ui('report-address').textContent,first.address);
+  assert.equal(selectedProperty,null);
+  resolveReportSwitch(false);
+  global.fetch=async()=>({ok:false,json:async()=>({error:'invented source failure'})});
+  await openMapProperty(second.subject_taxkey,true);
+  assert.equal(ui('report-address').textContent,first.address);
+  assert.equal(ui('packet-notes-text').value,draft);
+  assert.ok(ui('notes-frame').getAttribute('src'));
+  assert.equal(selectedProperty,null);
+  assert.equal(ui('status').textContent,'invented source failure');
+  global.fetch=async()=>({ok:true,json:async()=>({taxkey:second.subject_taxkey})});
+  await openMapProperty(second.subject_taxkey,true);
+  assert.equal(selectedProperty.taxkey,second.subject_taxkey);
+  assert.equal(ui('workspace').hidden,true);
+  assert.equal(ui('notes-frame').getAttribute('src'),null);
+  assert.equal(ui('packet-notes-text').value,'');
+  process.stdout.write('report workflow checks passed\n');
+})().catch(error=>{console.error(error);process.exitCode=1;});

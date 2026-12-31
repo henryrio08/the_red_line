@@ -4,7 +4,7 @@ The lending map, property snapshots, address lookup, history cards, and physical
 
 ## Start with the local app
 
-**Map workspace checkpoint:** the interactive parcel map is now the main screen. Select an outline or use Find a home, then build evidence in the adjacent panel. History folds; shortcuts reach comparisons, notes and packet tools. Notes and summaries open beside the map, and an open editor activates the keep/switch choice. Optional historical/lending overlays preserve their separate meanings. Main-map libraries are local; live parcel browsing needs internet. See [the app guide](local-app.md#map-browsing-and-context-layers) and [release status](release-status.md).
+**Map workspace checkpoint:** 230 local tests pass; the first map checkpoint passed Windows/Linux CI. the interactive parcel map is now the main screen. Select an outline or use Find a home, then build evidence in the adjacent panel. History folds; shortcuts reach comparisons, notes and packet tools. Notes and summaries open beside the map, and an open editor activates the keep/switch choice. Optional historical/lending overlays preserve their separate meanings. Main-map libraries are local; live parcel browsing needs internet. See [the app guide](local-app.md#map-browsing-and-context-layers) and [release status](release-status.md).
 
 **Notes-editor checkpoint:** newly prepared editors now match the field-guide design, with a direct writing shortcut, grouped observation fields, Unicode-aware counts and clearer draft/download controls. Keep/replace choices return focus to the form. Generate a fresh editor to get the new embedded script; older editors remain intact. See [the editor guide](notes-editor.md#writing-in-the-editor).
 

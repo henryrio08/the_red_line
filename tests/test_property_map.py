@@ -37,6 +37,8 @@ class PropertyMapTests(unittest.TestCase):
             with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],fetch)
         feature=self.feature();feature['properties']['TAXKEY']='untrusted'
         with self.assertRaises(ValueError):browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':1} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[feature]})
+        feature=self.feature();feature['properties']='not an object'
+        with self.assertRaisesRegex(ValueError,'properties'):browse_parcels([-87.963,43.045,-87.961,43.047],lambda url:{'count':1} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[feature]})
     def test_missing_context_is_labeled_without_downloads(self):
         with tempfile.TemporaryDirectory() as directory:
             result=map_context(Path(directory),Path(directory))
