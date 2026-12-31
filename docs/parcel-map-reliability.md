@@ -6,7 +6,7 @@ The map now separates **reading saved outlines on your computer** from **checkin
 
 | Situation | Map behavior |
 | --- | --- |
-| This exact view was checked within 15 minutes | Read its saved outlines immediately; show the original check time. |
+| One checked area contains the screen and was checked within 15 minutes | Read its saved outlines immediately; show the original check time. |
 | A saved view is older, but no more than seven days old | Show dated saved outlines while one background check runs. |
 | No saved view exists | Show progress without locking the property/evidence panel. |
 | The city times out or returns a broken response | Keep saved/previously displayed shapes, label coverage potentially incomplete and offer Retry. |
@@ -15,7 +15,7 @@ The map now separates **reading saved outlines on your computer** from **checkin
 | Many tabs/retries ask at once | Share one browsing worker. After a failure, respect a 30-, 60- or 120-second cooldown. |
 | The disk cannot save a new checked view | Use it for this session and explain that it could not be saved. |
 
-**Retry parcel outlines** checks the current view without reloading your report/editor. A recent successful result hides the retry control. Saved coverage is currently for exact requested windows: a different pan, zoom or screen size can need another source check. Existing shapes can stay visible at their original coordinates while the new window is incomplete. The status retains their earlier check time.
+**Check outlines** explicitly checks the current area without reloading your report/editor, even when it is recent. **Retry parcel outlines** also appears after a failed/empty check. The browser reuses one recently checked enclosing area for nearby pans and zoom-ins. Beyond it, the server looks for one enclosing saved window before starting another source check. Existing shapes can stay visible at their original coordinates while the new window is incomplete. The status retains their earlier check time.
 
 The date is when the source response was checked, not the date every parcel boundary changed. Source geometry timestamps remain separate fields. These are browsing outlines, not a street map or a live sales feed.
 
@@ -64,18 +64,18 @@ Wait for one invented outline, open Saved reports, reopen the invented report an
     ConvertTo-Json | Set-Content "$env:TEMP\red-line-parcel-preview-state.json" -Encoding utf8
 ```
 
-Zoom in, then back out. The saved view should remain with its date/cooldown, and the unsaved note should remain unchanged. `offset_seconds` advances only the fixture's clock; it does not change the computer clock. To simulate recovery after cooldown:
+Choose Check outlines. The saved view should remain with its date/cooldown, and the unsaved note should remain unchanged. Ordinary movements within recent prepared coverage intentionally make no new source call. `offset_seconds` advances only the fixture's clock; it does not change the computer clock. To simulate recovery after cooldown:
 
 ```powershell
 @{ mode = "ok"; delay_seconds = 2; offset_seconds = 961 } |
     ConvertTo-Json | Set-Content "$env:TEMP\red-line-parcel-preview-state.json" -Encoding utf8
 ```
 
-Choose Retry. Saved geometry should remain while the replacement check runs, then receive a new check time. For an empty response, use `mode = "empty"`, `delay_seconds = 1` and `offset_seconds = 1862`, then zoom in/out again. Close the preview and stop its terminal with Ctrl+C when done. Its temporary reports/cache are disposable; do not put real observations in this fixture. The state reader accepts the UTF-8 BOM produced by older Windows PowerShell versions.
+Choose Retry. Saved geometry should remain while the replacement check runs, then receive a new check time. For an empty response, use `mode = "empty"`, `delay_seconds = 1` and `offset_seconds = 1862`, then choose Check outlines again. Close the preview and stop its terminal with Ctrl+C when done. Its temporary reports/cache are disposable; do not put real observations in this fixture. The state reader accepts the UTF-8 BOM produced by older Windows PowerShell versions.
 
 ## Verified at this checkpoint
 
-All 245 local tests pass across 33 modules. The first background-map checkpoint passed Windows/Linux in [GitHub run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). Tests cover cache identity/expiry, concurrent clients, cooldowns, malformed/partial responses, failed writes/pruning, source bounds, cancelled/late browser reads, deadlines and bounded polling.
+All 255 local tests pass across 33 modules. The first background-map checkpoint passed Windows/Linux in [GitHub run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). Tests cover cache identity/expiry, concurrent clients, cooldowns, malformed/partial responses, failed writes/pruning, source bounds, cancelled/late browser reads, deadlines and bounded polling.
 
 The isolated Mac browser kept one outline and an unsaved invented note through timeout, retry, recovery and empty results. The editor URL stayed the same. Map dimensions remained 778 × 324 pixels through status/retry changes. At 390 and 320 pixels, document width stayed contained and retry remained reachable.
 
@@ -83,3 +83,16 @@ A separate real city check returned local progress in 0.0053 seconds and eight c
 
 
 The final correction also passed all 245 tests on Windows/Linux in [GitHub run 52924031551](https://github.com/henryrio08/the_red_line/actions/runs/52924031551), code checkpoint `f7111d5`. A forced refresh of a still-recent cache now keeps its pending/failed state visible until recovery. The final real browser checked 57 initial-window outlines and 79 in the selected report's window, while its six frozen comparisons stayed unchanged. The isolated preview was closed after verification.
+
+
+## Smoother pans and zooms
+
+New source checks include a modest cushion of 20% of the viewport width/height on each side, clipped to city/size limits. If that cushion would exceed the 500-shape count limit, the worker checks the exact screen rectangle instead. No shapes are silently truncated. The API's checked bounds and counts describe the prepared area, which may extend beyond the visible screen. No union of partial windows is treated as a complete checked envelope.
+
+Within a recent loaded area, movement needs no HTTP. For other views, the server chooses the most recently checked enclosing entry, including entries saved before restart. Its content version lets the browser skip duplicate geometry work. When data changes, unchanged parcel paths retain their tooltip, keyboard behavior and identity; only changed/removed/new features are replaced. Native Leaflet still performs the actual zoom projection/animation. The 180-ms movement pause, real-canvas resize observation and stable compact controls reduce extra waits and redraws.
+
+The isolated browser started with two invented source calls. A pan, zoom-in and zoom-out inside prepared coverage left the count at two and preserved the same editor URL/unsaved note. Moving beyond that area added one count-plus-geometry check; an explicit Check outlines added another, for six calls total. At 390/320 pixels the toolbar stayed 44 pixels tall and the document stayed within screen width. The renderer driver also checks that one change in 500 features replaces one layer rather than all 500.
+
+A real buffered source check returned 20 checked outlines. A nearby request reused the same check time and content version in 0.004 seconds, with no background refresh. This is an observed run, not an uptime/performance guarantee. The first smooth-map checkpoint `f051e13` passed all 255 tests on Windows/Linux in [GitHub run 53035865725](https://github.com/henryrio08/the_red_line/actions/runs/53035865725).
+
+The preview additionally prints an invented source-call JSONL log next to its state file. Read its line count before/after movements to distinguish reuse from a new query. Those are fixture calls, not public city traffic. Desktop and phone previews remain separate from real evidence.

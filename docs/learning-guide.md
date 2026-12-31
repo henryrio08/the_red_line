@@ -121,6 +121,8 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `build_map.py` | `main` | Parse report paths and invoke the builder. |
 | `parcel_cache.py` | `json_bytes` | Encode finite deterministic JSON for bounded cache files and byte identity. |
 | `parcel_cache.py` | `view_key` | Identify one exact validated geographic window without raw coordinates in filenames. |
+| `parcel_cache.py` | `contains_bounds` | Require a single checked envelope to contain the full viewport. |
+| `parcel_cache.py` | `buffered_bounds` | Add a bounded 20% cushion per side for nearby movement. |
 | `parcel_cache.py` | `request_parcel_json` | Bound browsing-only HTTPS reads and socket waits, including incomplete transfers. |
 | `parcel_cache.py` | `validate_saved_view` | Recheck cache source/date/counts/fields and actual polygon intersections. |
 | `parcel_cache.py` | `launch_refresh` | Start the one allowed daemon browsing worker. |
@@ -515,12 +517,13 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 151 top-level Python functions plus the following 50 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 153 top-level Python functions plus the following 51 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
 | `parcel_cache.py` | `ParcelViewCache.__init__` | Own bounded storage, worker state, clock and cooldown. |
 | `parcel_cache.py` | `ParcelViewCache._read` | Ignore broken/expired caches and recheck disk entries before reuse. |
+| `parcel_cache.py` | `ParcelViewCache._covering` | Find the most recently checked enclosing window without merging partial coverage. |
 | `parcel_cache.py` | `ParcelViewCache._save` | Make room, then atomically replace only a complete owned cache file. |
 | `parcel_cache.py` | `ParcelViewCache._reply` | Copy saved data and add current progress/date/cooldown without mutating it. |
 | `parcel_cache.py` | `ParcelViewCache._run` | Validate and publish a nonempty result; retain old data on empty/failure. |
@@ -592,7 +595,7 @@ The complete source inventory is 151 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds `mapCitation`, `requestParcelView` and fourteen `PropertyMap` methods, inventoried below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds four helpers (`mapCitation`, `requestParcelView`, `containsMapView`, `parcelFingerprint`) and eighteen `PropertyMap` methods, inventoried below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
@@ -695,10 +698,16 @@ The main screen now uses `property_map.js` and locally vendored Leaflet; the sep
 | --- | --- |
 | `mapCitation` | Accept HTTP/HTTPS citations; reject executable/local schemes. |
 | `requestParcelView` | Read browsing progress with an abort signal and readable local API errors. |
+| `containsMapView` | Validate and compare viewport envelopes before local reuse. |
+| `parcelFingerprint` | Compare explicit geometry coordinates/type and parcel key independently of JSON field order. |
 | `PropertyMap.constructor` | Hold one map, selected facts, layer groups and request counters. |
 | `PropertyMap.text` | Insert strings as text nodes, never supplied markup. |
 | `PropertyMap.status` | Announce browsing state and recoverable errors. |
 | `PropertyMap.init` | Mount locally supplied Leaflet, parcel selection, scale, controls and prepared layers. |
+| `PropertyMap.bindParcel` | Attach click/tooltip/keyboard behavior only to new paths and index their object IDs. |
+| `PropertyMap.renderParcels` | Retain unchanged paths and update only changed, added or removed features. |
+| `PropertyMap.clearParcels` | Clear geometry and its coverage/content-version metadata together. |
+| `PropertyMap.canReuseView` | Avoid HTTP for a recent fully enclosing prepared area. |
 | `PropertyMap.cancelView` | Cancel obsolete browser reads and scheduled progress as soon as map movement starts. |
 | `PropertyMap.loadView` | Bound the newest viewport and start its saved/background read. |
 | `PropertyMap.readView` | Render saved results, poll bounded progress and retain dated outlines on empty/failure. |
@@ -722,3 +731,12 @@ A cached browsing view is a short-lived convenience; a frozen evidence report is
 `OrderedDict` bounds in-memory entries and preserves recency. A SHA-256 checksum identifies cached bytes, with source/geometry validation checked separately. `tempfile` plus `os.replace` publishes only a complete file. The clock and worker launcher are passed into the constructor so tests can advance time and run queued test callbacks without real waits or network access. A source cooldown increases after repeated failures; valid nonempty data resets it. Empty responses never overwrite an earlier nonempty cache entry.
 
 In the browser, `AbortController` cancels obsolete requests and enforces a local deadline. A sequence counter still ignores late results, because cancelling the browser does not guarantee the server stopped work. `readView` sends a forced refresh only once and limits automatic polling. No map-progress code reads or rewrites the notes editor. The [reliability guide](parcel-map-reliability.md) gives exact retention limits and a TEST ONLY failure preview you can run on Windows.
+
+
+## Keeping the map smooth while moving
+
+A viewport is the rectangle currently visible on screen. The city worker normally checks a rectangle with a 20% cushion per side, within existing size/count limits. The API reports the checked `coverage_bounds` and a `data_version` for its collection. Browser movement wholly inside that recent rectangle can reuse its already loaded outlines without HTTP. Other movements ask the server, which may find one enclosing saved window. Partial overlaps are never joined to manufacture coverage. A dense cushion falls back to the exact requested rectangle.
+
+`parcelEntries` is a JavaScript Map keyed by city object ID. Reconciliation keeps existing Leaflet layers when their geometry/key fingerprint is unchanged, updates metadata in place, and creates/removes only changed features. A content version avoids repeating even that work for unchanged progress responses. The fingerprint uses explicit geometry type/coordinates rather than object field order. Tests retain layer identity across metadata/field-order changes and verify that changing one feature in a 500-feature collection replaces exactly one path. They measure operations, not an FPS guarantee.
+
+Movement settles for 180 ms before a needed read. A ResizeObserver tells Leaflet when the real canvas changes, while a reserved compact toolbar and stable status area prevent avoidable layout changes. Check outlines explicitly requests a fresh check, including inside a recent area. The [reliability guide](parcel-map-reliability.md) explains current policy and the isolated source-call log used for browser verification.

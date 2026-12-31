@@ -267,3 +267,6 @@ The lending map now has the same field-guide presentation, a direct map/table na
 
 
 The main map now returns dated saved outlines or progress immediately instead of waiting on a city transfer in the HTTP handler. Saved views survive local server restart, while one browsing worker checks updates. This cache is separate from immutable evidence. The [reliability guide](parcel-map-reliability.md) explains its limited window retention and failure recovery; notes stay open through browsing retries.
+
+
+Nearby map movement now reuses one checked surrounding rectangle, normally with a small bounded cushion beyond the screen. It can avoid HTTP within that recent area. The renderer indexes parcels by object ID and retains unchanged Leaflet layers instead of clearing every path on every poll. Counts and dates describe the checked area; this browsing optimization does not change property facts, comparisons or frozen evidence. See [pan/zoom behavior](parcel-map-reliability.md#smoother-pans-and-zooms).

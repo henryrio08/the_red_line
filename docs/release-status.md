@@ -19,7 +19,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 245 local tests across 33 modules; background-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 255 local tests across 33 modules; smooth-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -194,3 +194,12 @@ The separate real API returned initial progress in 0.0053 seconds, then eight ch
 
 
 The final reliability code `f7111d5` passed all 245 tests on Windows and Linux in [GitHub run 52924031551](https://github.com/henryrio08/the_red_line/actions/runs/52924031551). A fresh real browser loaded 57 checked outlines in its initial window, then 79 around the reopened frozen 2024 subject report; the existing six comparisons from 759 eligible parcels remained unchanged. These are different map extents, not revised cohort counts. All six frozen report pairs verify, the three original recorded hashes still match, and price history remains three sources/900 groups/900 observations/zero unresolved. Final documentation checks verified 28 Markdown files, 298 local links, code fences and all 151 Python functions/50 methods. The TEST ONLY tab/server were closed; the real local preview remains running.
+
+
+## Smoother pan/zoom verification
+
+The map now prepares a bounded 20% cushion per side, with automatic exact-viewport fallback when the cushion is too dense. One most-recent checked enclosing window can serve nearby views, including after restart; partial windows are never merged to invent coverage. Actual checked bounds/counts remain explicit. The browser reuses recent loaded coverage without HTTP, while unchanged object-ID paths retain their nodes and only changed/added/removed features are updated. A content version skips identical progress redraws; explicit geometry type/coordinates avoid false changes due to JSON field ordering. The movement pause is 180 ms. Real-canvas resize observation and a fixed-height compact toolbar keep layout updates consistent.
+
+All 255 local tests pass across 33 modules. `f051e13` also passed Windows/Linux in [GitHub run 53035865725](https://github.com/henryrio08/the_red_line/actions/runs/53035865725). The isolated browser's two initial source calls stayed at two after a pan, zoom-in and zoom-out inside prepared coverage, with the same editor URL and unsaved invented note. Leaving coverage triggered one new count/geometry check; an explicit Check outlines triggered one more, for six calls total. Toolbar height stayed 44 pixels at 390/320-pixel contained widths. A 500-feature driver confirms a single changed feature replaces one layer, with unchanged identities retained.
+
+A real query returned 20 checked surrounding-area outlines. A neighboring request reused the same check timestamp/content version in 0.004 seconds without a background refresh. Counts refer to the checked surrounding envelope, not the screen-only subset or any evidence cohort. These observations are not an uptime/FPS guarantee. [The map guide](parcel-map-reliability.md#smoother-pans-and-zooms) records the new behavior and fixture log.
