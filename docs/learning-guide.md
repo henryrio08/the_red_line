@@ -271,7 +271,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 219 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 220 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -654,3 +654,13 @@ The reader's digest identifies the entire original statewide file, while its aud
 `download_retr_monthly.py` separates an operator decision from repeatable browser actions. It opens the public historical tool and waits for its heading after the person using it has decided whether to accept DOR's agreement. There is no Agree click, stored consent, session replay or vendor credential. It then scopes the month link to the selected year's group, verifies XML is checked and uses the browser's download object rather than inventing a file URL.
 
 The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 143 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and eighteen notes-editor methods.
+
+
+## Lending map presentation helpers
+
+| File | Helper | Responsibility |
+| --- | --- | --- |
+| `lending_map.js` | `filterTracts` | Filter existing tract rows, announce matches and show the empty-search state. |
+| `lending_map.js` | `initializeLendingMap` | Keep filtering independent of map libraries, mount the existing map and restore its audited county bounds. |
+
+These two lending-map helpers join the existing app/notes inventory; Python functions and methods are unchanged. `build_map.py` still validates the same joined input and removes analytical low-count rates from the browser data. The layout moves the map before longer supporting sections on mobile. `check_lending_map.cjs` tests behavior with invented rows and a fake map; the real browser separately checks rendered geography. The map now uses tract boundaries without a street basemap after blocked tile requests were observed. Internet access still loads Leaflet. Rebuild the map after changing its template or helper script.

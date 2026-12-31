@@ -105,10 +105,11 @@ def build(joined_path, audit_path, output_dir):
         # The browser report uses the display rate, not the low-count analytical rate.
         properties.pop("denial_rate", None)
         table_rate = f"{rate:.2%}" if rate is not None else "Not shown" if properties["display_status"] == "low_count" else "No decisions"
-        table_rows.append(f'<tr><td>{properties["geoid"]}<small>{properties["name"]}</small></td>'
-                          f'<td>{properties["n_decisions"]:,}</td><td>{properties["n_denied"]:,}</td><td>{table_rate}</td></tr>')
+        table_rows.append(f'<tr><th scope="row">{properties["geoid"]}<small>{properties["name"]}</small></th>'
+                          f'<td>{properties["n_decisions"]:,}</td><td>{properties["n_denied"]:,}</td><td>{table_rate}</td>'
+                          f'<td>{properties["status_label"]}</td></tr>')
 
-    map_view = folium.Map(location=[43.03, -87.97], zoom_start=11, tiles="OpenStreetMap", control_scale=True)
+    map_view = folium.Map(location=[43.03, -87.97], zoom_start=11, tiles=None, control_scale=True, scroll_wheel_zoom=False)
     map_view.get_root().header.add_child(folium.Element("<title>The Red Line | Milwaukee lending, 2024</title>"))
     map_view.get_root().script.add_child(folium.Element(
         f"document.getElementById('{map_view.get_name()}').setAttribute('role', 'region');"
@@ -125,14 +126,17 @@ def build(joined_path, audit_path, output_dir):
     points = [point for feature in (land_features or display["features"]) for point in geometry_points(feature["geometry"]["coordinates"])]
     if not points:
         raise ValueError("The map has no geographic coordinates")
-    map_view.fit_bounds([[min(point[1] for point in points), min(point[0] for point in points)],
-                         [max(point[1] for point in points), max(point[0] for point in points)]])
+    bounds = [[min(point[1] for point in points), min(point[0] for point in points)],
+              [max(point[1] for point in points), max(point[0] for point in points)]]
+    map_view.fit_bounds(bounds)
     county = audit["county_summary"]
     statuses = audit["display_status_counts"]
     legend = "".join(f'<span class="legend-row"><i style="background:{color}"></i>{label}</span>'
                      for color, label in zip(COLORS, ["Below 5%", "5% to below 10%", "10% to below 15%", "15% to below 20%", "20% and above"]))
     panel = Template((PROJECT_ROOT / "templates/map_panel.html").read_text(encoding="utf-8")).substitute(
-        map_id=map_view.get_name(), decisions=f"{county['n_decisions']:,}", denied=f"{county['n_denied']:,}",
+        map_id=map_view.get_name(), map_bounds=json.dumps(bounds),
+        controls_script=(PROJECT_ROOT / "templates/lending_map.js").read_text(encoding="utf-8"),
+        decisions=f"{county['n_decisions']:,}", denied=f"{county['n_denied']:,}",
         county_rate=f"{county['denial_rate']:.2%}" if county['denial_rate'] is not None else "N/A",
         mapped=f"{audit['mapped_summary']['n_decisions']:,}",
         unlocated=f"{audit['unlocated_summary']['n_decisions']:,}",
@@ -168,7 +172,7 @@ def main():
     except (OSError, ValueError) as error:
         parser.exit(1, f"Could not build the map: {error}\n")
     print(f"Created {result}")
-    print("Open the HTML file in a browser. Internet access loads map libraries and street tiles.")
+    print("Open the HTML file in a browser. Internet access loads map libraries; the checked tract geometry is embedded.")
 
 
 if __name__ == "__main__":

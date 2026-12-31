@@ -256,3 +256,10 @@ The local evidence workflow is usable, but the entire anti-redlining product is 
 Monthly public downloads and daily latest-per-parcel observations do not create a verified instantaneous, complete sales ledger. Current neighborhood mortgage quotes, public hosting, broader geographic coverage and any defensible valuation model remain separate work. A deployed service would need its own privacy, operational and access design; changing a local port binding is not a complete deployment plan.
 
 For the exact current state, read [release status](release-status.md). For a task-specific command or source question, use [the local app guide](local-app.md), [monthly prices](monthly-prices.md) or [the learning reference](learning-guide.md). Keep this document as the map of the project; use the detailed explanations when you reach the part you want to change.
+
+
+### Where the project stands
+
+The project is a working local research prototype, with property reports, physical comparisons, scoped history cards, notes, evidence ZIPs and a separate 2024 lending map. It has real public-data imports and optional local update checks. It is not yet the complete publicly hosted product: unattended timely sale acquisition, current neighborhood mortgage quotes, broader archival review, practical user testing and deployment remain. Valuation modeling would be a separate research effort, with evaluation and domain review before individual value claims.
+
+The lending map now has the same field-guide presentation, a direct map/table navigation path and readable display states. Its new `lending_map.js` helpers manage layout and filtering, while the existing audited Python pipeline continues to own every count, rate and suppression decision. The latest detailed milestones and external dependencies remain in [release status](release-status.md).

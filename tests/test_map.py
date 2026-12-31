@@ -1,6 +1,8 @@
 """Check the rendered report's data, display rules, and safe labels."""
 
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -57,6 +59,16 @@ class MapTests(unittest.TestCase):
 
     def test_styles_distinguish_low_counts_and_no_decisions(self):
         self.assertNotEqual(style_feature(self.features[1])['fillColor'],style_feature(self.features[2])['fillColor'])
+        from build_map import COLORS
+        for rate,bucket in [(0,0),(.0499,0),(.05,1),(.10,2),(.15,3),(.20,4),(1,4)]:
+            feature = {'properties': {'display_status':'enough_data','display_denial_rate':rate}}
+            self.assertEqual(style_feature(feature)['fillColor'],COLORS[bucket])
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional for map controls')
+    def test_filter_and_map_fallback_preserve_tract_rows(self):
+        result = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('check_lending_map.cjs'))],
+                                text=True, capture_output=True, check=True)
+        self.assertIn('lending map controls passed', result.stdout)
 
     def test_modified_join_is_rejected(self):
         self.data.write_text(self.data.read_text()+'\n')

@@ -1,54 +1,59 @@
 <style>
-  :root { color-scheme: light; }
-  html, body { margin:0; color:#292633; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-  #${map_id} { position:fixed !important; left:358px !important; top:0 !important; right:0 !important; bottom:0 !important; width:auto !important; height:auto !important; }
-  .redline-sidebar { box-sizing:border-box; position:fixed; inset:0 auto 0 0; width:358px; padding:30px 26px; overflow:auto; background:#fcfbf8; border-right:1px solid #dcd9d4; z-index:500; }
-  .redline-brand { border-left:4px solid #b4474c; padding-left:13px; margin-bottom:28px; }
-  .redline-brand h1 { margin:0; font:700 32px/1.05 Georgia,serif; letter-spacing:-1.1px; }
-  .redline-brand p { margin:7px 0 0; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#6d6263; }
-  .redline-sidebar h2 { font:400 25px/1.2 Georgia,serif; margin:0 0 10px; }
-  .redline-intro { color:#686370; font-size:13px; line-height:1.65; margin:0 0 23px; }
-  .redline-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
-  .redline-stat { padding:15px 13px; background:#f0ede8; border-radius:7px; }
-  .redline-stat strong { display:block; font-size:24px; font-weight:650; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
-  .redline-stat span { display:block; margin-top:5px; font-size:11px; color:#6b6571; }
-  .redline-rate { display:flex; align-items:baseline; justify-content:space-between; padding:10px 1px 19px; border-bottom:1px solid #ddd8d1; }
-  .redline-rate strong { font:400 36px Georgia,serif; color:#58388b; }
-  .redline-rate span { font-size:12px; color:#66616c; }
-  .redline-section { padding-top:22px; }
-  .redline-section h3 { margin:0 0 12px; font-size:12px; text-transform:uppercase; letter-spacing:1px; }
-  .redline-legend { display:grid; gap:7px; }
-  .legend-row { display:flex; gap:10px; align-items:center; font-size:12px; color:#554e5d; }
-  .legend-row i { display:inline-block; width:27px; height:13px; border:1px solid #a19aa8; border-radius:2px; }
-  .redline-note { font-size:12px; line-height:1.7; color:#686270; margin:13px 0 0; }
-  .redline-coverage { display:grid; grid-template-columns:1fr auto; gap:7px; font-size:12px; line-height:1.5; }
-  .redline-coverage strong { font-weight:600; font-variant-numeric:tabular-nums; }
-  .redline-sidebar details { border-top:1px solid #ddd8d1; margin-top:21px; padding-top:16px; }
-  .redline-sidebar summary { cursor:pointer; font-size:12px; font-weight:650; }
-  .redline-sidebar a { color:#674584; text-underline-offset:3px; }
-  .redline-sidebar input { box-sizing:border-box; width:100%; margin:13px 0; padding:9px 10px; border:1px solid #c7c0cd; border-radius:4px; background:white; font:12px system-ui; }
-  .redline-table { border-collapse:collapse; width:100%; font-size:10px; }
-  .redline-table caption { text-align:left; margin-bottom:10px; color:#686270; line-height:1.5; }
-  .redline-table th { text-align:left; font-weight:600; padding:7px 3px; border-bottom:1px solid #c8c1ce; }
-  .redline-table td { padding:9px 3px; border-bottom:1px solid #e6e1e9; font-variant-numeric:tabular-nums; vertical-align:top; }
-  .redline-table small { display:block; color:#82788b; font-size:9px; margin-top:3px; }
-  .redline-source { font-size:10px; line-height:1.7; color:#827a85; margin-top:24px; }
-  .leaflet-popup-content, .leaflet-tooltip { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-  @media(max-width:760px) {
-    .redline-sidebar { position:relative; width:100%; padding:24px; border-right:0; border-bottom:1px solid #ddd8d1; }
-    #${map_id} { position:relative !important; left:0 !important; right:auto !important; top:auto !important; bottom:auto !important; width:100% !important; height:70vh !important; min-height:420px; }
-    .redline-brand { margin-bottom:22px; }
-  }
+:root { color-scheme:light; --paper:#f3efe5; --white:#fffdf7; --ink:#252921; --muted:#60665b; --line:#cccdbf; --red:#a02e28; --mono:ui-monospace,Consolas,monospace; }
+* { box-sizing:border-box; } [hidden] { display:none!important; }
+html { scroll-padding-top:24px; } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 system-ui,sans-serif; }
+.redline-header,.redline-main,.redline-source { max-width:1320px; margin:auto; padding:24px 32px; }
+.redline-header { border-top:5px solid var(--red); border-bottom:1px solid var(--ink); display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.redline-brand { font:700 38px/1.1 Georgia,serif; letter-spacing:-1.7px; }
+.redline-edition,.redline-eyebrow { color:var(--red); font:11px/1.6 var(--mono); text-transform:uppercase; letter-spacing:.7px; }
+.redline-overview { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:40px; padding:15px 0 30px; }
+h1 { font:500 clamp(34px,4vw,52px)/1.13 Georgia,serif; letter-spacing:-1.4px; margin:12px 0 18px; }
+h2 { font:500 29px/1.2 Georgia,serif; margin:0 0 16px; scroll-margin-top:24px; } h3 { font-size:16px; margin:0 0 14px; }
+p { margin:0 0 15px; } a { color:#314d40; text-underline-offset:3px; overflow-wrap:anywhere; }
+:focus-visible { outline:3px solid #a85625; outline-offset:4px; }
+.redline-intro,.redline-note { color:var(--muted); font-size:14px; line-height:1.7; }
+.redline-actions { display:flex; gap:12px 24px; flex-wrap:wrap; } .redline-actions a { display:inline-flex; min-height:44px; align-items:center; font-size:14px; font-weight:650; }
+.redline-stats { display:grid; grid-template-columns:1fr 1fr; border-top:2px solid var(--red); align-self:center; background:var(--white); }
+.redline-stat { padding:18px; border-bottom:1px solid var(--line); } .redline-stat+ .redline-stat { border-left:1px solid var(--line); }
+.redline-stat strong { display:block; font:500 32px/1.2 Georgia,serif; font-variant-numeric:tabular-nums; } .redline-stat span { display:block; font-size:13px; color:var(--muted); margin-top:8px; }
+.redline-rate { grid-column:1/-1; padding:16px 18px; display:flex; justify-content:space-between; align-items:baseline; gap:14px; }
+.redline-rate strong { font:500 32px/1.2 Georgia,serif; color:#58388b; } .redline-rate span { font-size:13px; }
+.redline-map-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:32px; border-top:1px solid var(--ink); padding:25px 0; align-items:start; }
+.redline-map-section,.redline-sidebar { min-width:0; } .redline-sidebar { border-left:2px solid var(--red); padding-left:22px; }
+.redline-section { margin-bottom:26px; } .redline-legend { display:grid; gap:9px; }
+.legend-row { display:flex; gap:12px; align-items:center; font-size:13px; } .legend-row i { width:28px; height:16px; border:1px solid #818894; flex-shrink:0; }
+.redline-coverage { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 15px; font-size:13px; } .redline-coverage strong { font-variant-numeric:tabular-nums; }
+.redline-sidebar details { border-top:1px solid var(--line); padding-top:10px; } summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:14px; font-weight:650; color:#314d40; }
+.redline-sidebar details p { margin-top:12px; }
+#${map_id} { position:relative!important; left:auto!important; right:auto!important; top:auto!important; bottom:auto!important; width:100%!important; height:620px!important; background:#e4e5df; }
+#redline-map-slot { min-height:360px; border:1px solid var(--line); }
+#redline-map-status { font-size:13px; color:var(--muted); margin:12px 0; }
+button { min-height:44px; padding:10px 14px; border:1px solid #314d40; background:var(--white); color:var(--ink); font:600 14px/1.5 system-ui,sans-serif; cursor:pointer; }
+button:disabled { opacity:.55; cursor:default; }
+.redline-tracts { border-top:1px solid var(--ink); padding:28px 0; } .redline-search-field { max-width:540px; margin:20px 0; }
+.redline-search-field label { display:block; font-weight:650; font-size:14px; margin-bottom:8px; }
+#redline-search { width:100%; min-height:44px; padding:11px; border:1px solid #8b9383; background:var(--white); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+#redline-match-count,#redline-no-matches,.redline-table-hint { font-size:13px; color:var(--muted); }
+.redline-table-scroll { max-width:100%; overflow-x:auto; background:var(--white); border-top:1px solid var(--ink); }
+.redline-table { width:100%; min-width:650px; border-collapse:collapse; font-size:14px; line-height:1.6; font-variant-numeric:tabular-nums; }
+.redline-table caption { padding:12px; text-align:left; font:11px/1.6 var(--mono); color:var(--muted); }
+.redline-table th,.redline-table td { text-align:left; vertical-align:top; padding:13px 12px; border-bottom:1px solid var(--line); }
+.redline-table thead th { background:#eae6dc; font-size:12px; } .redline-table tbody th { font-weight:600; } .redline-table tr:nth-child(even) { background:#f8f5ed; }
+.redline-table small { display:block; color:var(--muted); font-size:12px; margin-top:4px; }
+.redline-source { border-top:1px solid var(--ink); color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+.leaflet-popup-content,.leaflet-tooltip { font:14px/1.6 system-ui,sans-serif; } .leaflet-control-zoom a { width:44px!important; height:44px!important; line-height:44px!important; }
+.redline-skip { position:absolute; top:8px; left:12px; z-index:2000; transform:translateY(-150%); background:var(--white); padding:10px; border:1px solid var(--ink); } .redline-skip:focus { transform:translateY(0); }
+@media(max-width:850px) { .redline-map-layout { grid-template-columns:1fr; } .redline-sidebar { padding-left:18px; } .redline-overview { gap:24px; } }
+@media(max-width:600px) { .redline-header,.redline-main,.redline-source { padding:20px 18px; } .redline-header { align-items:flex-start; flex-direction:column; gap:10px; } .redline-overview { grid-template-columns:1fr; gap:20px; } .redline-brand { font-size:34px; } h1 { font-size:37px; } h2 { font-size:27px; } #${map_id} { height:60vh!important; min-height:360px; } }
+@media print { .redline-header,.redline-main,.redline-source { max-width:none; padding:12px 0; } .redline-overview,.redline-map-layout { display:block; } .redline-map-section,.redline-actions,.redline-skip,.redline-search-field,.redline-table-hint { display:none; } .redline-sidebar { border:0; padding:0; } .redline-table-scroll { overflow:visible; } .redline-table { min-width:0; width:100%; font-size:9pt; } thead { display:table-header-group; } tr { break-inside:avoid; } }
 </style>
-<aside class="redline-sidebar" aria-label="Lending data and map legend">
-  <header class="redline-brand"><h1>The Red Line</h1><p>Milwaukee County · 2024</p></header>
-  <h2>Mortgage decisions,<br>across the county.</h2>
-  <p class="redline-intro">Explore reported home-purchase lending for principal residences. Hover over a tract for a quick look, or click for its outcome counts.</p>
-  <div class="redline-stats">
-    <div class="redline-stat"><strong>$decisions</strong><span>Eligible county decisions</span></div>
-    <div class="redline-stat"><strong>$denied</strong><span>Applications denied</span></div>
-  </div>
-  <div class="redline-rate"><span>County denial rate</span><strong>$county_rate</strong></div>
+<a class="redline-skip" href="#redline-tracts-heading">Skip to tract data</a>
+<header class="redline-header"><div class="redline-brand">the red line</div><div class="redline-edition">Milwaukee County · Lending in 2024</div></header>
+<main class="redline-main">
+  <section class="redline-overview" aria-labelledby="redline-overview-heading"><div><p class="redline-eyebrow">A county lending field guide</p><h1 id="redline-overview-heading">Mortgage decisions,<br>across the county.</h1><p class="redline-intro">Explore reported home-purchase lending for principal residences. Select a tract on the map to read its outcome counts, or browse the same recorded counts in the table.</p><div class="redline-actions"><a href="#redline-map-heading">Explore the map</a><a href="#redline-tracts-heading">Browse tract data</a></div></div>
+  <div class="redline-stats"><div class="redline-stat"><strong>$decisions</strong><span>Eligible county decisions</span></div><div class="redline-stat"><strong>$denied</strong><span>Applications denied</span></div><div class="redline-rate"><span>County denial rate</span><strong>$county_rate</strong></div></div></section>
+  <div class="redline-map-layout"><section class="redline-map-section" aria-labelledby="redline-map-heading"><h2 id="redline-map-heading" tabindex="-1">Explore the tracts</h2><p class="redline-note">Purple shows the displayed denial rate. Gray marks low counts; pale areas have no eligible decisions reported. These are lending outcomes, not historical neighborhood grades. This view uses checked tract boundaries without a street basemap.</p><div id="redline-map-slot"></div><p id="redline-map-status" role="status" aria-live="polite">Loading the map. The tract table remains available below.</p><button id="redline-reset-view" type="button" disabled>Show the whole county</button><noscript><p>JavaScript and internet access load the interactive map. The tract counts remain readable below.</p></noscript></section>
+  <aside class="redline-sidebar" aria-label="Lending data and map legend">
   <section class="redline-section" aria-label="Denial rate legend">
     <h3>Denial rate by tract</h3>
     <div class="redline-legend">$legend
@@ -73,22 +78,9 @@
     <p class="redline-note">The cohort includes first-lien home purchases for principal residences, site-built properties with one to four units, and all four loan types. Product flags must affirmatively indicate closed-end, non-reverse, and non-business lending. Withdrawals, incomplete files, purchases, and preapproval-only outcomes are excluded from this rate.</p>
     <p class="redline-note">The county rate uses all eligible county decisions, including records without a usable tract. Observed differences describe lending outcomes; they do not establish the reasons for individual decisions.</p>
   </details>
-  <details><summary>Browse the tract data</summary>
-    <label for="redline-search" class="redline-note">Search by tract ID or name</label>
-    <input id="redline-search" type="search" placeholder="For example, 1201.01" aria-controls="redline-table">
-    <table class="redline-table" id="redline-table">
-      <caption>All $total tract boundaries. Rates below the $threshold-decision minimum are not displayed.</caption>
-      <thead><tr><th scope="col">Tract</th><th scope="col">Decisions</th><th scope="col">Denied</th><th scope="col">Rate</th></tr></thead>
-      <tbody>$table_rows</tbody>
-    </table>
-  </details>
-  <footer class="redline-source">Sources: <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">2024 public HMDA records</a> and <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/6" target="_blank" rel="noopener">U.S. Census Bureau, 2020 tract boundaries</a>. Street tiles: OpenStreetMap contributors. This view covers Milwaukee County, including areas outside the city.</footer>
-</aside>
-<script>
-document.getElementById('redline-search').addEventListener('input', function () {
-  const query = this.value.toLowerCase();
-  document.querySelectorAll('#redline-table tbody tr').forEach(function (row) {
-    row.hidden = !row.textContent.toLowerCase().includes(query);
-  });
-});
-</script>
+  </aside></div>
+  <section class="redline-tracts" aria-labelledby="redline-tracts-heading"><h2 id="redline-tracts-heading" tabindex="-1">Browse the tract data</h2><p class="redline-note">Counts and display states are the same as the map. A missing displayed rate is different from a measured zero.</p><div class="redline-search-field"><label for="redline-search">Search by tract ID or name</label><input id="redline-search" type="search" placeholder="For example, 1201.01" aria-controls="redline-table" disabled></div><p id="redline-match-count" role="status" aria-live="polite">All $total tract boundaries.</p><p id="redline-no-matches" hidden>No matching tracts. Try a shorter name or clear the search.</p><p class="redline-table-hint" id="redline-table-hint">Scroll sideways for every column. Keyboard: focus the table and use left and right arrows.</p><div class="redline-table-scroll" role="region" aria-labelledby="redline-tracts-heading" aria-describedby="redline-table-hint" tabindex="0"><table class="redline-table" id="redline-table"><caption>All $total tract boundaries. Rates below the $threshold-decision minimum are not displayed.</caption><thead><tr><th scope="col">Tract</th><th scope="col">Decisions</th><th scope="col">Denied</th><th scope="col">Rate</th><th scope="col">Display status</th></tr></thead><tbody>$table_rows</tbody></table></div></section>
+</main>
+  <footer class="redline-source">Sources: <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">2024 public HMDA records</a> and <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/6" target="_blank" rel="noopener">U.S. Census Bureau, 2020 tract boundaries</a>. This view covers Milwaukee County, including areas outside the city.</footer>
+<script>$controls_script</script>
+<script>document.addEventListener('DOMContentLoaded', function () { initializeLendingMap('$map_id', $map_bounds); });</script>
