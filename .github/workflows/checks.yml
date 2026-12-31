@@ -34,6 +34,7 @@ jobs:
           node --check templates/notes_editor.js
           node --check templates/app.js
           node --check templates/property_map.js
+          node --check templates/property_picker.js
       - name: Run isolated tests
         run: python -m unittest discover -s tests -v
       - name: Check whitespace

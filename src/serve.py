@@ -101,9 +101,9 @@ class AppHandler(BaseHTTPRequestHandler):
                 if set(query) != {'q'} or len(query['q']) != 1:
                     raise ValueError('Enter one address search')
                 self.send_json(200, self.server.app.search(query['q'][0]))
-            elif route in {'/', '/assets/app.js', '/assets/app.css','/assets/property_map.js','/assets/leaflet.js','/assets/leaflet.css'}:
+            elif route in {'/', '/assets/app.js', '/assets/app.css','/assets/property_map.js','/assets/property_picker.js','/assets/leaflet.js','/assets/leaflet.css'}:
                 name = {'/':'app.html', '/assets/app.js':'app.js', '/assets/app.css':'app.css',
-                        '/assets/property_map.js':'property_map.js','/assets/leaflet.js':'vendor/leaflet.js','/assets/leaflet.css':'vendor/leaflet.css'}[route]
+                        '/assets/property_map.js':'property_map.js','/assets/property_picker.js':'property_picker.js','/assets/leaflet.js':'vendor/leaflet.js','/assets/leaflet.css':'vendor/leaflet.css'}[route]
                 path = PROJECT_ROOT/'templates'/name
                 content_type = 'text/html; charset=utf-8' if name.endswith('.html') else 'text/javascript; charset=utf-8' if name.endswith('.js') else 'text/css; charset=utf-8'
                 self.send_bytes(200, path.read_bytes(), content_type)

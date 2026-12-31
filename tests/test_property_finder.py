@@ -64,3 +64,9 @@ class PropertyFinderTests(unittest.TestCase):
         cache=PropertyLabelCache();metadata=self.meta()
         for start in range(0,2500,500):cache.labels(self.path,metadata,[str(i).zfill(10) for i in range(start,start+500)])
         self.assertEqual(len(cache.cache),2000)
+
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node is optional for property browsing checks')
+    def test_browser_labels_filter_preview_and_select_without_replacing_notes(self):
+        import subprocess
+        result=subprocess.run(['node',str(Path(__file__).with_name('check_property_picker.cjs'))],capture_output=True,text=True,check=True)
+        self.assertIn('property picker checks passed',result.stdout)

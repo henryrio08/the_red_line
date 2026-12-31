@@ -37,7 +37,9 @@ async function work(message, action) {
   announce(message);
   try { await action(); }
   catch (error) { announce(error.message, true); }
-  finally { busy = false; controls.forEach(control => { control.disabled = false; }); }
+  finally { busy = false; controls.forEach(control => { control.disabled = false; });
+    if(typeof window!=='undefined' && window.redlineMap && window.redlineMap.picker)window.redlineMap.picker.refreshControls();
+  }
 }
 
 function link(parent, text, url) {
@@ -379,8 +381,7 @@ if (typeof document !== 'undefined') {
         const item = document.createElement('li'), details = document.createElement('div');
         paragraph(details, match.address, 'strong');
         paragraph(details, `Parcel ${match.taxkey} · assessment year ${match.assessment_year || 'not recorded'}`, 'small');
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Build this report';
-        button.setAttribute('aria-label', `Build report for ${match.address}, parcel ${match.taxkey}`);
+        const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Select property';
         button.addEventListener('click', () => openMapProperty(match.taxkey));
         button.textContent = 'Select property';
         button.setAttribute('aria-label', `Select property ${match.address}, parcel ${match.taxkey}`);

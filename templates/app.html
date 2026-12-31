@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/leaflet.css">
   <script src="/assets/leaflet.js" defer></script>
+  <script src="/assets/property_picker.js" defer></script>
   <script src="/assets/property_map.js" defer></script>
   <script src="/assets/app.js" defer></script>
 </head>
@@ -16,21 +17,22 @@
   <main class="map-workspace" aria-label="Milwaukee property map workspace">
     <section class="map-stage" aria-labelledby="intro-heading"><div class="map-heading"><div><p class="eyebrow">A Milwaukee field guide</p><h1 id="intro-heading">Explore a place.<br><em>Follow the evidence.</em></h1></div><button id="map-home" type="button">View Milwaukee</button></div>
       <div class="map-return"><button id="map-selected" type="button" aria-label="Return to selected property" hidden>Selected home</button><button id="map-refresh" type="button">Check outlines</button></div><div class="map-layers" role="group" aria-label="Map layers"><label><input id="layer-history" type="checkbox">1937 historical areas</label><label><input id="layer-lending" type="checkbox">2024 lending outcomes</label></div>
-      <div class="map-canvas"><div id="property-map" role="region" aria-label="Interactive Milwaukee property map" tabindex="0"></div><button id="map-retry" type="button" hidden>Retry parcel outlines</button></div>
+      <div class="map-canvas"><div id="property-map" role="region" aria-label="Interactive Milwaukee property map" tabindex="0"></div><button id="map-retry" type="button" hidden>Retry parcel outlines</button><section id="map-preview" class="map-preview" aria-labelledby="preview-heading" hidden><p class="eyebrow">Outline preview</p><button id="preview-close" class="preview-close" type="button" aria-label="Close property preview">Close</button><h2 id="preview-heading" tabindex="-1"></h2><p id="preview-identity" class="note"></p><p id="preview-note" class="note"></p><button id="preview-select" class="primary" type="button">Select this property</button></section></div>
       <p id="map-status" role="status" aria-live="polite" tabindex="0">Starting the property map…</p>
       <div id="map-legend" class="map-legend" hidden></div><p class="map-credit">Parcel geometry: Milwaukee DOA.ITMD.GIS · No street basemap · City property coverage; county lending coverage.</p>
     </section>
     <aside class="map-side" aria-label="Selected property and evidence tools">
       <div id="status" role="status" aria-live="polite" tabindex="-1">Checking local data…</div>
     <form id="search-form" class="panel search-sheet" tabindex="-1">
-      <div class="section-heading"><div><h2>Find a home</h2><p>City of Milwaukee addresses only. Choose the exact parcel when an address has several matches.</p></div></div>
+      <div class="section-heading"><div><h2>Find a home</h2><p>Search the City of Milwaukee by address or parcel ID. Common forms such as West and Avenue work. Choose the exact parcel when several records match.</p></div></div>
       <fieldset id="search-fields"><legend class="sr-only">Property search</legend>
-        <div class="search-row"><div class="field grow"><label for="address">Street address or part of one</label><input id="address" name="address" type="search" minlength="3" maxlength="200" placeholder="For example: 10376 W VILLA" required></div><div class="field"><label for="sales-year">Sales comparison year</label><select id="sales-year"><option value="2026">2026 · published to date</option><option value="2025">2025</option><option value="2024">2024</option></select></div><button type="submit" class="primary">Find parcels</button></div>
+        <div class="search-row"><div class="field grow"><label for="address">Address or 10-digit parcel ID</label><input id="address" name="address" type="search" minlength="3" maxlength="200" placeholder="10376 West Villa or 0730430000" required></div><div class="field"><label for="sales-year">Sales comparison year</label><select id="sales-year"><option value="2026">2026 · published to date</option><option value="2025">2025</option><option value="2024">2024</option></select></div><button type="submit" class="primary">Find parcels</button></div>
       </fieldset>
       <p class="note">Each report uses one annual sales resource. Publication can lag a sale, and current-year coverage can be incomplete.</p>
       <details id="search-results-panel" hidden open><summary id="search-results-heading">Matching parcels</summary><div id="search-results" aria-live="polite"></div></details>
     </form>
 
+      <details id="map-browse" class="parcel-browser"><summary id="browse-summary">Browse this area</summary><p class="note">Loaded outlines near this view. Locate previews an outline; Select opens the property. Amber dashed is a preview; red is selected.</p><label for="browse-filter">Filter these loaded labels</label><input id="browse-filter" type="search" maxlength="200" placeholder="Part of an address or parcel number"><p id="browse-count" class="note" role="status" aria-live="polite"></p><ul id="browse-list" class="browse-list"></ul><div id="browse-pages" class="parcel-actions" hidden><button id="browse-prev" type="button">Previous parcels</button><button id="browse-next" type="button">Next parcels</button></div><p id="browse-source" class="note">Address labels use the checked city property snapshot.</p><button id="browse-retry" type="button" hidden>Retry address labels</button></details>
       <section id="property-panel" class="panel" hidden aria-labelledby="property-heading"><p class="eyebrow">Selected property</p><h2 id="property-heading" tabindex="-1"></h2><p id="property-identity" class="note"></p><div id="property-facts"></div><p id="property-source" class="note"></p><p class="note">These are recorded property facts. Interior condition remains unverified; the assessment is not a fair-value estimate.</p><button id="build-selected-report" class="primary" type="button">Build evidence report</button><details class="property-history-disclosure"><summary>Read the area's history and sources</summary><div id="property-history"></div></details></section>
     <section id="workspace" class="panel" aria-labelledby="report-address" hidden>
       <div id="report-switch" class="report-switch" role="region" aria-label="Change open report" hidden>
