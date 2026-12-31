@@ -38,6 +38,11 @@ const data=(features,version)=>({collection:{type:'FeatureCollection',features},
   assert.equal(first.feature.properties.source_geometry_date,99);
   assert.equal(first.path.attributes.get('data-parcel-object'),'1');
   first.path.handlers.get('keydown')({key:'Enter',preventDefault(){}});assert.deepEqual(selected,['0000000001']);
+  const locateSelected=panel.locateSelected;let subjectReturns=0;
+  panel.property={taxkey:'0000000001',address:'INVENTED FROZEN SUBJECT'};panel.locateSelected=()=>subjectReturns++;
+  first.events.get('click')();first.path.handlers.get('keydown')({key:'Enter',preventDefault(){}});
+  assert.equal(subjectReturns,2);assert.deepEqual(selected,['0000000001']);
+  assert.equal(panel.property.address,'INVENTED FROZEN SUBJECT');panel.property=null;panel.locateSelected=locateSelected;
   panel.renderParcels(data([feature(1,0,'0000000011'),feature(2,1),feature(4)],'new-key'));
   assert.notEqual(panel.parcelEntries.get(1).layer,first);
   panel.parcelEntries.get(1).layer.events.get('click')();assert.equal(selected.at(-1),'0000000011');

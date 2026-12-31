@@ -285,14 +285,14 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 266 tests across 34 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 267 tests across 34 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
 - `test_boundaries.py`: invented polygons and an injected downloader check geometry, complete responses, and cache integrity.
 - `test_join.py`: geographic accounting, unmatched records, and rejection of modified inputs.
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
-- `test_property_map.py`: bounded source reconciliation, owner-free geometry, missing context and optional Node checks for response order, cancellation, progress/deadlines and zero-valued facts.
+- `test_property_map.py`: bounded source reconciliation, owner-free geometry, missing context and optional Node checks for response order, cancellation, progress/deadlines, zero-valued facts, selected-label/halo lifecycle and location states.
 - `test_parcel_cache.py`: restart persistence, cache validation/expiry, shared clients, cooldown, empty/failure retention, bounded transport and failed-write/pruning behavior.
 - `test_property_finder.py`: common address forms, exact/grouped IDs, ambiguity, owner-free labels, source invalidation, cache bounds and optional Node checks for nearby browsing/previews.
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
@@ -603,7 +603,7 @@ The complete source inventory is 157 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds four helpers (`mapCitation`, `requestParcelView`, `containsMapView`, `parcelFingerprint`) and eighteen `PropertyMap` methods, inventoried below. The property picker adds three helpers and thirteen methods, inventoried in the discovery section below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds four helpers (`mapCitation`, `requestParcelView`, `containsMapView`, `parcelFingerprint`) and twenty-one `PropertyMap` methods, inventoried below. The property picker adds three helpers and thirteen methods, inventoried in the discovery section below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
@@ -722,6 +722,9 @@ The main screen now uses `property_map.js` and locally vendored Leaflet; the sep
 | `PropertyMap.toggle` | Show separately labeled archival/lending layers and their legends. |
 | `PropertyMap.facts` | Format recorded facts while preserving zero and missing-value meanings. |
 | `PropertyMap.history` | Render scoped reviewed cards with safe source links. |
+| `PropertyMap.updateSelection` | Keep the selected address/return control and label visibility/location state aligned. |
+| `PropertyMap.setSelectedGeometry` | Replace the subject outline, white halo and one permanent plain-text address label together. |
+| `PropertyMap.locateSelected` | Clear an amber preview and return to the checked subject without changing frozen facts or notes. |
 | `PropertyMap.showProperty` | Update facts/history, clear stale highlights and optionally focus/locate the home. |
 | `PropertyMap.openReport` | Read frozen report facts and displayed comparisons into the panel. |
 | `PropertyMap.locateSubject` | Locate the report subject without replacing its frozen facts. |
@@ -774,12 +777,21 @@ The same module's `PropertyLabelCache` shares selected labels between local brow
 | `PropertyPicker.loadLabels` | Cancel obsolete reads, enforce an eight-second deadline, validate replies and retain prior labels/dates on failure. |
 | `PropertyPicker.decorateLayer` | Update one outline's plain-text tooltip and accessible selection label. |
 | `PropertyPicker.decorateLayers` | Apply checked labels across existing paths and update an open preview's label. |
-| `PropertyPicker.renderList` | Render eight rows, current-selection state, record warnings and Locate/Select actions. |
-| `PropertyPicker.refreshControls` | Restore paging, preview and missing/duplicate selection constraints after workspace actions. |
-| `PropertyPicker.highlight` | Reset the old hover/focus highlight and highlight only the target parcel's paths. |
+| `PropertyPicker.renderList` | Keep the selected-home summary, render eight nearby rows and link focus/hover with loaded outlines. |
+| `PropertyPicker.refreshControls` | Update selected/preview badges in place and restore selected/missing/duplicate action constraints. |
+| `PropertyPicker.highlight` | Reset the old hover/focus highlight and highlight matching visible rows and loaded parcel paths. |
 | `PropertyPicker.preview` | Fit loaded geometry in dashed amber without changing checked facts, evidence or notes. |
 | `PropertyPicker.clearPreview` | Remove the preview and optionally return focus to its trigger or nearby heading. |
 
 `loadLabels` uses an AbortController to stop an obsolete local request and a numbered ticket to ignore a reply that still arrives late. Validation occurs before source/cache changes, so an incomplete newer batch cannot erase prior labels. Source modification/retrieval dates describe the MPROP labels, while geometry has its own check date. Strings enter the DOM as text rather than markup.
 
 Locate uses the layers already in `parcelEntries`. Select goes through the existing `openMapProperty` guard and authoritative exact-key lookup. Red/purple/amber overlays are passive so they do not intercept an underlying parcel's click. The browser fixture checks that an invented unsaved note survives locating and cancelling a switch; only an explicitly confirmed successful selection changes the workspace. The new focused Node driver also covers page/filter behavior, malformed and stale replies, plain text, failure dates, focus return and restoring disabled ambiguous-row actions.
+
+
+### Keep selected identity separate from browsing labels
+
+The map's `selected` and `selectedHalo` layers contain the same exact-key browsing geometry with different passive stroke styles. `setSelectedGeometry` replaces both and removes the old tooltip before adding one new plain-text label at their bounding-box center. That center is a display anchor, not an independently established home coordinate. A missing/empty collection leaves no label. `updateSelection` checks whether that anchor is inside the viewport and updates the return-control state. These methods never edit source facts or report bytes.
+
+Selected address labels come from `PropertyMap.property`, which can be frozen report facts. Nearby labels come from the separately checked MPROP batch. The picker's selected summary and selected outline tooltip preserve the selected identity while nearby rows retain their own source-dated labels. `rowControls` holds references to the eight visible items/badges; `refreshControls` updates their states without replacing an active row. Selecting the active outline only recenters it, so it cannot silently replace frozen facts with current records.
+
+Show selected in list uses the current nearby ordering to choose a page after clearing the filter, then focuses the row. Hover/focus links already loaded layers and visible rows without a request. `loadView` refreshes the nearby list before any geometry read so slow/empty responses cannot leave the list tied to an old screen position. The 267-test suite includes the actual selected-label lifecycle, late/failed locations, current-selection action constraints and a covered pan with no HTTP.

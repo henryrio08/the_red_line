@@ -9,7 +9,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Capability | Evidence | Limit |
 | --- | --- | --- |
 | Property discovery | Familiar address forms, exact grouped parcel IDs, address-labeled outlines, nearby paging/filtering, loaded-only previews and protected selection | Labels/geometry have independent dates. Nearby counts are bounding-box candidates from loaded shapes; no external address geocoder or complete property inventory. See [the finder guide](property-finder.md). |
-| Main map workspace | Live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | Exact recent/saved views can load locally; unvisited/expired views need city access. Optional context needs checked local files; no street basemap. |
+| Main map workspace | Persistent selected address/halo, selected-row navigation, linked row/outline highlights, live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | Exact recent/saved views can load locally; unvisited/expired views need city access. Optional context needs checked local files; no street basemap. |
 | Notes validation and download | Shared Python/browser corpus, transfer failure/race checks, actual saved Chrome JSON through packet export | A native-picker selection has not completed through the available automation surfaces. UTF-8 decoder/repeated-import unit checks are not native-picker proof. |
 | Local address-to-packet workflow | Mac browser search, exact selection, 2025/2026 context, editor/packet generation and saved-report/map preparation | Each computer needs its own ignored source snapshots. Windows browser interaction is separate from Windows code tests. |
 | Source revisions | Verified immutable snapshots, full comparison audit and failed-acquisition preservation | API row changes are not authenticated transfer corrections or a real-time sales feed. |
@@ -20,7 +20,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 266 local tests across 34 modules; final property-finder code passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 267 local tests across 34 modules; selected-home checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -223,3 +223,12 @@ Real saved-city searches for `10376 West Villa Avenue`, `10376 Villa` and `073-0
 
 
 The final property-finder code `0a22ec2` passed all 266 tests and browser-script checks on both Windows and Linux in [GitHub run 53046290681](https://github.com/henryrio08/the_red_line/actions/runs/53046290681). Documentation checks resolved 314 local links across 29 Markdown files, paired code fences and the complete 157-function/54-method Python inventory. Subsequent changes save these explanations and observed results.
+
+
+## Selected-home and nearby-outline clarity
+
+The subject now keeps a white halo, red outline and one persistent address/parcel label. Its compact return control retains the selected address and distinguishes a label in view, off screen, locating or unavailable. The label sits at the checked geometry's bounding-box center as a browsing aid, not a surveyed building/entrance point. Missing/empty geometry leaves no marker and preserves recorded facts. A selected outline's click/keyboard action now returns to the subject without refreshing frozen facts.
+
+The nearby list keeps a selected-home summary, page/filter/outside-candidate guidance, a selected-row jump and explicit selected/preview badges. Hover/focus links rows and loaded outlines. The selected action stays disabled after unrelated operations; a preview never reranks comparisons or changes notes. Nearby candidates refresh for the current screen before source requests finish, including empty/failure retention. A four-part key explains selected, nearby, preview and comparison geometry.
+
+All 267 local tests pass across 34 modules. Isolated Mac browser checks covered hidden-row recovery/focus, preview/return with an unsaved invented note, offscreen label state, current-view candidate removal and phone widths of 390/320 pixels. The toolbar remained 44 pixels high; the 320-pixel preview was 284 pixels wide. Real saved city data displayed 116 checked surrounding outlines/57 nearby candidates around the reopened original 2024 subject. Show selected in list reached page five, with the same original source facts and six comparisons. Counts describe that observed browsing view. No captured errors/warnings appeared in the checked tabs. Code CI and native Windows browser/picker verification remain distinct. The [finder guide](property-finder.md#recognize-the-selected-home) records usage and limits.

@@ -13,7 +13,7 @@ The main screen is now an interactive Milwaukee parcel map. Select an address-la
 
 Open [http://127.0.0.1:8767/](http://127.0.0.1:8767/). Use **Sources & data** to download missing property/sales snapshots. Choose an exact parcel on the map or through search, then select **Build evidence report**. The main map uses locally included Leaflet assets and public parcel geometry without street tiles; recent checked views can load from a bounded local cache, while unvisited/expired views still need internet access. Nearby pans and zoom-ins reuse a checked surrounding area, and unchanged parcel paths stay in place. Source requests run in the background with dated saved outlines and retry cooldowns; see [map reliability](docs/parcel-map-reliability.md). Keep the terminal open; Ctrl+C stops it. Optional publisher checks use `--check-updates-hours 24` while the server is running. Each computer keeps its own ignored data.
 
-Use [the property finder guide](docs/property-finder.md) for address examples, nearby filtering and Locate versus Select.
+The selected home keeps a red outline, white halo and address label while you browse. A compact outline key distinguishes nearby parcels, previews and comparisons. Use [the property finder guide](docs/property-finder.md) for address examples, nearby filtering, selected-row navigation and Locate versus Select.
 
 Read [the complete app guide](docs/local-app.md) for setup, map context, notes, update rules and verification. [Release status](docs/release-status.md) distinguishes this usable local release from remaining live-data, review, hosting and research work. Current neighborhood mortgage quotes and a verified real-time transfer feed are not connected.
 
