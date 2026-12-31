@@ -8,6 +8,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 
 | Capability | Evidence | Limit |
 | --- | --- | --- |
+| Property discovery | Familiar address forms, exact grouped parcel IDs, address-labeled outlines, nearby paging/filtering, loaded-only previews and protected selection | Labels/geometry have independent dates. Nearby counts are bounding-box candidates from loaded shapes; no external address geocoder or complete property inventory. See [the finder guide](property-finder.md). |
 | Main map workspace | Live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | Exact recent/saved views can load locally; unvisited/expired views need city access. Optional context needs checked local files; no street basemap. |
 | Notes validation and download | Shared Python/browser corpus, transfer failure/race checks, actual saved Chrome JSON through packet export | A native-picker selection has not completed through the available automation surfaces. UTF-8 decoder/repeated-import unit checks are not native-picker proof. |
 | Local address-to-packet workflow | Mac browser search, exact selection, 2025/2026 context, editor/packet generation and saved-report/map preparation | Each computer needs its own ignored source snapshots. Windows browser interaction is separate from Windows code tests. |
@@ -19,7 +20,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 255 local tests across 33 modules; smooth-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 266 local tests across 34 modules; final property-finder code passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -206,3 +207,19 @@ A real query returned 20 checked surrounding-area outlines. A neighboring reques
 
 
 The final pan/zoom checkpoint `c04b494` passed all 255 tests on both Windows and Linux in [GitHub run 53036911245](https://github.com/henryrio08/the_red_line/actions/runs/53036911245). The real browser displayed 210 initial-area outlines and 120 around the reopened frozen 2024 report; zooming reused that checked area. These are different checked envelopes, not revised evidence cohorts. All six frozen report pairs, the three original hashes and the existing three-source/900-observation price history remain intact. Documentation checks verified 28 Markdown files, 301 local links, code fences and the 153-function/51-method Python inventory. The isolated test preview was stopped, with the real workspace left open.
+
+
+## Easier property discovery
+
+City-wide search now accepts common written direction/street forms, omitted direction/suffix words and ordered prefixes while retaining existing substring matching. Full ten-digit or 3-4-3 parcel IDs use exact matching with leading zeroes retained. Shared-address and duplicate-record ambiguity remain explicit; even a single search match requires selection.
+
+The nearby list groups loaded outlines by taxkey, filters their displayed labels and pages eight rows at a time. Its bounding-box intersection candidates are not a complete neighborhood/property inventory. A separate owner-free MPROP label request supplies addresses/year/state with its own source/retrieval dates. Labels and geometry may differ in date; missing/duplicate records never donate an arbitrary address. Browser/Python caches are each capped at 2,000 entries. Incomplete, unexpected-field and delayed replies cannot replace a newer valid batch or erase earlier checked labels.
+
+Locate previews already loaded geometry in dashed amber without changing reports/notes. Select uses the protected exact-property workflow. Address tooltips/accessible labels, hover/focus highlights and passive selected/comparison overlays make outlines easier to target. Preview cards fit beside the map on desktop and below it on phones. The final control check preserves disabled missing/duplicate actions after unrelated operations.
+
+All 266 local tests pass across 34 modules. The first finder checkpoint `c040522` passed Windows/Linux in [GitHub run 53044806282](https://github.com/henryrio08/the_red_line/actions/runs/53044806282). Isolated Mac browser checks covered twelve invented parcels, paging/filtering, shared-address ambiguity, keyboard outline selection, preview note preservation, cancel and confirmed switching. Both 390/320-pixel layouts fit without horizontal overflow.
+
+Real saved-city searches for `10376 West Villa Avenue`, `10376 Villa` and `073-0430-000` each resolved the same parcel. The real browser labeled all 120 loaded outlines around the reopened 2024 subject and previewed neighboring parcel `0730431000` without replacing its original report. Label batch reuse was observed; no timing or city-availability guarantee is implied. All six frozen report pairs and three original recorded hashes still verify. Imported price history remains three sources/900 groups/900 observations/zero unresolved. The isolated tab/server were closed; the real preview remains available. Native Windows browser/file-picker verification remains separate. [The finder guide](property-finder.md) records usage and limits.
+
+
+The final property-finder code `0a22ec2` passed all 266 tests and browser-script checks on both Windows and Linux in [GitHub run 53046290681](https://github.com/henryrio08/the_red_line/actions/runs/53046290681). Documentation checks resolved 314 local links across 29 Markdown files, paired code fences and the complete 157-function/54-method Python inventory. Subsequent changes save these explanations and observed results.

@@ -8,7 +8,7 @@ For a first pass, read sections 1–4. Then run the app and follow the example i
 
 The Red Line helps someone start with a Milwaukee home, examine recorded facts and comparisons, understand documented historical context, and assemble evidence for further review. The purpose is to help residents question housing valuations and inherited assumptions about neighborhoods.
 
-The main workspace is an interactive parcel map. Selecting an outline or searching an address opens a property/evidence panel alongside it. Historical areas and lending outcomes are optional, separately labeled layers. On phones, the map comes first and the tools follow below. The app brings together information that usually lives in separate places. A homeowner can look at a property's recorded size and assessment, inspect physically similar homes across the city, see where an archival map covers the parcel, add dated observations and questions, and export a packet with its sources attached.
+The main workspace is an interactive parcel map. Selecting an address-labeled outline, searching an address or parcel ID, or choosing from the nearby list opens a property/evidence panel alongside it. Locate previews a loaded parcel in dashed amber while keeping your current report and notes open; Select uses the protected exact-property flow. [The finder guide](property-finder.md) explains search examples and loaded-area limits. Historical areas and lending outcomes are optional, separately labeled layers. On phones, the map comes first and the tools follow below. The app brings together information that usually lives in separate places. A homeowner can look at a property's recorded size and assessment, inspect physically similar homes across the city, see where an archival map covers the parcel, add dated observations and questions, and export a packet with its sources attached.
 
 The code currently organizes evidence. It does not calculate the one correct price for a home, establish why an individual appraisal differs, or decide that someone discriminated. Those conclusions need more than a pattern in public data. Training a model on existing prices would also reproduce aspects of those prices unless its target and evaluation were carefully designed.
 
@@ -84,14 +84,14 @@ Read these by the feature you want to understand, rather than alphabetically.
 | Feature | Files and responsibilities |
 | --- | --- |
 | Local app | `serve.py` handles routes and local access; `local_app.py` coordinates actions; `update_worker.py` performs optional publisher checks. |
-| City property and annual sales | `property_sources.py` defines allowed sources/fields; `download_properties.py` saves checked snapshots; `sales_periods.py` handles year-specific dates/codes; `property_lookup.py` searches and builds reports. |
+| City property and annual sales | `property_sources.py` defines allowed sources/fields; `download_properties.py` saves checked snapshots; `sales_periods.py` handles year-specific dates/codes; `property_lookup.py` searches and builds reports; `property_finder.py` shares conservative address/ID matching and bounded owner-free labels. |
 | Physical comparisons | `comparison_homes.py` selects and ranks candidates; `comparison_view.py` presents their differences; `report_sections.py` keeps optional details available in screen and print views. |
 | Historical geography | `history_sources.py` and `download_history.py` obtain checked shapes; `neighborhood_history.py` intersects parcels with archival areas and builds cards. |
 | Location and condition review | `prepare_comparison_locations.py` obtains relevant parcel geometry; `comparison_review.py` checks distance/record differences; `review_view.py` presents the review questions. |
 | Evidence and notes | `evidence_packet.py` validates report/notes data; `build_evidence_packet.py` packages it; `packet_view.py` renders its summary; `build_notes_editor.py` creates the editor. |
 | Transfer and state-price observations | `conveyances.py` handles the city's latest transfer fields. `import_retr.py` handles small public XML; `import_retr_monthly.py` streams monthly XML; `download_retr_monthly.py` assists public browser downloading. `watch_retr.py` watches completed local reports; `retr_history.py` accumulates observations. |
 | Source changes and rates | `snapshot_changes.py` compares selected snapshot rows; `mortgage_rates.py` reads the national benchmark; `local_mortgage_rates.py` summarizes the fixed historical HMDA product. |
-| Main map | `property_map.py` validates bounded public parcel views and checked local context; `parcel_cache.py` reuses checked windows and coordinates one background browsing worker; `property_map.js` renders parcels, facts, history and comparison locations. `local_app.py` and `serve.py` connect exact selection and frozen report summaries. |
+| Main map | `property_map.py` validates bounded public parcel views and checked local context; `parcel_cache.py` reuses checked windows and coordinates one background browsing worker; `property_map.js` renders parcels, facts, history and comparison locations; `property_picker.js` labels outlines and manages nearby filtering, paging and loaded-only previews. `local_app.py` and `serve.py` connect exact selection and frozen report summaries. |
 | Lending map | `hmda.py` holds shared cohort rules; `explore.py` inspects input; `prepare_hmda.py` selects records; `summarize_tracts.py` counts outcomes; `download_boundaries.py` obtains tract shapes; `join_boundaries.py` joins them; `build_map.py` creates the map. |
 
 ## 4. What each data feature means
@@ -150,7 +150,7 @@ Now search an address and follow this path in VS Code:
 1. The form is in `templates/app.html`. `app.css` controls its appearance.
 2. `templates/app.js` catches the submit event and requests `/api/search?q=...`. The text is encoded for a URL.
 3. `serve.py` accepts that local route and calls `LocalApp.search`.
-4. `local_app.py` loads a checked MPROP snapshot and calls `search_properties` in `property_lookup.py`.
+4. `local_app.py` loads a checked MPROP snapshot and calls `search_properties` in `property_lookup.py`. Shared `property_finder.py` accepts common direction/street words, omitted direction/suffix words and ordered prefixes, while retaining substring matching. A complete ten-digit or grouped parcel ID uses exact matching.
 5. Matching parcel choices return as JSON. JavaScript labels the expandable results with the submitted search; the user chooses the exact parcel instead of the program guessing an ambiguous address.
 6. Selecting a search result or map outline calls `openMapProperty`, the `/api/map/property` route and `LocalApp.map_property`. Checked MPROP facts, exact parcel geometry and sourced history appear in the panel. **Build evidence report** then calls `LocalApp.create_report` and shared `build_report`. It uses the selected annual sales data, comparison rules and prepared context.
 7. The builder creates HTML and a JSON audit. The app verifies the pair and publishes the completed version.
@@ -270,3 +270,6 @@ The main map now returns dated saved outlines or progress immediately instead of
 
 
 Nearby map movement now reuses one checked surrounding rectangle, normally with a small bounded cushion beyond the screen. It can avoid HTTP within that recent area. The renderer indexes parcels by object ID and retains unchanged Leaflet layers instead of clearing every path on every poll. Counts and dates describe the checked area; this browsing optimization does not change property facts, comparisons or frozen evidence. See [pan/zoom behavior](parcel-map-reliability.md#smoother-pans-and-zooms).
+
+
+Property discovery now has its own small browser component. Global search accepts familiar written address forms or an exact parcel ID. A nearby list groups loaded geometry, pages and filters labels and offers Locate separately from Select. Labels use a checked city-record snapshot; outlines use the city's geometry service. Their dates remain independent. The amber preview reads only loaded paths and cannot change a report or notes; choosing Select reaches the same protected exact-key flow as a map click. The [finder guide](property-finder.md) walks through the controls, and the learning reference inventories the new helpers and methods.

@@ -140,7 +140,11 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `sales_periods.py` | `sales_definition` | Require an explicitly supported integer sales year and return its source contract. |
 | `sales_periods.py` | `vacant_status` | Interpret that year's declared raw flags while retaining unknowns. |
 | `sales_periods.py` | `profile_sales` | Check dates and IDs, count observed coverage/missing values, and retain future anomalies. |
-| `property_lookup.py` | `search_properties` | Return address candidates and their total count without silently selecting a parcel. |
+| `property_finder.py` | `address_tokens` | Normalize common direction/street words for matching without rewriting displayed records. |
+| `property_finder.py` | `address_matches` | Match ordered word prefixes with omitted direction/suffix words allowed. |
+| `property_finder.py` | `parcel_keys` | Bound and normalize one unique batch of up to 500 exact parcel IDs. |
+| `property_finder.py` | `read_labels` | Project only requested address/year/state fields; keep missing and duplicate records explicit. |
+| `property_lookup.py` | `search_properties` | Return conservative address or exact parcel-ID candidates and their full count without silently choosing a parcel. |
 | `property_lookup.py` | `find_property` | Require exactly one property record for a parcel ID. |
 | `property_lookup.py` | `recorded_sales` | Keep nonfuture matching events in the selected year and sort by date/API row ID. |
 | `property_lookup.py` | `number_label` | Format recorded numbers and label missing or unestablished values. |
@@ -281,7 +285,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 220 tests across thirty-one modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 266 tests across 34 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -290,6 +294,7 @@ The current suite has 220 tests across thirty-one modules. The main checks are l
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
 - `test_property_map.py`: bounded source reconciliation, owner-free geometry, missing context and optional Node checks for response order, cancellation, progress/deadlines and zero-valued facts.
 - `test_parcel_cache.py`: restart persistence, cache validation/expiry, shared clients, cooldown, empty/failure retention, bounded transport and failed-write/pruning behavior.
+- `test_property_finder.py`: common address forms, exact/grouped IDs, ambiguity, owner-free labels, source invalidation, cache bounds and optional Node checks for nearby browsing/previews.
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
 - `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
 - `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, report provenance, annual isolation, and missing-period failure.
@@ -517,7 +522,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 153 top-level Python functions plus the following 51 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 157 top-level Python functions plus the following 54 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -537,6 +542,9 @@ The complete source inventory is 153 top-level Python functions plus the followi
 | `local_app.py` | `LocalApp.search` | Return bounded ambiguous address matches with retrieval time. |
 | `local_app.py` | `LocalApp.map_layers` | Offer checked optional context with explicit missing states. |
 | `local_app.py` | `LocalApp.map_view` | Browse a bounded city parcel window without building evidence. |
+| `property_finder.py` | `PropertyLabelCache.__init__` | Own one lock, source identity and bounded in-memory label cache. |
+| `property_finder.py` | `PropertyLabelCache.labels` | Stage selected labels, recheck source identity and retain at most 2,000 entries with copy isolation. |
+| `local_app.py` | `LocalApp.map_labels` | Return owner-free labels from a checked city snapshot with independent source/retrieval dates. |
 | `local_app.py` | `LocalApp.map_property` | Read exact checked property facts, cached geometry and sourced history. |
 | `local_app.py` | `LocalApp.map_report` | Read the frozen report facts/comparisons for the adjacent panel. |
 | `local_app.py` | `LocalApp.create_report` | Publish a new complete frozen report pair. |
@@ -595,14 +603,14 @@ The complete source inventory is 153 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds four helpers (`mapCitation`, `requestParcelView`, `containsMapView`, `parcelFingerprint`) and eighteen `PropertyMap` methods, inventoried below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds four helpers (`mapCitation`, `requestParcelView`, `containsMapView`, `parcelFingerprint`) and eighteen `PropertyMap` methods, inventoried below. The property picker adds three helpers and thirteen methods, inventoried in the discovery section below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
 The national benchmark's source date is the PMMS publication date, not a per-neighborhood observation. The parser fails if labels are missing/ambiguous or dates/values are invalid. The original HTML is retained without executing it. A trained sales-price model and a finding of fair value remain different future questions; see [release status](release-status.md).
 
 
-The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these transport helpers and the report-switch/navigation helpers under Node without attaching page startup actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory is now eighteen app helpers, seven notes-editor helpers and eighteen notes-editor methods.
+The paste path is explicit: typing JSON does not replace form notes. `importPasted` builds a UTF-8 Blob, then reuses `importNotes`, its async ticket and its replacement choice. For packets, `notesSource` accepts one source only, and `notesBytes` encodes that source without reserializing its JSON. A selected file retains original bytes; pasted text is a new UTF-8 copy. The app script exports these transport helpers and the report-switch/navigation helpers under Node without attaching page startup actions. `check_app_notes.cjs` verifies both paths and the Python test carries their exact bytes through packet export. The browser inventory has nineteen app helpers, seven notes-editor helpers and eighteen notes-editor methods. The main map and property picker have their own complete inventories below.
 
 
 ### Follow the current report workspace
@@ -740,3 +748,38 @@ A viewport is the rectangle currently visible on screen. The city worker normall
 `parcelEntries` is a JavaScript Map keyed by city object ID. Reconciliation keeps existing Leaflet layers when their geometry/key fingerprint is unchanged, updates metadata in place, and creates/removes only changed features. A content version avoids repeating even that work for unchanged progress responses. The fingerprint uses explicit geometry type/coordinates rather than object field order. Tests retain layer identity across metadata/field-order changes and verify that changing one feature in a 500-feature collection replaces exactly one path. They measure operations, not an FPS guarantee.
 
 Movement settles for 180 ms before a needed read. A ResizeObserver tells Leaflet when the real canvas changes, while a reserved compact toolbar and stable status area prevent avoidable layout changes. Check outlines explicitly requests a fresh check, including inside a recent area. The [reliability guide](parcel-map-reliability.md) explains current policy and the isolated source-call log used for browser verification.
+
+
+## Learn property discovery
+
+[The finder guide](property-finder.md) explains the visible controls. Study search before the nearby list: `property_lookup.search_properties` calls `address_tokens` and `address_matches` from the new `property_finder.py`. Tokenization splits a string into words; a small dictionary turns written words such as WEST and AVENUE into the forms used by the city. An iterator advances through recorded words so prefix matches must occur in the same order. The original strings are still displayed. Exact full parcel IDs take a separate path, so leading zeroes and ambiguity stay explicit.
+
+The same module's `PropertyLabelCache` shares selected labels between local browser requests. An OrderedDict remembers recently used entries. Its Lock prevents two request threads from committing different staged caches at the same time. A successful CSV scan verifies the checked source hash before replacing the cache; a failed scan leaves its prior state intact. Copying the requested labels means a caller cannot mutate the stored entries. A source change invalidates earlier labels; the cache is capped at 2,000 entries and a request at 500 unique keys. This cache does not hold owner/mailing fields or alter frozen evidence.
+
+`PropertyPicker` is the browser counterpart. It receives the existing PropertyMap object, rather than creating a second map or fetching a separate set of outlines. A JavaScript Map stores labels by taxkey. `visibleRecords` groups loaded layers whose bounding rectangles touch the screen, and paging limits the visible list to eight rows. Those are browsing candidates, not a complete neighborhood count. Its local filter searches displayed text/parcel digits; common written address forms belong in city-wide search.
+
+| Helper in `property_picker.js` | Responsibility |
+| --- | --- |
+| `propertyLabel` | Use a unique recorded address or an explicit parcel-number fallback. |
+| `filterPropertyRows` | Match displayed text tokens or a normalized grouped parcel ID within loaded rows. |
+| `checkedPropertyLabels` | Require a complete, unique, requested, allowed-field batch before replacing browser cache/source state. |
+
+| PropertyPicker method | Responsibility |
+| --- | --- |
+| `PropertyPicker.constructor` | Own label/source/request state, pagination, preview, hover and current selection controls. |
+| `PropertyPicker.init` | Mount one passive preview layer and connect the nearby filter, pager and preview controls. |
+| `PropertyPicker.canSelect` | Allow an authoritative exact lookup unless the checked label explicitly reports missing/duplicate records. |
+| `PropertyPicker.visibleRecords` | Group nearby bounding-box candidates by taxkey and sort their labels. |
+| `PropertyPicker.update` | Refresh nearby rows and request labels only when loaded keys/check time changes. |
+| `PropertyPicker.loadLabels` | Cancel obsolete reads, enforce an eight-second deadline, validate replies and retain prior labels/dates on failure. |
+| `PropertyPicker.decorateLayer` | Update one outline's plain-text tooltip and accessible selection label. |
+| `PropertyPicker.decorateLayers` | Apply checked labels across existing paths and update an open preview's label. |
+| `PropertyPicker.renderList` | Render eight rows, current-selection state, record warnings and Locate/Select actions. |
+| `PropertyPicker.refreshControls` | Restore paging, preview and missing/duplicate selection constraints after workspace actions. |
+| `PropertyPicker.highlight` | Reset the old hover/focus highlight and highlight only the target parcel's paths. |
+| `PropertyPicker.preview` | Fit loaded geometry in dashed amber without changing checked facts, evidence or notes. |
+| `PropertyPicker.clearPreview` | Remove the preview and optionally return focus to its trigger or nearby heading. |
+
+`loadLabels` uses an AbortController to stop an obsolete local request and a numbered ticket to ignore a reply that still arrives late. Validation occurs before source/cache changes, so an incomplete newer batch cannot erase prior labels. Source modification/retrieval dates describe the MPROP labels, while geometry has its own check date. Strings enter the DOM as text rather than markup.
+
+Locate uses the layers already in `parcelEntries`. Select goes through the existing `openMapProperty` guard and authoritative exact-key lookup. Red/purple/amber overlays are passive so they do not intercept an underlying parcel's click. The browser fixture checks that an invented unsaved note survives locating and cancelling a switch; only an explicitly confirmed successful selection changes the workspace. The new focused Node driver also covers page/filter behavior, malformed and stale replies, plain text, failure dates, focus return and restoring disabled ambiguous-row actions.
