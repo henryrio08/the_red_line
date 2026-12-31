@@ -373,3 +373,13 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
 .preview-line { border:2px dashed #8a5c20; }
 .comparison-line { border:3px solid #58388b; background:#e4dbef; }
 @media(max-width:390px) { .parcel-key { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; } #map-selected { max-width:42%; padding:5px 7px; } #map-refresh { font-size:11px; padding:5px 7px; } }
+
+.browse-selection { margin:14px 0 18px; padding:12px; border:1px solid var(--line); border-left:3px solid var(--red); background:#f7e7de55; }
+.browse-selection .eyebrow { margin:0 0 5px; font-size:10px; }
+.browse-selection strong { display:block; overflow-wrap:anywhere; }
+.browse-selection .note { margin:6px 0; }
+.browse-list .preview-parcel { border-left:3px dashed #8a5c20; padding-left:12px; }
+.browse-list .highlighted-parcel { background:#e4e8dc; }
+.browse-list li:focus { outline:2px solid var(--red); outline-offset:2px; }
+.parcel-state { font:10px/1.5 var(--mono); text-transform:uppercase; color:var(--red); }
+.preview-parcel .parcel-state { color:#795019; }

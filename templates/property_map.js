@@ -67,7 +67,8 @@ class PropertyMap {
     const label=document.createElement('span');
     this.parcelEntries.set(feature.properties.object_id,{layer,label,signature:parcelFingerprint(feature)}); label.textContent='Parcel '+feature.properties.taxkey;
     const select=()=> {
-      if(this.picker && !this.picker.canSelect(feature.properties.taxkey))this.picker.preview(feature.properties.taxkey);
+      if(this.property && this.property.taxkey===feature.properties.taxkey)this.locateSelected();
+      else if(this.picker && !this.picker.canSelect(feature.properties.taxkey))this.picker.preview(feature.properties.taxkey);
       else window.openMapProperty(feature.properties.taxkey);
     };
     layer.bindTooltip(label); layer.on('click',select);

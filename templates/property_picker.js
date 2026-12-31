@@ -30,7 +30,7 @@ class PropertyPicker {
     this.owner=owner; this.labels=new Map(); this.source=null;
     this.labelTicket=0; this.labelController=null; this.requestSignature=null;
     this.page=0; this.pageCount=0; this.visibleSignature=null; this.previewKey=null;
-    this.previewLayer=null; this.previewTrigger=null; this.hovered=[]; this.selectControls=[];
+    this.previewLayer=null; this.previewTrigger=null; this.hovered=[]; this.selectControls=[]; this.rowControls=[];
   }
   init() {
     this.previewLayer=L.geoJSON(null,{interactive:false,style:{color:'#8a5c20',weight:3,dashArray:'5 4',fillOpacity:.12}}).addTo(this.owner.map);
@@ -38,6 +38,13 @@ class PropertyPicker {
     document.getElementById('browse-prev').addEventListener('click',()=> {this.page=Math.max(0,this.page-1);this.renderList();});
     document.getElementById('browse-next').addEventListener('click',()=> {this.page=Math.min(Math.max(0,this.pageCount-1),this.page+1);this.renderList();});
     document.getElementById('browse-retry').addEventListener('click',()=> {this.requestSignature=null;this.update();});
+    document.getElementById('browse-selected-locate').addEventListener('click',()=>this.owner.locateSelected());
+    document.getElementById('browse-selected-show').addEventListener('click',()=> {
+      const index=this.visibleRecords().findIndex(row=>this.owner.property && row.taxkey===this.owner.property.taxkey);
+      if(index<0)return;
+      document.getElementById('browse-filter').value='';this.page=Math.floor(index/8);this.renderList();
+      const row=this.rowControls.find(row=>row.key===this.owner.property.taxkey);if(row)row.item.focus();
+    });
     document.getElementById('preview-close').addEventListener('click',()=>this.clearPreview(true));
     document.getElementById('preview-select').addEventListener('click',()=> {if(this.previewKey && this.canSelect(this.previewKey))window.openMapProperty(this.previewKey);});
     this.renderList();
@@ -95,10 +102,11 @@ class PropertyPicker {
   }
   decorateLayer(entry) {
     if(!entry)return;
-    const key=entry.layer.feature.properties.taxkey, label=propertyLabel(this.labels.get(key),key);
-    if(entry.label)entry.label.textContent=label+' · Parcel '+key;
+    const key=entry.layer.feature.properties.taxkey, selected=this.owner.property && this.owner.property.taxkey===key;
+    const label=selected && this.owner.property.address ? this.owner.property.address : propertyLabel(this.labels.get(key),key);
+    if(entry.label)entry.label.textContent=(selected ? 'Selected home · ' : '')+label+' · Parcel '+key;
     const path=entry.layer.getElement();
-    if(path)path.setAttribute('aria-label',this.canSelect(key) ? 'Select property '+label+', parcel '+key : 'Preview parcel '+key+'; no unique current record');
+    if(path){path.setAttribute('aria-current',selected ? 'true' : 'false');path.setAttribute('aria-label',selected ? 'Return to selected home '+label+', parcel '+key : this.canSelect(key) ? 'Select property '+label+', parcel '+key : 'Preview parcel '+key+'; no unique current record');}
   }
   decorateLayers() {
     for(const entry of this.owner.parcelEntries.values())this.decorateLayer(entry);
@@ -113,17 +121,26 @@ class PropertyPicker {
     if(signature!==this.visibleSignature){this.page=0;this.visibleSignature=signature;}
     const rows=filterPropertyRows(nearby,document.getElementById('browse-filter').value);
     this.pageCount=Math.ceil(rows.length/8);this.page=Math.max(0,Math.min(this.page,Math.max(0,this.pageCount-1)));
-    const start=this.page*8, list=document.getElementById('browse-list');list.replaceChildren();this.selectControls=[];
+    const start=this.page*8, list=document.getElementById('browse-list');list.replaceChildren();this.selectControls=[];this.rowControls=[];
+    const selected=this.owner.property, selectedIndex=selected ? rows.findIndex(row=>row.taxkey===selected.taxkey) : -1;
+    document.getElementById('browse-selection').hidden=!selected;
+    document.getElementById('browse-selection-address').textContent=selected ? selected.address || 'Parcel '+selected.taxkey : '';
+    document.getElementById('browse-selected-show').hidden=!selected || !nearby.some(row=>row.taxkey===selected.taxkey);
+    document.getElementById('browse-selection-note').textContent=selected ? 'Parcel '+selected.taxkey+' · '+(selectedIndex>=0 ? 'Selected row is on page '+(Math.floor(selectedIndex/8)+1)+'.' : nearby.some(row=>row.taxkey===selected.taxkey) ? 'Hidden by this filter. Show selected in list clears the filter.' : 'Outside these loaded nearby candidates. Return to its checked location.') : '';
     document.getElementById('browse-summary').textContent='Browse this area · '+nearby.length+' loaded parcels';
     document.getElementById('browse-count').textContent=rows.length ? 'Showing '+(start+1)+'–'+Math.min(start+8,rows.length)+' of '+rows.length+' matching loaded parcels.' : nearby.length ? 'No loaded labels match that filter. Clear it or use the city-wide search above.' : 'No nearby outlines are loaded. Zoom closer or use the city-wide search above.';
     for(const row of rows.slice(start,start+8)) {
       const item=document.createElement('li');
-      if(this.owner.property && this.owner.property.taxkey===row.taxkey){item.setAttribute('aria-current','true');item.className='current-parcel';}
+      item.setAttribute('tabindex','-1');
+      const badge=this.owner.text(item,'','span');badge.className='parcel-state';
+      this.rowControls.push({item,badge,key:row.taxkey});
+      item.addEventListener('mouseenter',()=>this.highlight(row.taxkey));item.addEventListener('mouseleave',()=>this.highlight(null));
+      item.addEventListener('focusin',()=>this.highlight(row.taxkey));item.addEventListener('focusout',()=>this.highlight(null));
       this.owner.text(item,row.label,'strong');
       this.owner.text(item,'Parcel '+row.taxkey+(row.record && row.record.assessment_year ? ' · assessment '+row.record.assessment_year : ''),'small');
       if(row.record && row.record.record_state!=='found')this.owner.text(item,row.record.record_state==='missing' ? 'No matching record in the checked city snapshot.' : 'Multiple current records; exact selection needs review.','small');
       const actions=document.createElement('div');actions.className='parcel-actions';
-      for(const [label,action] of [['Locate',()=>this.preview(row.taxkey)],['Select',()=>{if(this.canSelect(row.taxkey))window.openMapProperty(row.taxkey);}]]) {
+      for(const [label,action] of [['Locate',()=>this.preview(row.taxkey)],['Select',()=>{if(this.canSelect(row.taxkey) && (!this.owner.property || this.owner.property.taxkey!==row.taxkey))window.openMapProperty(row.taxkey);}]]) {
         const button=document.createElement('button');button.type='button';button.textContent=label;
         button.setAttribute('aria-label',label+' '+row.label+', parcel '+row.taxkey);
         if(label==='Select'){button.disabled=!this.canSelect(row.taxkey);this.selectControls.push({button,key:row.taxkey});}
@@ -134,7 +151,13 @@ class PropertyPicker {
     this.refreshControls();
   }
   refreshControls() {
-    for(const {button,key} of this.selectControls)button.disabled=!this.canSelect(key);
+    for(const {button,key} of this.selectControls){const selected=this.owner.property && this.owner.property.taxkey===key;button.disabled=selected || !this.canSelect(key);button.textContent=selected ? 'Selected' : 'Select';}
+    for(const {item,badge,key} of this.rowControls) {
+      const selected=this.owner.property && this.owner.property.taxkey===key, preview=this.previewKey===key;
+      item.setAttribute('aria-current',selected ? 'true' : 'false');
+      item.classList[selected ? 'add' : 'remove']('current-parcel');item.classList[preview ? 'add' : 'remove']('preview-parcel');
+      badge.hidden=!selected && !preview;badge.textContent=selected ? 'Selected home' : preview ? 'Preview only' : '';
+    }
     document.getElementById('browse-prev').disabled=this.page<=0;
     document.getElementById('browse-next').disabled=this.pageCount===0 || this.page>=this.pageCount-1;
     document.getElementById('browse-pages').hidden=this.pageCount<=1;
@@ -143,11 +166,13 @@ class PropertyPicker {
   highlight(key) {
     for(const layer of this.hovered)layer.setStyle({color:'#596b5b',weight:1,fillColor:'#fffdf7',fillOpacity:.55});
     this.hovered=[];
+    for(const row of this.rowControls)row.item.classList[row.key===key ? 'add' : 'remove']('highlighted-parcel');
     if(key)for(const entry of this.owner.parcelEntries.values())if(entry.layer.feature.properties.taxkey===key) {
       entry.layer.setStyle({color:'#8a5c20',weight:2,fillOpacity:.7});this.hovered.push(entry.layer);
     }
   }
   preview(key) {
+    if(this.owner.property && this.owner.property.taxkey===key){this.owner.locateSelected();return;}
     const features=[...this.owner.parcelEntries.values()].filter(entry=>entry.layer.feature.properties.taxkey===key).map(entry=>entry.layer.feature);
     if(!features.length){this.owner.status('That outline is no longer loaded. Search its parcel number to select the exact property.');return;}
     this.previewTrigger=document.activeElement;this.previewKey=key;
@@ -164,6 +189,7 @@ class PropertyPicker {
   clearPreview(restoreFocus=false) {
     if(this.previewLayer)this.previewLayer.clearLayers();this.previewKey=null;
     document.getElementById('map-preview').hidden=true;document.querySelector('.map-canvas').classList.remove('has-preview');
+    this.refreshControls();
     if(restoreFocus) {
       const target=this.previewTrigger && this.previewTrigger.isConnected ? this.previewTrigger : document.getElementById('browse-summary');
       target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
