@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from parcel_cache import ParcelViewCache, FRESH_SECONDS, MAX_AGE_SECONDS, MAX_VIEWS, MAX_BYTES, json_bytes, view_key, validate_saved_view, request_parcel_json
+from parcel_cache import ParcelViewCache, FRESH_SECONDS, MAX_AGE_SECONDS, MAX_VIEWS, MAX_BYTES, json_bytes, view_key, validate_saved_view, request_parcel_json, buffered_bounds, contains_bounds
 import test_property_map as map_fixtures
 
 BOUNDS = [-87.963,43.045,-87.961,43.047]
@@ -61,7 +61,7 @@ class ParcelCacheTests(unittest.TestCase):
         self.assertEqual(len(self.calls),2)
 
     def test_stale_cache_is_immediate_and_failure_keeps_disk_then_backs_off(self):
-        self.fill(); path = self.root/(view_key(BOUNDS)+'.json'); before = path.read_bytes()
+        self.fill(); path = self.root/(view_key(buffered_bounds(BOUNDS))+'.json'); before = path.read_bytes()
         self.now += FRESH_SECONDS+1
         response = self.cache.view(BOUNDS)
         self.assertEqual(response['state'],'cached'); self.assertTrue(response['refreshing']); self.assertEqual(response['count'],1)
@@ -82,11 +82,11 @@ class ParcelCacheTests(unittest.TestCase):
             self.cache.view([-87.963+step/100000,43.045,-87.961,43.047])
         self.assertEqual(len(self.jobs),1); self.assertEqual(self.calls,[])
         self.jobs.pop()()
-        other=[-87.963,43.045,-87.9609,43.047]
+        other=[-87.963,43.045,-87.9604,43.047]
         self.cache.view(other); self.assertEqual(len(self.jobs),1)
 
     def test_empty_refresh_does_not_erase_previous_nonempty_view(self):
-        self.fill(); path=self.root/(view_key(BOUNDS)+'.json'); before=path.read_bytes()
+        self.fill(); path=self.root/(view_key(buffered_bounds(BOUNDS))+'.json'); before=path.read_bytes()
         self.cache.fetch=lambda url: {'count':0} if 'returnCountOnly' in url else {'type':'FeatureCollection','features':[]}
         self.cache.view(BOUNDS,refresh=True); self.jobs.pop()()
         result=self.cache.view(BOUNDS)
@@ -95,7 +95,7 @@ class ParcelCacheTests(unittest.TestCase):
         self.assertEqual(len(self.jobs),0)
 
     def test_corrupt_expired_and_wrong_source_caches_are_not_displayed(self):
-        self.fill(); path=self.root/(view_key(BOUNDS)+'.json'); original=path.read_bytes()
+        self.fill(); path=self.root/(view_key(buffered_bounds(BOUNDS))+'.json'); original=path.read_bytes()
         path.write_bytes(b'{broken'); result=self.make_cache().view(BOUNDS)
         self.assertIsNone(result['collection']); self.jobs.pop()()
         path.write_bytes(original); self.now+=MAX_AGE_SECONDS+1
@@ -183,3 +183,58 @@ class ParcelCacheTests(unittest.TestCase):
         self.now+=30;self.cache.fetch=self.fetch
         self.assertTrue(self.cache.view(BOUNDS)['refreshing']);self.jobs.pop()()
         self.assertEqual(self.cache.view(BOUNDS)['state'],'ready');self.assertIsNone(self.cache.failed_key)
+
+    def test_small_pans_and_zoom_ins_reuse_one_checked_surrounding_window(self):
+        first=self.fill();self.assertEqual(first['coverage_bounds'],list(buffered_bounds(BOUNDS)))
+        for bounds in ([-87.9629,43.0451,-87.9609,43.0471],[-87.9625,43.0455,-87.9615,43.0465]):
+            result=self.cache.view(bounds)
+            self.assertEqual(result['state'],'ready');self.assertEqual(result['data_version'],first['data_version'])
+            self.assertTrue(contains_bounds(result['coverage_bounds'],bounds))
+        self.assertEqual(len(self.calls),2);self.assertEqual(self.jobs,[])
+        restarted=self.make_cache();self.assertEqual(restarted.view([-87.9625,43.0455,-87.9615,43.0465])['state'],'ready')
+        self.assertEqual(len(self.calls),2)
+
+    def test_partial_overlap_cannot_claim_a_complete_saved_window(self):
+        self.fill()
+        result=self.cache.view([-87.962,43.045,-87.9604,43.047])
+        self.assertIsNone(result['collection']);self.assertTrue(result['refreshing'])
+        self.assertEqual(len(self.jobs),1)
+
+    def test_dense_buffer_falls_back_to_the_requested_window_without_truncation(self):
+        calls=[]
+        def fetch(url):
+            calls.append(url)
+            if len(calls)==1:return {'count':501}
+            return self.fetch(url)
+        self.cache.fetch=fetch
+        result=self.fill()
+        self.assertEqual(len(calls),3);self.assertEqual(result['coverage_bounds'],BOUNDS)
+        self.assertEqual(result['count'],1)
+
+    def test_buffer_stays_inside_region_and_never_expands_a_wide_request(self):
+        for bounds in (BOUNDS,[-88.3,42.75,-88.299,42.751],[-87.601,43.299,-87.6,43.3]):
+            self.assertTrue(contains_bounds(buffered_bounds(bounds),bounds))
+            from property_map import map_bounds
+            self.assertEqual(tuple(map_bounds(buffered_bounds(bounds))),buffered_bounds(bounds))
+        bounds=[-88.1,43,-88.065,43.035]
+        self.assertEqual(buffered_bounds(bounds),tuple(bounds))
+
+    def test_adjacent_saved_windows_are_not_merged_across_unchecked_gaps(self):
+        from property_map import browse_parcels
+        native=browse_parcels(BOUNDS,fetch=self.fetch)
+        native['checked_at_utc']=datetime.fromtimestamp(self.now,timezone.utc).isoformat()
+        for half in ([-87.963,43.045,-87.962,43.047],[-87.962,43.045,-87.961,43.047]):
+            self.cache._save(view_key(half),half,native)
+        response=self.cache.view(BOUNDS)
+        self.assertIsNone(response['collection']);self.assertTrue(response['refreshing'])
+
+    def test_geometry_version_changes_with_content_but_not_a_new_check_time(self):
+        first=self.fill();self.now+=1
+        self.cache.view(BOUNDS,refresh=True);self.jobs.pop()()
+        second=self.cache.view(BOUNDS)
+        self.assertNotEqual(second['checked_at_utc'],first['checked_at_utc'])
+        self.assertEqual(second['data_version'],first['data_version'])
+        ring=self.feature['geometry']['coordinates'][0]
+        self.feature['geometry']['coordinates'][0]=[[x+.00001,y] for x,y in ring]
+        self.now+=1;self.cache.view(BOUNDS,refresh=True);self.jobs.pop()()
+        self.assertNotEqual(self.cache.view(BOUNDS)['data_version'],first['data_version'])

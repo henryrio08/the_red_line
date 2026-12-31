@@ -950,3 +950,10 @@ A review found that an explicit refresh of a still-recent saved view could retur
 
 
 The final code `f7111d5` passed all 245 tests on both Windows and Linux in [GitHub run 52924031551](https://github.com/henryrio08/the_red_line/actions/runs/52924031551). The final real browser showed 57 checked initial-window outlines and 79 around the reopened 2024 subject, with the same six frozen comparisons. All six report pairs and the three original saved hashes verify; real price history remains unchanged. Documentation checks resolved 298 local links across 28 Markdown files and the complete 151-function/50-method Python inventory. This documentation-only commit records those results and closes the isolated preview while leaving the real app available.
+
+
+## Reusing a checked area while panning and zooming
+
+`src/parcel_cache.py` adds a 20% cushion on each side of a requested viewport, within the existing city/size limits. If the expanded query is too dense, the worker retries the exact viewport; it never silently truncates shapes or requires extra zoom solely because of the cushion. Cached entries keep their actual checked bounds and native source counts. The API declares those bounds separately from screen coordinates and adds a content version for geometry, independent of the check time.
+
+`contains_bounds` and `_covering` reuse one fully checked enclosing window, including after restart. A partial overlap or a union of neighboring files cannot masquerade as a checked window. Existing cache files still validate under the same source/date/field/checksum contract. `tests/test_parcel_cache.py` checks neighboring pans, zoom-ins, restart reuse, partial/adjacent windows, region limits, dense-buffer fallback and content-version changes without altering report evidence.

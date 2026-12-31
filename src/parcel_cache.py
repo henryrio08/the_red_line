@@ -38,6 +38,19 @@ def view_key(bounds):
     return hashlib.sha256(json_bytes(list(bounds))).hexdigest()
 
 
+def contains_bounds(outer, inner):
+    """Reuse only one envelope that contains the whole requested viewport, never a union."""
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
+def buffered_bounds(values):
+    """Prepare a modest 20% cushion per side, within the same city/size limits."""
+    west, south, east, north = map_bounds(values)
+    dx, dy = (east-west)*.2, (north-south)*.2
+    padded = (max(-88.3,west-dx), max(42.75,south-dy), min(-87.6,east+dx), min(43.3,north+dy))
+    return padded if padded[2]-padded[0] <= .04 and padded[3]-padded[1] <= .04 else (west,south,east,north)
+
+
 def request_parcel_json(url):
     """Bound public browsing reads and socket waits without changing evidence downloads."""
     request = Request(url, headers={'User-Agent':'TheRedLine/0.1 educational research', 'Accept':'application/json'})
@@ -118,7 +131,8 @@ class ParcelViewCache:
     def _read(self, key, bounds):
         """Ignore broken/expired cache entries; do not make source failure hide evidence."""
         if key in self.memory:
-            result = self.memory[key]
+            stored_bounds, result = self.memory[key]
+            if tuple(bounds) != tuple(stored_bounds): return None
             checked = datetime.fromisoformat(result['checked_at_utc']).timestamp()
             if -60 <= self.clock()-checked <= MAX_AGE_SECONDS:
                 self.memory.move_to_end(key)
@@ -134,11 +148,41 @@ class ParcelViewCache:
             payload = {name:saved[name] for name in ('format_version','bounds','result')}
             if hashlib.sha256(json_bytes(payload)).hexdigest() != saved['sha256']: return None
             result = validate_saved_view(saved['result'], bounds, self.clock())
-            self.memory[key] = result
+            self.memory[key] = (tuple(bounds), result)
             while len(self.memory) > MAX_VIEWS: self.memory.popitem(last=False)
             return result
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             return None
+
+    def _covering(self, bounds):
+        """Find a checked enclosing window, preferring recent data and a small area."""
+        candidates = {}
+        for key, (envelope, result) in list(self.memory.items()):
+            if contains_bounds(envelope, bounds): candidates[key] = (envelope, result['checked_at_utc'])
+        try:
+            paths = [p for p in self.root.glob('*.json') if re.fullmatch(r'[0-9a-f]{64}\.json',p.name) and not p.is_symlink()]
+            paths = sorted(paths, key=lambda p:p.stat().st_mtime, reverse=True)[:MAX_VIEWS]
+        except OSError: paths = []
+        for path in paths:
+            if path.stem in candidates: continue
+            try:
+                with path.open('rb') as stream: raw = stream.read(MAX_BYTES+2049)
+                if len(raw) > MAX_BYTES+2048: continue
+                value = json.loads(raw)
+                envelope = map_bounds(value['bounds'])
+                if view_key(envelope) != path.stem or not contains_bounds(envelope, bounds): continue
+                candidates[path.stem] = (envelope, value['result']['checked_at_utc'])
+            except (OSError, ValueError, KeyError, TypeError): continue
+        ranked = []
+        for key, (envelope, stamp) in candidates.items():
+            try:
+                age = self.clock()-datetime.fromisoformat(stamp).timestamp()
+                ranked.append((age >= FRESH_SECONDS, (envelope[2]-envelope[0])*(envelope[3]-envelope[1]), key, envelope))
+            except (ValueError, TypeError, OverflowError): continue
+        for _, _, key, envelope in sorted(ranked):
+            result = self._read(key, envelope)
+            if result is not None: return tuple(envelope), result
+        return None
 
     def _save(self, key, bounds, result):
         """Replace one complete cache entry atomically and prune only owned cache files."""
@@ -157,11 +201,13 @@ class ParcelViewCache:
         finally:
             if temporary is not None: temporary.unlink(missing_ok=True)
 
-    def _reply(self, saved, state, message, refreshing=False, **extra):
+    def _reply(self, saved, state, message, refreshing=False, coverage_bounds=None, **extra):
         """Copy data before adding request state; cached evidence is never mutated."""
         result = copy.deepcopy(saved) if saved else {'collection':None}
         result.update({'state':state, 'message':message, 'refreshing':refreshing,
                        'cache_status':'saved' if saved else 'none', **extra})
+        result['coverage_bounds'] = list(coverage_bounds) if saved and coverage_bounds else None
+        result['data_version'] = hashlib.sha256(json_bytes(saved['collection'])).hexdigest() if saved else None
         if saved:
             result['age_seconds'] = max(0, int(self.clock()-datetime.fromisoformat(saved['checked_at_utc']).timestamp()))
         if self.storage_note: result['storage_note'] = self.storage_note
@@ -170,16 +216,21 @@ class ParcelViewCache:
     def _run(self, key, bounds):
         """Publish only complete nonempty views; failures and empty responses keep old data."""
         try:
-            result = browse_parcels(bounds, fetch=self.fetch)
+            source_bounds = buffered_bounds(bounds)
+            result = browse_parcels(source_bounds, fetch=self.fetch)
+            if result['state'] == 'zoom' and source_bounds != tuple(bounds):
+                source_bounds = tuple(bounds)
+                result = browse_parcels(source_bounds, fetch=self.fetch)
+            source_key = view_key(source_bounds)
             if result['state'] == 'ready' and result['count']:
                 result['checked_at_utc'] = datetime.fromtimestamp(self.clock(), timezone.utc).isoformat()
-                validate_saved_view(result, bounds, self.clock())
+                validate_saved_view(result, source_bounds, self.clock())
                 note = None
-                try: self._save(key, bounds, result)
+                try: self._save(source_key, source_bounds, result)
                 except OSError: note = 'Outlines are available in this session, but could not be saved on this computer.'
                 with self.lock:
-                    self.memory[key] = result
-                    self.memory.move_to_end(key)
+                    self.memory[source_key] = (source_bounds, result)
+                    self.memory.move_to_end(source_key)
                     while len(self.memory) > MAX_VIEWS: self.memory.popitem(last=False)
                     self.outcomes.pop(key, None)
                     self.error, self.failures, self.retry_at, self.storage_note = None, 0, 0, note
@@ -209,6 +260,11 @@ class ParcelViewCache:
         with self.lock:
             now = self.clock()
             saved = self._read(key, bounds)
+            source_bounds = bounds
+            if saved is None or now-datetime.fromisoformat(saved['checked_at_utc']).timestamp() >= FRESH_SECONDS:
+                covering = self._covering(bounds)
+                if covering and (saved is None or datetime.fromisoformat(covering[1]['checked_at_utc']).timestamp() > datetime.fromisoformat(saved['checked_at_utc']).timestamp()):
+                    source_bounds, saved = covering
             stamp = saved['checked_at_utc'] if saved else None
             outcome = self.outcomes.get(key)
             if outcome and outcome[1] > now:
@@ -217,21 +273,21 @@ class ParcelViewCache:
                 message = ('The latest city response returned no matching shapes. ' +
                            (f'Keeping {saved["count"]} saved outlines checked {stamp}; they may be outdated. ' if saved else '')+
                            'This does not establish that no properties exist here. Try another view or retry shortly.')
-                return self._reply(saved, 'cached' if saved else 'empty', message, retry_in_seconds=math.ceil(outcome[1]-now))
+                return self._reply(saved, 'cached' if saved else 'empty', message, coverage_bounds=source_bounds, retry_in_seconds=math.ceil(outcome[1]-now))
             if (saved and now-datetime.fromisoformat(stamp).timestamp() < FRESH_SECONDS and not refresh
                     and self.active != key and self.failed_key != key):
-                return self._reply(saved, 'ready', f'{saved["count"]} saved parcel outlines · checked {stamp}.', cache_status='recent')
+                return self._reply(saved, 'ready', f'{saved["count"]} saved parcel outlines around this view · checked {stamp}.', coverage_bounds=source_bounds, cache_status='recent')
             if now < self.retry_at:
                 delay = math.ceil(self.retry_at-now)
                 message = f'The city parcel service could not be checked. Retry in {delay} seconds. '
                 message += f'Showing {saved["count"]} saved outlines checked {stamp}; they may be outdated.' if saved else 'No saved outlines for this exact view. Address search and evidence tools remain available.'
-                return self._reply(saved, 'cached' if saved else 'error', message, retry_in_seconds=delay)
+                return self._reply(saved, 'cached' if saved else 'error', message, coverage_bounds=source_bounds, retry_in_seconds=delay)
             if self.active is None:
                 self.active = key
                 start = True
             message = (f'Showing {saved["count"]} saved outlines checked {stamp} while the city is checked; they may be outdated.' if saved else
                        'Checking city parcel outlines in the background. You can keep using address search and evidence tools.')
-            response = self._reply(saved, 'cached' if saved else 'loading', message, refreshing=True, poll_after_ms=1500)
+            response = self._reply(saved, 'cached' if saved else 'loading', message, refreshing=True, coverage_bounds=source_bounds, poll_after_ms=1500)
         if start:
             try: self.launch(lambda:self._run(key, bounds))
             except RuntimeError:
