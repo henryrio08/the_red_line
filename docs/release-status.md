@@ -8,7 +8,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 
 | Capability | Evidence | Limit |
 | --- | --- | --- |
-| Main map workspace | Live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | City parcels need public service access; optional context needs checked local files; no street basemap. |
+| Main map workspace | Live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | Exact recent/saved views can load locally; unvisited/expired views need city access. Optional context needs checked local files; no street basemap. |
 | Notes validation and download | Shared Python/browser corpus, transfer failure/race checks, actual saved Chrome JSON through packet export | A native-picker selection has not completed through the available automation surfaces. UTF-8 decoder/repeated-import unit checks are not native-picker proof. |
 | Local address-to-packet workflow | Mac browser search, exact selection, 2025/2026 context, editor/packet generation and saved-report/map preparation | Each computer needs its own ignored source snapshots. Windows browser interaction is separate from Windows code tests. |
 | Source revisions | Verified immutable snapshots, full comparison audit and failed-acquisition preservation | API row changes are not authenticated transfer corrections or a real-time sales feed. |
@@ -19,7 +19,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 230 local tests across 32 modules; first map-workspace checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 244 local tests across 33 modules; background-map checkpoint passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -180,3 +180,14 @@ The final API check also verified 114 archival areas, 302 lending tracts, omitte
 A later fresh browser request returned an empty checked intersection result rather than timing out. That result is not treated as proof that no properties exist in the area. The empty-view message directs the user to another view/address search. This live pass did not verify the new timeout button in a real outage; its retention/retry behavior is checked by the simulated browser driver.
 
 The recovery-code checkpoint `97ed911` passed all 230 tests on both Windows and Linux in [GitHub run 52920843975](https://github.com/henryrio08/the_red_line/actions/runs/52920843975). Final documentation checks covered 27 Markdown files, 291 local links, code fences and all 146 Python functions/44 methods. The main-map implementation and its recovery path are committed and pushed; the observed public-source availability limit remains as described above.
+
+
+## Persistent parcel browsing and background recovery
+
+`ParcelViewCache` now returns saved outlines/progress immediately, shares one browsing worker and queues no obsolete pans. Checked nonempty views survive restart in a separate ignored cache: recent for 15 minutes, labeled saved context for up to seven days, at most twelve four-MiB entries. Corrupt, expired, wrong-source, duplicate or unexpected-field cache entries are rejected. Empty/malformed/failed responses do not overwrite earlier nonempty data. Failed storage can still serve session-only geometry. Pruning before writing bounds growth even when an old file is locked.
+
+Browsing HTTPS has a six-second socket timeout and bounded reads; truncated transfers become recoverable failures. This is not a six-second total-transfer guarantee. Failures share 30/60/120-second cooldowns. Browser reads have an eight-second deadline, cancel on map movement and poll progress at most twenty waits. A force-refresh appears on the first retry only. The fixed canvas/overlay retry controls keep the viewport stable as progress changes; retained outlines from another window are explicitly dated and labeled incomplete.
+
+All 244 local tests pass across 33 modules. The background-map code `85032e3` passed both Windows/Linux jobs in [run 52922828522](https://github.com/henryrio08/the_red_line/actions/runs/52922828522). An isolated browser fixture retained a saved outline and an unsaved invented note across timeout, cooldown retry, recovery and empty responses, with the same editor URL and 778 × 324 map dimensions. Phone checks at 390/320 pixels stayed within document width. This fixture used no public calls or real evidence.
+
+The separate real API returned initial progress in 0.0053 seconds, then eight checked city outlines on the next poll. After a real server restart, the same eight outlines and original check timestamp loaded from disk in 0.012 seconds. These are observed timings, not a service-level guarantee. New/expired views remain source-dependent. [The reliability guide](parcel-map-reliability.md) records exact policy and repeat instructions.

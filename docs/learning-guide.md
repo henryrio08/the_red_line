@@ -119,6 +119,11 @@ These are all top-level functions in the current Python source files. VS Code's 
 | `build_map.py` | `geometry_points` | Walk nested coordinates to supply points for initial map bounds. |
 | `build_map.py` | `build` | Validate the join, fill the template, and save HTML and report metadata. |
 | `build_map.py` | `main` | Parse report paths and invoke the builder. |
+| `parcel_cache.py` | `json_bytes` | Encode finite deterministic JSON for bounded cache files and byte identity. |
+| `parcel_cache.py` | `view_key` | Identify one exact validated geographic window without raw coordinates in filenames. |
+| `parcel_cache.py` | `request_parcel_json` | Bound browsing-only HTTPS reads and socket waits, including incomplete transfers. |
+| `parcel_cache.py` | `validate_saved_view` | Recheck cache source/date/counts/fields and actual polygon intersections. |
+| `parcel_cache.py` | `launch_refresh` | Start the one allowed daemon browsing worker. |
 | `property_map.py` | `map_bounds` | Validate one finite Milwaukee-area geographic envelope. |
 | `property_map.py` | `browse_parcels` | Reconcile a bounded city response and filter exact intersections without owner fields. |
 | `property_map.py` | `map_context` | Project checked history/lending layers without analytical low-count rates. |
@@ -281,7 +286,8 @@ The current suite has 220 tests across thirty-one modules. The main checks are l
 - `test_boundaries.py`: invented polygons and an injected downloader check geometry, complete responses, and cache integrity.
 - `test_join.py`: geographic accounting, unmatched records, and rejection of modified inputs.
 - `test_map.py`: rendering, display rules, escaping, and report metadata.
-- `test_property_map.py`: bounded source reconciliation, owner-free geometry, missing context and optional Node checks for stale response order and zero-valued facts.
+- `test_property_map.py`: bounded source reconciliation, owner-free geometry, missing context and optional Node checks for response order, cancellation, progress/deadlines and zero-valued facts.
+- `test_parcel_cache.py`: restart persistence, cache validation/expiry, shared clients, cooldown, empty/failure retention, bounded transport and failed-write/pruning behavior.
 - `test_property_sources.py`: source contracts, parcel-ID formats, and preservation of address ranges.
 - `test_property_download.py`: complete pagination, immutable snapshots, cache integrity, and safe failure on source changes.
 - `test_property_lookup.py`: address ambiguity, exact parcel lookup, repeated sales, missing values, escaped output, report provenance, annual isolation, and missing-period failure.
@@ -509,10 +515,16 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 146 top-level Python functions plus the following 44 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 151 top-level Python functions plus the following 50 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
+| `parcel_cache.py` | `ParcelViewCache.__init__` | Own bounded storage, worker state, clock and cooldown. |
+| `parcel_cache.py` | `ParcelViewCache._read` | Ignore broken/expired caches and recheck disk entries before reuse. |
+| `parcel_cache.py` | `ParcelViewCache._save` | Make room, then atomically replace only a complete owned cache file. |
+| `parcel_cache.py` | `ParcelViewCache._reply` | Copy saved data and add current progress/date/cooldown without mutating it. |
+| `parcel_cache.py` | `ParcelViewCache._run` | Validate and publish a nonempty result; retain old data on empty/failure. |
+| `parcel_cache.py` | `ParcelViewCache.view` | Immediately return recent/saved/progress states and share one background job. |
 | `local_app.py` | `LocalApp.__init__` | Store resolved output and explicit data locations. |
 | `local_app.py` | `LocalApp.url` | Encode a generated file's relative browser URL. |
 | `local_app.py` | `LocalApp.file_path` | Restrict reads to regular app outputs without traversal/symlink escapes. |
@@ -580,7 +592,7 @@ The complete source inventory is 146 top-level Python functions plus the followi
 | `app.js` | `notesSource` | Choose file or pasted text; reject conflicting inputs and keep file bytes distinct. |
 | `app.js` | `notesBytes` | Bound and encode original file bytes for exact preservation. |
 
-The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds `mapCitation` and twelve `PropertyMap` methods, inventoried below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
+The app's event listeners connect search choices, map preparation, editor/packet generation, selected-file clearing, refreshes and local polling. The named app helpers total nineteen. The main map adds `mapCitation`, `requestParcelView` and fourteen `PropertyMap` methods, inventoried below. Notes retain seven helpers/eighteen methods, and the separate lending map retains two helpers. Inline callbacks serve their containing action rather than defining separate data rules.
 
 For a practical modification, change the app's introductory copy in `app.html`, reload, then review the diff. To trace behavior, start at the `Build evidence packet` listener, follow its POST into `AppHandler.do_POST`, `LocalApp.create_packet`, and `build_packet`, then inspect the ZIP manifest. To study updates, compare two snapshot IDs with `snapshot_changes.py`: additions, removals and revisions partition source rows, while event dates keep their original meaning. Do not relabel an API row insertion as a confirmed sale today.
 
@@ -682,11 +694,14 @@ The main screen now uses `property_map.js` and locally vendored Leaflet; the sep
 | Browser member | Purpose |
 | --- | --- |
 | `mapCitation` | Accept HTTP/HTTPS citations; reject executable/local schemes. |
+| `requestParcelView` | Read browsing progress with an abort signal and readable local API errors. |
 | `PropertyMap.constructor` | Hold one map, selected facts, layer groups and request counters. |
 | `PropertyMap.text` | Insert strings as text nodes, never supplied markup. |
 | `PropertyMap.status` | Announce browsing state and recoverable errors. |
 | `PropertyMap.init` | Mount locally supplied Leaflet, parcel selection, scale, controls and prepared layers. |
-| `PropertyMap.loadView` | Debounce/bound nearby shapes and ignore older responses. |
+| `PropertyMap.cancelView` | Cancel obsolete browser reads and scheduled progress as soon as map movement starts. |
+| `PropertyMap.loadView` | Bound the newest viewport and start its saved/background read. |
+| `PropertyMap.readView` | Render saved results, poll bounded progress and retain dated outlines on empty/failure. |
 | `PropertyMap.toggle` | Show separately labeled archival/lending layers and their legends. |
 | `PropertyMap.facts` | Format recorded facts while preserving zero and missing-value meanings. |
 | `PropertyMap.history` | Render scoped reviewed cards with safe source links. |
@@ -698,3 +713,12 @@ The main screen now uses `property_map.js` and locally vendored Leaflet; the sep
 A request counter is a sequence number: a response may change the screen only if it still belongs to the latest view, report or comparison choice. This matters because public requests can finish in a different order from the clicks that started them. `check_property_map.cjs` resolves invented responses backward to verify that protection. It also rejects a later request and verifies retained outlines plus the explicit incomplete-view/retry state. It also checks safe citation schemes and recorded numeric zeros. `openMapProperty` extends the existing pending switch choice to map clicks and any open editor; confirmed failed loads retain the previous work. Re-preparing an open editor keeps its form instead of replacing it.
 
 Read the map template for structure, its CSS for the desktop/phone layout, this class for browser behavior, and `property_map.py` for trusted source checks. For a first small change, edit the map heading and reload. For a behavioral exercise, study the delayed-response test before changing a request counter. No new `.env`, database, accounts or valuation model are needed for this workspace.
+
+
+## Why the map has a separate browsing cache
+
+A cached browsing view is a short-lived convenience; a frozen evidence report is a durable record. `ParcelViewCache` keeps those purposes separate. Its lock protects in-memory worker/cache state, while network calls happen outside the lock. The method returns local data/progress immediately and starts at most one daemon worker. There is no queue of abandoned pans. Repeated callers poll that work rather than starting duplicate city downloads.
+
+`OrderedDict` bounds in-memory entries and preserves recency. A SHA-256 checksum identifies cached bytes, with source/geometry validation checked separately. `tempfile` plus `os.replace` publishes only a complete file. The clock and worker launcher are passed into the constructor so tests can advance time and run queued test callbacks without real waits or network access. A source cooldown increases after repeated failures; valid nonempty data resets it. Empty responses never overwrite an earlier nonempty cache entry.
+
+In the browser, `AbortController` cancels obsolete requests and enforces a local deadline. A sequence counter still ignores late results, because cancelling the browser does not guarantee the server stopped work. `readView` sends a forced refresh only once and limits automatic polling. No map-progress code reads or rewrites the notes editor. The [reliability guide](parcel-map-reliability.md) gives exact retention limits and a TEST ONLY failure preview you can run on Windows.
