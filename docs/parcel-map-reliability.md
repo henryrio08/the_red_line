@@ -96,3 +96,6 @@ The isolated browser started with two invented source calls. A pan, zoom-in and 
 A real buffered source check returned 20 checked outlines. A nearby request reused the same check time and content version in 0.004 seconds, with no background refresh. This is an observed run, not an uptime/performance guarantee. The first smooth-map checkpoint `f051e13` passed all 255 tests on Windows/Linux in [GitHub run 53035865725](https://github.com/henryrio08/the_red_line/actions/runs/53035865725).
 
 The preview additionally prints an invented source-call JSONL log next to its state file. Read its line count before/after movements to distinguish reuse from a new query. Those are fixture calls, not public city traffic. Desktop and phone previews remain separate from real evidence.
+
+
+The final code checkpoint `c04b494` also passed all 255 tests on Windows/Linux in [GitHub run 53036911245](https://github.com/henryrio08/the_red_line/actions/runs/53036911245). The final real browser reused a checked area while zooming around the frozen 2024 subject report. All six frozen reports and the existing price history remained unchanged. The isolated fixture was closed after verification.
