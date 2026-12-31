@@ -125,6 +125,7 @@ class PropertyMap {
   async loadView(refresh = false) {
     if (!this.map) return;
     this.cancelView();
+    if(this.picker)this.picker.renderList();
     const ticket = this.viewTicket;
     document.getElementById('map-retry').hidden=true;
     if (refresh) this.outlinesReusable=false;

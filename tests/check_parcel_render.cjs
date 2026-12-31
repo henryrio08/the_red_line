@@ -58,7 +58,8 @@ const data=(features,version)=>({collection:{type:'FeatureCollection',features},
     panel.outlineCoverage=outer;panel.outlineCheckedAt=new Date(now-1000).toISOString();panel.outlinesReusable=true;
     panel.map={getZoom:()=>18,getBounds:()=>({getWest:()=>inner[0],getSouth:()=>inner[1],getEast:()=>inner[2],getNorth:()=>inner[3]})};
     global.fetch=()=>{throw new Error('Covered local pan must not request HTTP');};
-    assert.ok(panel.canReuseView(inner));await panel.loadView();assert.match(elements.get('map-status').textContent,/Using checked outlines/);
+    let listUpdates=0;panel.picker={renderList(){listUpdates++;},update(){},highlight(){}};
+    assert.ok(panel.canReuseView(inner));await panel.loadView();assert.equal(listUpdates,1);assert.match(elements.get('map-status').textContent,/Using checked outlines/);
     now+=15*60*1000;assert.equal(panel.canReuseView(inner),false);
     panel.outlineCheckedAt=new Date(now+120000).toISOString();assert.equal(panel.canReuseView(inner),false);
     panel.clearParcels();assert.equal(layers.size,0);assert.equal(panel.parcelEntries.size,0);assert.equal(panel.parcelVersion,null);assert.equal(panel.outlineCoverage,null);assert.equal(panel.outlinesReusable,false);

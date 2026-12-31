@@ -361,7 +361,7 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
 #map-selection-state { flex:1; min-width:0; max-height:44px; overflow:auto; font-size:11px; line-height:14px; color:var(--muted); }
 #map-refresh { flex-shrink:0; }
 .map-return { align-items:center; }
-.selected-home-label { border:1px solid var(--red); border-left:4px solid var(--red); border-radius:0; padding:7px 10px; background:var(--white); color:var(--ink); box-shadow:2px 2px 0 #25292122; pointer-events:none; max-width:230px; }
+.leaflet-tooltip.selected-home-label { border:1px solid var(--red); border-left:4px solid var(--red); border-radius:0; padding:7px 10px; background:var(--white); color:var(--ink); box-shadow:2px 2px 0 #25292122; pointer-events:none; max-width:230px; }
 .selected-home-label small,.selected-home-label strong { display:block; }
 .selected-home-label small { color:var(--red); font:9px/1.4 var(--mono); }
 .selected-home-label strong { font:600 13px/1.4 system-ui,sans-serif; overflow-wrap:anywhere; }
