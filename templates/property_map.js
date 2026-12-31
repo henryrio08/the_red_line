@@ -13,12 +13,23 @@ async function requestParcelView(path, signal) {
   return value;
 }
 
+function containsMapView(outer, inner) {
+  const valid=b=>Array.isArray(b) && b.length===4 && b.every(Number.isFinite) && b[0]<b[2] && b[1]<b[3];
+  return valid(outer) && valid(inner) && outer[0]<=inner[0] && outer[1]<=inner[1] && outer[2]>=inner[2] && outer[3]>=inner[3];
+}
+
+function parcelFingerprint(feature) {
+  return JSON.stringify([feature.geometry,feature.properties.taxkey]);
+}
+
 class PropertyMap {
   constructor() {
     this.map = null; this.layers = {}; this.context = null; this.property = null;
     this.viewTicket = 0; this.reportTicket = 0; this.comparisonTicket = 0; this.timer = null;
     this.pollTimer = null; this.controller = null; this.outlineCheckedAt = null;
     this.parcels = null; this.selected = null; this.comparisons = null;
+    this.parcelEntries = new Map(); this.parcelVersion = null;
+    this.outlineCoverage = null; this.outlinesReusable = false; this.resizeObserver = null;
   }
   text(parent, value, tag = 'p') {
     const node = document.createElement(tag); node.textContent = String(value); parent.append(node); return node;
@@ -28,24 +39,18 @@ class PropertyMap {
     if (typeof L === 'undefined') { this.status('The local map library could not load. Address search and evidence tools are still available.'); return; }
     this.map = L.map('property-map',{scrollWheelZoom:false}).setView([43.046,-87.962],17);
     this.parcels = L.geoJSON(null,{style:{color:'#596b5b',weight:1,fillColor:'#fffdf7',fillOpacity:.55},
-      onEachFeature:(feature,layer) => {
-        const label = document.createElement('span'); label.textContent = 'Parcel '+feature.properties.taxkey;
-        const select=()=>window.openMapProperty(feature.properties.taxkey);
-        layer.bindTooltip(label); layer.on('click',select);
-        layer.on('add',()=> {
-          const path=layer.getElement();
-          if (!path) return;
-          path.setAttribute('tabindex','0'); path.setAttribute('role','button');
-          path.setAttribute('aria-label','Select parcel '+feature.properties.taxkey);
-          path.addEventListener('keydown',event=> { if (event.key==='Enter' || event.key===' ') { event.preventDefault(); select(); } });
-        });
-      }}).addTo(this.map);
+      onEachFeature:(feature,layer)=>this.bindParcel(feature,layer)}).addTo(this.map);
     this.selected = L.geoJSON(null,{style:{color:'#a02e28',weight:3,fillColor:'#a02e28',fillOpacity:.15}}).addTo(this.map);
     L.control.scale({position:'bottomleft'}).addTo(this.map);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver=new ResizeObserver(()=>this.map.invalidateSize({pan:false,debounceMoveend:true}));
+      this.resizeObserver.observe(document.getElementById('property-map'));
+    }
     this.map.on('movestart',()=>this.cancelView());
-    this.map.on('moveend',()=> { clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),700); });
+    this.map.on('moveend',()=> { clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),180); });
     document.getElementById('map-home').addEventListener('click',()=>this.map.setView([43.06,-87.97],11));
     document.getElementById('map-retry').addEventListener('click',()=>this.loadView(true));
+    document.getElementById('map-refresh').addEventListener('click',()=>this.loadView(true));
     document.getElementById('map-selected').addEventListener('click',()=> {
       if (this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
       else this.status('The selected property has no checked browsing-map location. Its recorded facts remain available.');
@@ -57,6 +62,46 @@ class PropertyMap {
       const lending = this.context.lending;
       if (lending) L.geoJSON(lending.collection,{interactive:false,style:{color:'#aeb6a5',weight:.6,fillOpacity:0}}).addTo(this.map).bringToBack();
     } catch (error) { this.status('Context layers unavailable: '+error.message); }
+  }
+  bindParcel(feature, layer) {
+    this.parcelEntries.set(feature.properties.object_id,{layer,signature:parcelFingerprint(feature)});
+    const label=document.createElement('span'); label.textContent='Parcel '+feature.properties.taxkey;
+    const select=()=>window.openMapProperty(feature.properties.taxkey);
+    layer.bindTooltip(label); layer.on('click',select);
+    layer.on('add',()=> {
+      const path=layer.getElement();
+      if (!path) return;
+      path.setAttribute('tabindex','0'); path.setAttribute('role','button');
+      path.setAttribute('aria-label','Select parcel '+feature.properties.taxkey);
+      path.setAttribute('data-parcel-object',String(feature.properties.object_id));
+      path.addEventListener('keydown',event=> { if (event.key==='Enter' || event.key===' ') { event.preventDefault(); select(); } });
+    });
+  }
+  renderParcels(result) {
+    if (result.data_version && result.data_version===this.parcelVersion) return;
+    const wanted=new Set();
+    for (const feature of result.collection.features) {
+      const id=feature.properties.object_id, signature=parcelFingerprint(feature);
+      wanted.add(id);
+      const entry=this.parcelEntries.get(id);
+      if (entry && entry.signature===signature) { entry.layer.feature=feature; continue; }
+      if (entry) { this.parcels.removeLayer(entry.layer); this.parcelEntries.delete(id); }
+      this.parcels.addData(feature);
+    }
+    for (const [id,entry] of this.parcelEntries) if (!wanted.has(id)) {
+      this.parcels.removeLayer(entry.layer); this.parcelEntries.delete(id);
+    }
+    this.parcelVersion=result.data_version || null;
+    if (this.comparisons) this.comparisons.bringToFront();
+    this.selected.bringToFront();
+  }
+  clearParcels() {
+    this.parcels.clearLayers(); this.parcelEntries.clear(); this.parcelVersion=null;
+    this.outlineCoverage=null; this.outlineCheckedAt=null; this.outlinesReusable=false;
+  }
+  canReuseView(bounds) {
+    const age=Date.now()-Date.parse(this.outlineCheckedAt);
+    return this.outlinesReusable && Number.isFinite(age) && age>=-60000 && age<15*60*1000 && containsMapView(this.outlineCoverage,bounds);
   }
   cancelView() {
     this.viewTicket += 1;
@@ -70,11 +115,15 @@ class PropertyMap {
     this.cancelView();
     const ticket = this.viewTicket;
     document.getElementById('map-retry').hidden=true;
-    if (this.map.getZoom() < 16) { this.parcels.clearLayers(); this.status('Zoom in to a few blocks for parcel outlines, or search an address.'); return; }
+    if (refresh) this.outlinesReusable=false;
+    if (this.map.getZoom() < 16) { this.clearParcels(); this.status('Zoom in to a few blocks for parcel outlines, or search an address.'); return; }
     const b = this.map.getBounds();
     const bounds = [b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
     if (bounds[0] < -88.3 || bounds[2] > -87.6 || bounds[1] < 42.75 || bounds[3] > 43.3) {
-      this.parcels.clearLayers(); this.status('This property source covers Milwaukee. Use View Milwaukee to return.'); return;
+      this.clearParcels(); this.status('This property source covers Milwaukee. Use View Milwaukee to return.'); return;
+    }
+    if (!refresh && this.canReuseView(bounds)) {
+      this.status('Using checked outlines around this view · checked '+this.outlineCheckedAt+'.'); return;
     }
     this.status('Reading saved parcel outlines and checking this view…');
     await this.readView(bounds, ticket, 0, refresh);
@@ -90,9 +139,11 @@ class PropertyMap {
       const result = await requestParcelView(path, controller.signal);
       if (ticket !== this.viewTicket) return;
       if (result.collection && result.collection.features.length) {
-        this.parcels.clearLayers(); this.parcels.addData(result.collection); this.selected.bringToFront();
+        this.renderParcels(result);
         this.outlineCheckedAt=result.checked_at_utc || null;
-      } else if (result.state === 'zoom') this.parcels.clearLayers();
+        this.outlineCoverage=result.coverage_bounds || null;
+        this.outlinesReusable=!result.refreshing && result.state==='ready' && result.cache_status==='recent';
+      } else if (result.state === 'zoom') this.clearParcels();
       const retained=!result.collection && this.parcels.getLayers().length && this.outlineCheckedAt;
       this.status(result.message+(retained ? ' Previously loaded outlines remain at their recorded locations, checked (UTC) '+this.outlineCheckedAt+'; coverage of this view may be incomplete.' : '')+(result.storage_note ? ' '+result.storage_note : ''));
       const retry=document.getElementById('map-retry');
@@ -238,5 +289,5 @@ class PropertyMap {
     } catch (error) { if (ticket===this.reportTicket && comparisonTicket===this.comparisonTicket) this.status('Comparison location could not load: '+error.message); }
   }
 }
-if (typeof module !== 'undefined' && module.exports) module.exports={mapCitation,requestParcelView,PropertyMap};
+if (typeof module !== 'undefined' && module.exports) module.exports={mapCitation,requestParcelView,containsMapView,parcelFingerprint,PropertyMap};
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded',()=> { window.redlineMap=new PropertyMap(); window.redlineMap.init(); });

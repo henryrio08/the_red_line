@@ -59,3 +59,9 @@ class PropertyMapBrowserTests(unittest.TestCase):
         import subprocess
         result=subprocess.run(['node',str(Path(__file__).with_name('check_property_map.cjs'))],capture_output=True,text=True,check=True)
         self.assertIn('property map checks passed',result.stdout)
+
+    @unittest.skipUnless(__import__('shutil').which('node'),'Node is optional for parcel rendering checks')
+    def test_browser_keeps_unchanged_layers_and_reuses_covered_views(self):
+        import subprocess
+        result=subprocess.run(['node',str(Path(__file__).with_name('check_parcel_render.cjs'))],capture_output=True,text=True,check=True)
+        self.assertIn('parcel render checks passed',result.stdout)

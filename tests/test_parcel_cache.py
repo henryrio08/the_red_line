@@ -238,3 +238,30 @@ class ParcelCacheTests(unittest.TestCase):
         self.feature['geometry']['coordinates'][0]=[[x+.00001,y] for x,y in ring]
         self.now+=1;self.cache.view(BOUNDS,refresh=True);self.jobs.pop()()
         self.assertNotEqual(self.cache.view(BOUNDS)['data_version'],first['data_version'])
+
+    def test_newer_enclosing_data_beats_a_stale_exact_window(self):
+        current=self.fill()
+        native=json.loads(next(self.root.glob('*.json')).read_bytes())['result']
+        native['checked_at_utc']=datetime.fromtimestamp(self.now-FRESH_SECONDS-1,timezone.utc).isoformat()
+        self.cache._save(view_key(BOUNDS),BOUNDS,native)
+        result=self.cache.view(BOUNDS)
+        self.assertEqual(result['checked_at_utc'],current['checked_at_utc'])
+        self.assertEqual(result['coverage_bounds'],current['coverage_bounds']);self.assertEqual(self.jobs,[])
+
+    def test_forced_check_inside_an_enclosing_window_still_reports_progress(self):
+        self.fill();inner=[-87.9628,43.0452,-87.9612,43.0468]
+        self.assertEqual(self.cache.view(inner)['state'],'ready')
+        self.assertTrue(self.cache.view(inner,refresh=True)['refreshing'])
+        self.assertTrue(self.cache.view(inner)['refreshing']);self.assertEqual(len(self.jobs),1)
+        self.now+=1;self.jobs.pop()()
+        self.assertEqual(self.cache.view(inner)['state'],'ready')
+
+    def test_new_buffer_refresh_replaces_a_recent_legacy_exact_view(self):
+        first=self.fill()
+        native=json.loads(next(self.root.glob('*.json')).read_bytes())['result']
+        self.cache._save(view_key(BOUNDS),BOUNDS,native)
+        self.now+=1;self.cache.view(BOUNDS,refresh=True);self.jobs.pop()()
+        result=self.cache.view(BOUNDS)
+        self.assertNotEqual(result['checked_at_utc'],first['checked_at_utc'])
+        self.assertEqual(result['coverage_bounds'],list(buffered_bounds(BOUNDS)))
+        self.assertFalse(result['refreshing'])

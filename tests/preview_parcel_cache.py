@@ -24,11 +24,14 @@ from test_property_map import PropertyMapTests
 
 def preview(port, state_file):
     state_file.write_text(json.dumps({'mode':'ok','delay_seconds':2,'offset_seconds':0}))
+    calls_file=state_file.with_suffix('.calls.jsonl');calls_file.write_text('')
     def settings(): return json.loads(state_file.read_text(encoding='utf-8-sig'))
     def clock(): return time.time()+float(settings()['offset_seconds'])
     feature=PropertyMapTests().feature()
     def fetch(url):
-        state=settings();time.sleep(max(0,min(8,float(state['delay_seconds']))))
+        state=settings()
+        with calls_file.open('a',encoding='utf-8') as log:log.write(json.dumps({'url':url,'mode':state['mode']})+'\n')
+        time.sleep(max(0,min(8,float(state['delay_seconds']))))
         if state['mode']=='fail':raise TimeoutError('Invented city timeout for isolated browser testing')
         if 'returnCountOnly' in url:return {'count':0 if state['mode']=='empty' else 1}
         return {'type':'FeatureCollection','features':[] if state['mode']=='empty' else [feature]}
@@ -57,7 +60,7 @@ def preview(port, state_file):
         app.map_property=selected_property
         with AppServer(port,app) as server:
             server.RequestHandlerClass=PreviewHandler
-            print(f'Isolated test preview: http://127.0.0.1:{port}\nState file: {state_file}\nTemporary data: {root}',flush=True)
+            print(f'Isolated test preview: http://127.0.0.1:{port}\nState file: {state_file}\nInvented source calls: {calls_file}\nTemporary data: {root}',flush=True)
             try:server.serve_forever()
             except KeyboardInterrupt:pass
 

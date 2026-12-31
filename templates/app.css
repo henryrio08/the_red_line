@@ -321,3 +321,7 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
 .map-canvas { position:relative; display:flex; flex:1; min-height:280px; min-width:0; }
 #map-status { height:4.8em; min-height:4.8em; flex-shrink:0; overflow:auto; }
 #map-retry { position:absolute; z-index:600; right:12px; bottom:26px; margin:0; background:var(--white); box-shadow:0 1px 5px #25292133; }
+
+/* A stable, compact toolbar keeps the map size consistent before/after selection. */
+.map-return { display:flex; gap:8px; min-height:44px; flex-shrink:0; align-items:flex-start; }
+.map-return button { white-space:nowrap; margin:0; padding:5px 10px; }

@@ -155,7 +155,7 @@ class ParcelViewCache:
             return None
 
     def _covering(self, bounds):
-        """Find a checked enclosing window, preferring recent data and a small area."""
+        """Find the most recently checked enclosing window, with area as a tie-break."""
         candidates = {}
         for key, (envelope, result) in list(self.memory.items()):
             if contains_bounds(envelope, bounds): candidates[key] = (envelope, result['checked_at_utc'])
@@ -176,10 +176,11 @@ class ParcelViewCache:
         ranked = []
         for key, (envelope, stamp) in candidates.items():
             try:
-                age = self.clock()-datetime.fromisoformat(stamp).timestamp()
-                ranked.append((age >= FRESH_SECONDS, (envelope[2]-envelope[0])*(envelope[3]-envelope[1]), key, envelope))
+                checked = datetime.fromisoformat(stamp).timestamp()
+                age = self.clock()-checked
+                ranked.append((age >= FRESH_SECONDS, -checked, (envelope[2]-envelope[0])*(envelope[3]-envelope[1]), key, envelope))
             except (ValueError, TypeError, OverflowError): continue
-        for _, _, key, envelope in sorted(ranked):
+        for _, _, _, key, envelope in sorted(ranked):
             result = self._read(key, envelope)
             if result is not None: return tuple(envelope), result
         return None
@@ -259,12 +260,8 @@ class ParcelViewCache:
         start = False
         with self.lock:
             now = self.clock()
-            saved = self._read(key, bounds)
-            source_bounds = bounds
-            if saved is None or now-datetime.fromisoformat(saved['checked_at_utc']).timestamp() >= FRESH_SECONDS:
-                covering = self._covering(bounds)
-                if covering and (saved is None or datetime.fromisoformat(covering[1]['checked_at_utc']).timestamp() > datetime.fromisoformat(saved['checked_at_utc']).timestamp()):
-                    source_bounds, saved = covering
+            covering = self._covering(bounds)
+            source_bounds, saved = covering if covering else (bounds, None)
             stamp = saved['checked_at_utc'] if saved else None
             outcome = self.outcomes.get(key)
             if outcome and outcome[1] > now:

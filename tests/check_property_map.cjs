@@ -33,6 +33,7 @@ global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))
   const shapes=[];
   panel.map={getZoom:()=>17,getBounds:()=>({getWest:()=>-87.963,getSouth:()=>43.045,getEast:()=>-87.961,getNorth:()=>43.047}),removeLayer(){},fitBounds(){}};
   panel.parcels={clearLayers(){shapes.length=0;},addData(value){shapes.push(value);},getLayers:()=>shapes};
+  panel.renderParcels=result=> { shapes.length=0;shapes.push(result.collection); };
   panel.selected={bringToFront(){},clearLayers(){},addData(){throw new Error('Stale subject must not render');}};
   const first=panel.loadView(),second=panel.loadView();
   pending[1].resolve({state:'ready',collection:collection('latest'),message:'latest view'});await second;
@@ -75,6 +76,7 @@ global.request=()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))
 
   // A local request deadline reveals retry without discarding earlier outlines.
   shapes.push(collection('retained'));
+  panel.outlineCheckedAt='2026-12-31T00:00:00Z';
   const timedOut=panel.loadView();
   const deadline=[...timers.values()].find(timer=>timer.ms===8000);
   timers.delete(deadline);deadline.fn();await timedOut;
