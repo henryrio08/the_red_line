@@ -316,3 +316,8 @@ footer { border-top:1px solid var(--ink); padding:20px 34px 30px; color:var(--mu
 .leaflet-interactive[role="button"]:focus { outline:3px solid #a02e28; outline-offset:2px; }
 
 #map-retry { align-self:flex-start; font-size:13px; min-height:40px; margin:4px 0 10px; }
+
+/* Progress text and retry visibility must not resize the active map viewport. */
+.map-canvas { position:relative; display:flex; flex:1; min-height:280px; min-width:0; }
+#map-status { height:4.8em; min-height:4.8em; flex-shrink:0; overflow:auto; }
+#map-retry { position:absolute; z-index:600; right:12px; bottom:26px; margin:0; background:var(--white); box-shadow:0 1px 5px #25292133; }

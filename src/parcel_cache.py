@@ -61,13 +61,18 @@ def validate_saved_view(result, bounds, now):
     count, source, outside = (result[key] for key in ('count','source_count','outside_view_count'))
     if any(type(n) is not int or n < 0 for n in (count, source, outside)) or not 0 < count <= source <= 500 or count+outside != source:
         raise ValueError('Saved parcel counts do not reconcile')
-    features = collection_features(result['collection'])
+    collection = result['collection']
+    if not isinstance(collection, dict) or set(collection) != {'type','features'}:
+        raise ValueError('Unexpected saved collection fields')
+    features = collection_features(collection)
     if len(features) != count:
         raise ValueError('Saved parcel shapes do not match their count')
     from shapely.geometry import box
     envelope = box(*bounds)
     seen = set()
     for feature in features:
+        if set(feature) != {'type','geometry','properties'} or not isinstance(feature.get('geometry'),dict) or set(feature['geometry']) != {'type','coordinates'}:
+            raise ValueError('Unexpected saved feature fields')
         p = feature.get('properties')
         if not isinstance(p, dict) or set(p) != {'taxkey','object_id','source_geometry_date'}:
             raise ValueError('Unexpected saved parcel fields')
@@ -135,6 +140,9 @@ class ParcelViewCache:
         self.root.mkdir(parents=True, exist_ok=True)
         payload = {'format_version':1,'bounds':list(bounds),'result':result}
         raw = json_bytes({**payload,'sha256':hashlib.sha256(json_bytes(payload)).hexdigest()})
+        # Make room before writing, so a locked/unremovable file cannot grow the cache.
+        paths = [p for p in self.root.glob('*.json') if re.fullmatch(r'[0-9a-f]{64}\.json',p.name) and not p.is_symlink() and p.stem != key]
+        for path in sorted(paths, key=lambda p:p.stat().st_mtime, reverse=True)[MAX_VIEWS-1:]: path.unlink(missing_ok=True)
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=self.root, prefix='.parcel-', delete=False) as stream:
@@ -143,8 +151,6 @@ class ParcelViewCache:
             os.replace(temporary, self.root/(key+'.json'))
         finally:
             if temporary is not None: temporary.unlink(missing_ok=True)
-        paths = [p for p in self.root.glob('*.json') if re.fullmatch(r'[0-9a-f]{64}\.json',p.name) and not p.is_symlink()]
-        for path in sorted(paths, key=lambda p:p.stat().st_mtime, reverse=True)[MAX_VIEWS:]: path.unlink(missing_ok=True)
 
     def _reply(self, saved, state, message, refreshing=False, **extra):
         """Copy data before adding request state; cached evidence is never mutated."""

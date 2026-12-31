@@ -114,6 +114,9 @@ class ParcelCacheTests(unittest.TestCase):
                        lambda r:r['collection']['features'].clear(),
                        lambda r:r.update(checked_at_utc=datetime.fromtimestamp(self.now+120,timezone.utc).isoformat()),
                        lambda r:r.update(count=True),
+                       lambda r:r['collection'].update(crs={'properties':[]}),
+                       lambda r:r['collection']['features'][0].update(OWNER='no'),
+                       lambda r:r['collection']['features'][0]['geometry'].update(OWNER='no'),
                        lambda r:r['collection']['features'][0]['properties'].update(source_geometry_date={'OWNER':'no'})]:
             broken=copy.deepcopy(saved); mutate(broken)
             with self.assertRaises((ValueError,TypeError)): validate_saved_view(broken,BOUNDS,self.now)
@@ -152,3 +155,13 @@ class ParcelCacheTests(unittest.TestCase):
             self.cache._save(view_key(bounds),bounds,saved)
         self.assertEqual(len([p for p in self.root.glob('*.json') if len(p.stem)==64]),MAX_VIEWS)
         self.assertEqual(unrelated.read_text(),'not a cache entry')
+
+    def test_failed_pruning_cannot_grow_the_disk_cache(self):
+        self.fill();saved=json.loads(next(self.root.glob('*.json')).read_bytes())['result']
+        for step in range(MAX_VIEWS):
+            bounds=[-87.963-step/100000,43.045,-87.961,43.047]
+            self.cache._save(view_key(bounds),bounds,saved)
+        before=set(self.root.glob('*.json'))
+        with patch.object(Path,'unlink',side_effect=PermissionError('invented locked file')):
+            with self.assertRaises(PermissionError):self.cache._save('a'*64,BOUNDS,saved)
+        self.assertEqual(set(self.root.glob('*.json')),before)

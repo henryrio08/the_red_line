@@ -6,10 +6,18 @@ function mapCitation(value) {
   catch (_) { return null; }
 }
 
+async function requestParcelView(path, signal) {
+  const response = await fetch(path, {signal, cache:'no-store'});
+  const value = await response.json();
+  if (!response.ok) throw new Error(value.error || 'The local parcel request could not finish.');
+  return value;
+}
+
 class PropertyMap {
   constructor() {
     this.map = null; this.layers = {}; this.context = null; this.property = null;
     this.viewTicket = 0; this.reportTicket = 0; this.comparisonTicket = 0; this.timer = null;
+    this.pollTimer = null; this.controller = null; this.outlineCheckedAt = null;
     this.parcels = null; this.selected = null; this.comparisons = null;
   }
   text(parent, value, tag = 'p') {
@@ -34,9 +42,10 @@ class PropertyMap {
       }}).addTo(this.map);
     this.selected = L.geoJSON(null,{style:{color:'#a02e28',weight:3,fillColor:'#a02e28',fillOpacity:.15}}).addTo(this.map);
     L.control.scale({position:'bottomleft'}).addTo(this.map);
+    this.map.on('movestart',()=>this.cancelView());
     this.map.on('moveend',()=> { clearTimeout(this.timer); this.timer = setTimeout(()=>this.loadView(),700); });
     document.getElementById('map-home').addEventListener('click',()=>this.map.setView([43.06,-87.97],11));
-    document.getElementById('map-retry').addEventListener('click',()=>this.loadView());
+    document.getElementById('map-retry').addEventListener('click',()=>this.loadView(true));
     document.getElementById('map-selected').addEventListener('click',()=> {
       if (this.selected.getLayers().length) this.map.fitBounds(this.selected.getBounds(),{padding:[50,50],maxZoom:18});
       else this.status('The selected property has no checked browsing-map location. Its recorded facts remain available.');
@@ -49,9 +58,17 @@ class PropertyMap {
       if (lending) L.geoJSON(lending.collection,{interactive:false,style:{color:'#aeb6a5',weight:.6,fillOpacity:0}}).addTo(this.map).bringToBack();
     } catch (error) { this.status('Context layers unavailable: '+error.message); }
   }
-  async loadView() {
+  cancelView() {
+    this.viewTicket += 1;
+    clearTimeout(this.timer); clearTimeout(this.pollTimer);
+    this.pollTimer = null;
+    if (this.controller) this.controller.abort();
+    this.controller = null;
+  }
+  async loadView(refresh = false) {
     if (!this.map) return;
-    const ticket = ++this.viewTicket;
+    this.cancelView();
+    const ticket = this.viewTicket;
     document.getElementById('map-retry').hidden=true;
     if (this.map.getZoom() < 16) { this.parcels.clearLayers(); this.status('Zoom in to a few blocks for parcel outlines, or search an address.'); return; }
     const b = this.map.getBounds();
@@ -59,16 +76,44 @@ class PropertyMap {
     if (bounds[0] < -88.3 || bounds[2] > -87.6 || bounds[1] < 42.75 || bounds[3] > 43.3) {
       this.parcels.clearLayers(); this.status('This property source covers Milwaukee. Use View Milwaukee to return.'); return;
     }
-    this.status('Loading public parcel outlines for this view…');
+    this.status('Reading saved parcel outlines and checking this view…');
+    await this.readView(bounds, ticket, 0, refresh);
+  }
+  async readView(bounds, ticket, attempt, refresh = false) {
+    if (ticket !== this.viewTicket) return;
+    const controller = new AbortController();
+    this.controller = controller;
+    let timedOut = false;
+    const deadline = setTimeout(()=> { timedOut=true; controller.abort(); },8000);
     try {
-      const result = await request('/api/map/view?bbox='+encodeURIComponent(bounds.join(',')));
+      const path='/api/map/view?bbox='+encodeURIComponent(bounds.join(','))+(refresh ? '&refresh=1' : '');
+      const result = await requestParcelView(path, controller.signal);
       if (ticket !== this.viewTicket) return;
-      this.parcels.clearLayers(); this.parcels.addData(result.collection); this.selected.bringToFront();
-      this.status(result.message);
+      if (result.collection && result.collection.features.length) {
+        this.parcels.clearLayers(); this.parcels.addData(result.collection); this.selected.bringToFront();
+        this.outlineCheckedAt=result.checked_at_utc || null;
+      } else if (result.state === 'zoom') this.parcels.clearLayers();
+      this.status(result.message+(result.storage_note ? ' '+result.storage_note : ''));
+      const retry=document.getElementById('map-retry');
+      retry.hidden=result.refreshing || !['cached','empty','error'].includes(result.state);
+      if (result.refreshing) {
+        if (attempt < 20) {
+          const delay=Math.max(1500,Math.min(5000,Number(result.poll_after_ms)||1500));
+          this.pollTimer=setTimeout(()=>this.readView(bounds,ticket,attempt+1),delay);
+        } else {
+          retry.hidden=false;
+          this.status('The city check is still running. Previously loaded shapes remain at their recorded locations; this view may be incomplete. Retry here when ready, or keep using address search and evidence tools.');
+        }
+      }
     } catch (error) { if (ticket === this.viewTicket) {
       document.getElementById('map-retry').hidden=false;
-      this.status('New parcel outlines could not load: '+error.message+' Previously loaded shapes remain at their recorded locations; this view may be incomplete. Retry here or use address search.');
-    } }
+      this.status('New parcel outlines could not load: '+(timedOut ? 'the local map request took too long.' : error.message)+
+        ' Previously loaded shapes remain at their recorded locations; this view may be incomplete.'+
+        (this.outlineCheckedAt ? ' Outline check (UTC): '+this.outlineCheckedAt+'.' : '')+' Retry here or use address search.');
+    } } finally {
+      clearTimeout(deadline);
+      if (this.controller === controller) this.controller=null;
+    }
   }
   toggle(kind) {
     const box = document.getElementById('layer-'+kind), data = this.context && this.context[kind];
@@ -192,5 +237,5 @@ class PropertyMap {
     } catch (error) { if (ticket===this.reportTicket && comparisonTicket===this.comparisonTicket) this.status('Comparison location could not load: '+error.message); }
   }
 }
-if (typeof module !== 'undefined' && module.exports) module.exports={mapCitation,PropertyMap};
+if (typeof module !== 'undefined' && module.exports) module.exports={mapCitation,requestParcelView,PropertyMap};
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded',()=> { window.redlineMap=new PropertyMap(); window.redlineMap.init(); });
