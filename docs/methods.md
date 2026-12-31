@@ -154,3 +154,8 @@ A tree-based comparison is an optional final experiment. A useful result can be 
 - Training and evaluation groups do not overlap, and predictors exclude outcome information.
 
 These checks belong with the relevant code as it is written. They do not require a large test framework before the first CSV exercise.
+
+
+## Current map presentation
+
+The lending map now has a field-guide overview, a map before longer explanatory sections on mobile, and a full-width searchable tract table with explicit display states. `build_map.py` retains the same validated joined geography and threshold. The embedded `lending_map.js` moves the existing Folium element into its layout slot, restores the same bounds and filters table rows independently of external library availability. The map uses tract geometry without street tiles after the previous tile provider returned blocked images during checking. Leaflet libraries still load from the internet. These presentation changes add no historical overlay, new cohort, causal finding or valuation model.
