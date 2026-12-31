@@ -17,6 +17,7 @@ from review_view import render_review_overview
 from hmda import PROJECT_ROOT, check_output_paths, file_sha256, write_json
 from history_sources import DEFAULT_HISTORY
 from neighborhood_history import build_history, render_cards
+from property_finder import address_tokens, address_matches
 from property_sources import SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
 from sales_periods import profile_sales, sales_definition, vacant_status
 
@@ -26,14 +27,18 @@ DEFAULT_REPORTS = PROJECT_ROOT / "reports"
 
 def search_properties(csv_path, query, limit=20):
     """Return bounded address matches and the full match count; never choose a parcel silently."""
+    if not isinstance(query,str): raise ValueError("Enter an address or ten-digit parcel ID")
     query = " ".join(query.upper().split())
-    if len(query) < 3 or type(limit) is not int or limit < 1:
+    if sum(char.isalnum() for char in query) < 3 or len(query)>200 or type(limit) is not int or limit < 1:
         raise ValueError("Use at least three address characters and a positive result limit")
+    tokens = address_tokens(query)
+    try: exact_key = normalize_taxkey(query)
+    except ValueError: exact_key = None
     matches, total = [], 0
     with csv_path.open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             address = site_address(row) or ""
-            if query in address.upper():
+            if (row["TAXKEY"]==exact_key if exact_key else query in address.upper() or address_matches(tokens,address)):
                 total += 1
                 if len(matches) < limit:
                     matches.append({"taxkey": row["TAXKEY"], "address": address,

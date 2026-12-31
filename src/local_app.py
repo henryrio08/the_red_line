@@ -23,6 +23,7 @@ from property_lookup import DEFAULT_REPORTS, build_report, search_properties
 from property_lookup import find_property
 from neighborhood_history import build_history
 from history_sources import download_parcel
+from property_finder import PropertyLabelCache, parcel_keys
 from property_map import map_context
 from parcel_cache import ParcelViewCache
 from hmda import DEFAULT_OUTPUT_DIR
@@ -45,6 +46,7 @@ class LocalApp:
         self.output = self.reports / 'app'
         self.retr = Path(retr_dir) if retr_dir is not None else self.output/'state_sales'
         self.parcel_views = ParcelViewCache(self.output/'parcel_views')
+        self.property_labels = PropertyLabelCache()
 
     def url(self, path):
         """Return an encoded browser link without exposing a filesystem path."""
@@ -129,6 +131,14 @@ class LocalApp:
         properties, metadata = load_snapshot('mprop', self.snapshots)
         matches, count = search_properties(properties, query, limit=20)
         return {'matches': matches, 'total': count, 'retrieved_at_utc': metadata['retrieved_at_utc']}
+
+    def map_labels(self, values):
+        """Return bounded address labels with their own checked city-snapshot dates."""
+        keys = parcel_keys(values)
+        path, metadata = load_snapshot('mprop',self.snapshots)
+        return {'properties':self.property_labels.labels(path,metadata,keys),
+                'snapshot_id':metadata['snapshot_id'],'source_modified':metadata['resource_last_modified'],
+                'retrieved_at_utc':metadata['retrieved_at_utc']}
 
     def map_layers(self):
         """Offer prepared context layers with explicit missing/invalid states."""

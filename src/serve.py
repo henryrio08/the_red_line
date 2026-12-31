@@ -64,6 +64,11 @@ class AppHandler(BaseHTTPRequestHandler):
                 self.send_json(200, {**data, 'automatic_updates':worker.status if worker else {'enabled':False}})
             elif route == '/api/reports':
                 self.send_json(200, self.server.app.library())
+            elif route == '/api/map/labels':
+                query = parse_qs(parsed.query,keep_blank_values=True)
+                if set(query) != {'taxkeys'} or len(query['taxkeys']) != 1:
+                    raise ValueError('Use one parcel label batch')
+                self.send_json(200,self.server.app.map_labels(query['taxkeys'][0].split(',')))
             elif route == '/api/map/layers':
                 self.send_json(200, self.server.app.map_layers())
             elif route in {'/api/map/view','/api/map/report'}:

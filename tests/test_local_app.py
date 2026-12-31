@@ -47,6 +47,19 @@ class LocalAppTests(unittest.TestCase):
             self.assertIn('2026-12-28', result['retrieved_at_utc'])
             with self.assertRaises(ValueError): self.app.search('a')
 
+    def test_map_labels_have_checked_source_identity_and_validate_before_loading(self):
+        path=self.root/'labels.csv';write_csv(path,PROPERTY_FIELDS,[property_row()])
+        from hmda import file_sha256
+        metadata={'csv_sha256':file_sha256(path),'snapshot_id':'invented-label-source',
+                  'resource_last_modified':'2026-12-01','retrieved_at_utc':'2026-12-28T00:00:00Z'}
+        with patch('local_app.load_snapshot',return_value=(path,metadata)) as load:
+            result=self.app.map_labels([SUBJECT])
+            self.assertEqual(result['snapshot_id'],metadata['snapshot_id'])
+            self.assertEqual(result['properties'][0]['taxkey'],SUBJECT)
+            load.reset_mock()
+            with self.assertRaises(ValueError):self.app.map_labels(['bad'])
+            load.assert_not_called()
+
     def test_map_selection_projects_geometry_and_failed_location_keeps_facts_and_reports(self):
         path=self.root/'properties.csv';write_csv(path,PROPERTY_FIELDS,[property_row()])
         meta={'snapshot_id':'invented','resource_last_modified':'2026-12-01','retrieved_at_utc':'2026-12-28T00:00:00Z'}

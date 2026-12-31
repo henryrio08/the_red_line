@@ -98,6 +98,15 @@ class ServerTests(unittest.TestCase):
         handler.server.app.map_view.assert_called_once_with(['-87.963','43.045','-87.961','43.047'],refresh=True)
         handler.send_json.assert_called_once_with(200,{'state':'loading'})
 
+    def test_map_labels_require_one_bounded_key_query(self):
+        handler=self.handler('/api/map/labels?taxkeys=0012345678%2C0012345679')
+        handler.server.app.map_labels.return_value={'properties':[]};handler.do_GET()
+        handler.server.app.map_labels.assert_called_once_with(['0012345678','0012345679'])
+        for path in ('/api/map/labels','/api/map/labels?taxkeys=a&taxkeys=b','/api/map/labels?taxkeys=a&extra='):
+            handler=self.handler(path);handler.do_GET()
+            self.assertEqual(handler.send_json.call_args.args[0],400)
+            self.assertEqual(handler.server.app.mock_calls,[])
+
     def test_generated_file_requests_go_through_the_restricted_resolver(self):
         handler = self.handler('/files/app/%2e%2e/outside.json')
         handler.server.app.file_path.side_effect = ValueError('Invalid generated-file path')

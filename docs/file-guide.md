@@ -977,3 +977,12 @@ The renderer fingerprint now compares explicit geometry type/coordinates and tax
 
 
 The final pan/zoom checkpoint `c04b494` passed all 255 tests on Windows and Linux in [GitHub run 53036911245](https://github.com/henryrio08/the_red_line/actions/runs/53036911245). The real browser loaded 210 outlines in its initial prepared area and 120 around the reopened frozen 2024 report, then reused the latter during zooming. Those counts describe different surrounding envelopes, not changed comparison cohorts. All six report pairs and three original saved hashes verify; imported price history remains three sources/900 groups/900 observations/zero unresolved. Documentation checks covered 28 Markdown files, 301 local links and all 153 Python functions/51 methods. The isolated fixture was closed; the real preview remains available.
+
+
+## Finding homes by address and parcel identifier
+
+`src/property_finder.py` adds conservative matching for common direction/street words and a bounded owner-free label reader. Original recorded addresses remain the displayed labels. Search can skip direction/suffix words and use ordered word prefixes; the old substring path remains available. Exact ten-digit or 3-4-3 parcel identifiers preserve leading zeroes. Results keep ambiguity and the full match count instead of automatically choosing a home.
+
+The same file's `PropertyLabelCache` retains at most 2,000 selected labels from one verified snapshot. Missing and duplicate records remain explicit; duplicate rows never donate an arbitrary address. A changed source hash invalidates cached labels, and a failed mid-read check leaves the previous cache intact. Only taxkey, address, assessment year and record-state/count fields are returned. `src/property_lookup.py` uses the matcher for browser/CLI search without changing report calculations.
+
+`src/local_app.py` connects one label cache to the checked MPROP snapshot, with its source/retrieval dates. `src/serve.py` adds a bounded read-only label route; duplicate/unexpected query fields are rejected. `tests/test_property_finder.py` checks matching, exact IDs, ambiguity, field projection, source changes and bounded storage. Service/route tests check provenance and invalid-request preservation. These labels are browsing aids and never rewrite frozen evidence.
