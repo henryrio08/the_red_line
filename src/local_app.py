@@ -23,7 +23,8 @@ from property_lookup import DEFAULT_REPORTS, build_report, search_properties
 from property_lookup import find_property
 from neighborhood_history import build_history
 from history_sources import download_parcel
-from property_map import browse_parcels, map_context
+from property_map import map_context
+from parcel_cache import ParcelViewCache
 from hmda import DEFAULT_OUTPUT_DIR
 from property_sources import SOURCES, SUPPORTED_SALES_YEARS, normalize_taxkey, site_address
 from retr_history import load_history, history_records
@@ -43,6 +44,7 @@ class LocalApp:
         self.local_rates = Path(local_rates_dir)
         self.output = self.reports / 'app'
         self.retr = Path(retr_dir) if retr_dir is not None else self.output/'state_sales'
+        self.parcel_views = ParcelViewCache(self.output/'parcel_views')
 
     def url(self, path):
         """Return an encoded browser link without exposing a filesystem path."""
@@ -132,9 +134,9 @@ class LocalApp:
         """Offer prepared context layers with explicit missing/invalid states."""
         return map_context(self.history, DEFAULT_OUTPUT_DIR)
 
-    def map_view(self, bounds):
-        """Browse a bounded city parcel window; this does not build evidence."""
-        return browse_parcels(bounds)
+    def map_view(self, bounds, refresh=False):
+        """Return checked outlines or background progress; never block on the city."""
+        return self.parcel_views.view(bounds, refresh=refresh)
 
     def map_property(self, payload):
         """Resolve one exact property and its checked geometry, without replacing reports."""

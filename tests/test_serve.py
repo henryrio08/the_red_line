@@ -88,9 +88,15 @@ class ServerTests(unittest.TestCase):
             if value is None:getattr(handler.server.app,name).assert_called_once_with()
             else:getattr(handler.server.app,name).assert_called_once_with(value)
             handler.send_json.assert_called_once_with(200,{'ready':True})
-        for path in ['/api/map/view','/api/map/view?bbox=a&bbox=b','/api/map/report?report=a&other=b']:
+        for path in ['/api/map/view','/api/map/view?bbox=a&bbox=b','/api/map/report?report=a&other=b','/api/map/view?bbox=a&other=', '/api/map/view?bbox=a&refresh=', '/api/map/view?bbox=a&refresh=1&refresh=1', '/api/map/view?bbox=a&refresh=0']:
             handler=self.handler(path);handler.do_GET();self.assertEqual(handler.send_json.call_args.args[0],400)
             self.assertEqual(handler.server.app.mock_calls,[])
+
+    def test_map_refresh_is_explicit_and_bounded_by_the_same_service(self):
+        handler=self.handler('/api/map/view?bbox=-87.963,43.045,-87.961,43.047&refresh=1')
+        handler.server.app.map_view.return_value={'state':'loading'};handler.do_GET()
+        handler.server.app.map_view.assert_called_once_with(['-87.963','43.045','-87.961','43.047'],refresh=True)
+        handler.send_json.assert_called_once_with(200,{'state':'loading'})
 
     def test_generated_file_requests_go_through_the_restricted_resolver(self):
         handler = self.handler('/files/app/%2e%2e/outside.json')

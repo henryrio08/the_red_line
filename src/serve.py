@@ -67,11 +67,17 @@ class AppHandler(BaseHTTPRequestHandler):
             elif route == '/api/map/layers':
                 self.send_json(200, self.server.app.map_layers())
             elif route in {'/api/map/view','/api/map/report'}:
-                query = parse_qs(parsed.query)
-                field = 'bbox' if route.endswith('/view') else 'report'
-                if set(query) != {field} or len(query[field]) != 1: raise ValueError('Use one map query')
-                action = self.server.app.map_view if field == 'bbox' else self.server.app.map_report
-                self.send_json(200, action(query[field][0].split(',') if field == 'bbox' else query[field][0]))
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if route.endswith('/view'):
+                    if (set(query) not in ({'bbox'}, {'bbox','refresh'}) or len(query['bbox']) != 1
+                            or ('refresh' in query and query['refresh'] != ['1'])):
+                        raise ValueError('Use one parcel view and an optional refresh=1')
+                    bounds = query['bbox'][0].split(',')
+                    value = self.server.app.map_view(bounds, refresh=True) if 'refresh' in query else self.server.app.map_view(bounds)
+                else:
+                    if set(query) != {'report'} or len(query['report']) != 1: raise ValueError('Use one map query')
+                    value = self.server.app.map_report(query['report'][0])
+                self.send_json(200, value)
             elif route == '/api/transfers':
                 query = parse_qs(parsed.query, keep_blank_values=True)
                 if set(query) - {'q'} or ('q' in query and len(query['q']) != 1):
