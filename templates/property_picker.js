@@ -30,7 +30,7 @@ class PropertyPicker {
     this.owner=owner; this.labels=new Map(); this.source=null;
     this.labelTicket=0; this.labelController=null; this.requestSignature=null;
     this.page=0; this.pageCount=0; this.visibleSignature=null; this.previewKey=null;
-    this.previewLayer=null; this.previewTrigger=null; this.hovered=[];
+    this.previewLayer=null; this.previewTrigger=null; this.hovered=[]; this.selectControls=[];
   }
   init() {
     this.previewLayer=L.geoJSON(null,{interactive:false,style:{color:'#8a5c20',weight:3,dashArray:'5 4',fillOpacity:.12}}).addTo(this.owner.map);
@@ -113,7 +113,7 @@ class PropertyPicker {
     if(signature!==this.visibleSignature){this.page=0;this.visibleSignature=signature;}
     const rows=filterPropertyRows(nearby,document.getElementById('browse-filter').value);
     this.pageCount=Math.ceil(rows.length/8);this.page=Math.max(0,Math.min(this.page,Math.max(0,this.pageCount-1)));
-    const start=this.page*8, list=document.getElementById('browse-list');list.replaceChildren();
+    const start=this.page*8, list=document.getElementById('browse-list');list.replaceChildren();this.selectControls=[];
     document.getElementById('browse-summary').textContent='Browse this area · '+nearby.length+' loaded parcels';
     document.getElementById('browse-count').textContent=rows.length ? 'Showing '+(start+1)+'–'+Math.min(start+8,rows.length)+' of '+rows.length+' matching loaded parcels.' : nearby.length ? 'No loaded labels match that filter. Clear it or use the city-wide search above.' : 'No nearby outlines are loaded. Zoom closer or use the city-wide search above.';
     for(const row of rows.slice(start,start+8)) {
@@ -123,10 +123,10 @@ class PropertyPicker {
       this.owner.text(item,'Parcel '+row.taxkey+(row.record && row.record.assessment_year ? ' · assessment '+row.record.assessment_year : ''),'small');
       if(row.record && row.record.record_state!=='found')this.owner.text(item,row.record.record_state==='missing' ? 'No matching record in the checked city snapshot.' : 'Multiple current records; exact selection needs review.','small');
       const actions=document.createElement('div');actions.className='parcel-actions';
-      for(const [label,action] of [['Locate',()=>this.preview(row.taxkey)],['Select',()=>window.openMapProperty(row.taxkey)]]) {
+      for(const [label,action] of [['Locate',()=>this.preview(row.taxkey)],['Select',()=>{if(this.canSelect(row.taxkey))window.openMapProperty(row.taxkey);}]]) {
         const button=document.createElement('button');button.type='button';button.textContent=label;
         button.setAttribute('aria-label',label+' '+row.label+', parcel '+row.taxkey);
-        if(label==='Select')button.disabled=!this.canSelect(row.taxkey);
+        if(label==='Select'){button.disabled=!this.canSelect(row.taxkey);this.selectControls.push({button,key:row.taxkey});}
         button.addEventListener('click',action);actions.append(button);
       }
       item.append(actions);list.append(item);
@@ -134,6 +134,7 @@ class PropertyPicker {
     this.refreshControls();
   }
   refreshControls() {
+    for(const {button,key} of this.selectControls)button.disabled=!this.canSelect(key);
     document.getElementById('browse-prev').disabled=this.page<=0;
     document.getElementById('browse-next').disabled=this.pageCount===0 || this.page>=this.pageCount-1;
     document.getElementById('browse-pages').hidden=this.pageCount<=1;
@@ -154,7 +155,7 @@ class PropertyPicker {
     document.getElementById('map-preview').hidden=false;document.querySelector('.map-canvas').classList.add('has-preview');
     document.getElementById('preview-heading').textContent=propertyLabel(this.labels.get(key),key);
     const record=this.labels.get(key);
-    document.getElementById('preview-identity').textContent='Parcel '+key+' · '+features.length+' loaded outline(s).';
+    document.getElementById('preview-identity').textContent='Parcel '+key+' · '+features.length+' loaded '+(features.length===1 ? 'outline.' : 'outlines.');
     document.getElementById('preview-note').textContent=record && record.record_state!=='found' ? 'A unique current property record is unavailable. The active report and notes stay open.' : 'Map preview only. Select this property to open its checked facts. Your current report and notes stay open until you choose.';
     this.refreshControls();
     this.owner.map.fitBounds(this.previewLayer.getBounds(),{padding:[40,40],maxZoom:18});

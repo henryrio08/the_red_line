@@ -44,6 +44,10 @@ const source=(properties,id='invented-1')=>({properties,snapshot_id:id,source_mo
  picker.clearPreview(true);assert.equal(document.activeElement,trigger);assert.equal(elements.get('map-preview').hidden,true);
  picker.labels.set(key,{...records[1],record_state:'ambiguous',address:''});picker.preview(key);
  assert.equal(elements.get('preview-select').disabled,true);elements.get('preview-select').events.get('click')();assert.equal(selected.length,1);
+ elements.get('browse-filter').value=key;picker.renderList();const unavailable=picker.selectControls.find(control=>control.key===key);assert.equal(unavailable.button.disabled,true);
+ unavailable.button.disabled=false;picker.refreshControls();assert.equal(unavailable.button.disabled,true);
+ unavailable.button.events.get('click')();assert.equal(selected.length,1);
+ elements.get('browse-filter').value='';picker.renderList();
  picker.previewTrigger.isConnected=false;picker.clearPreview(true);assert.equal(document.activeElement,elements.get('browse-summary'));
  picker.highlight(records[0].taxkey);assert.equal(owner.parcelEntries.get(1).layer.style.weight,2);picker.highlight(null);assert.equal(owner.parcelEntries.get(1).layer.style.weight,1);
  // A delayed old label reply must not replace a newer source's labels.
