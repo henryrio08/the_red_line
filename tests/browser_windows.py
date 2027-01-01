@@ -156,7 +156,9 @@ def exercise(page, fixture, output, report, expect):
                                'manifest_files':len(manifest['files'])}
     packet_page=page.context.new_page()
     packet_page.goto((extracted/'packet.html').as_uri())
-    expect(packet_page.locator('[aria-labelledby="notes-title"]')).to_contain_text(purpose)
+    expect(packet_page.locator('.purpose')).to_contain_text(purpose)
+    expect(packet_page.locator('[aria-labelledby="notes-title"]')).to_contain_text(notes['observations'][0]['statement'])
+    assert packet_page.locator('.purpose b').count()==0
     assert packet_page.locator('[aria-labelledby="notes-title"] b').count()==0
     packet_page.get_by_role('link',name='Full property report',exact=True).click()
     expect(packet_page).to_have_url(re.compile(r'property_'+SUBJECT+r'_sales_2026\.html$'))

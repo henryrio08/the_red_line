@@ -1138,3 +1138,8 @@ The first Windows Chromium browser run reached actual saved JSON, BOM/CRLF impor
 ## Using the Windows runner's installed Edge
 
 The first Edge job stalled in the browser installer before reaching any app check. The workflow now uses the runner's existing Microsoft Edge installation and records its product version, while Chromium still uses the pinned Playwright browser download. A missing Edge installation fails visibly instead of silently substituting a provider/channel. The [Windows runner inventory](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md#browsers-and-drivers) documents that installed browser. Per-branch concurrency also cancels obsolete new browser runs. This changes test setup, not the normal app or an operator's computer.
+
+
+## Checking the extracted packet's actual reading structure
+
+After the UTF-8 fix, Windows Chromium completed all import rejections, saved a real packet ZIP and verified its manifest and exact notes/report bytes. The next check looked for the purpose in the observations section, although the product deliberately prints it on the cover. The driver now checks the purpose in the cover and the dated statement in Supplied observations, while checking that literal markup stays text in both places. This corrects the test selector and does not change a generated packet or its content.
