@@ -1090,3 +1090,12 @@ README now points to that short path and corrects the older CLI-search descripti
 The CLI release check now stops its first owned server and immediately starts the same documented command on the same port. This checks the restart behavior alongside occupied-port rejection. A small context-manager helper keeps startup waiting, captured output and bounded process cleanup identical for both runs. The test count stays at 272; this extends the existing startup scenario rather than creating a mirrored test.
 
 The original exclusive-bind fix and 272-test checkpoint `db6fb06` passed Windows/Linux CI in [run 53199783630](https://github.com/henryrio08/the_red_line/actions/runs/53199783630). The added restart scenario is run again before tagging so that prior success is not substituted for its own result.
+
+
+## Final local candidate checks
+
+A new clean source archive at `c54dd2f` passed all 272 tests, including stop/restart on the same port, without ignored source data, generated reports or a project environment. It used the installed project dependencies; `pip check` found no broken requirements. All app-script syntax checks passed. The learning inventory covers 157 Python functions/55 methods, and 344 local links across 32 Markdown files and code fences were checked.
+
+All six existing report pairs, three original recorded hashes and six packet manifests still verify. Imported state-price history remains three sources/900 groups/900 observations/zero unresolved. No real notes, report files or sources were changed by these tests. The real preview remains running; all temporary test servers/processes were stopped.
+
+The Windows occupied-port fix passed both platforms at `db6fb06` in [run 53199783630](https://github.com/henryrio08/the_red_line/actions/runs/53199783630). The final restart extension is sent through the same CI before tagging the first local beta candidate. Native Windows browser/file-picker/save and practical packet review remain pending as listed in the fixed checklist.

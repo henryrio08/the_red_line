@@ -246,3 +246,12 @@ New feature work is frozen under [the beta checklist](beta-checklist.md). The ne
 The first clean source archive (`f7a1b4c`) passed all 271 tests without ignored data/reports or a project environment, using the installed dependencies. Dependency consistency also passed. Linux CI passed, but Windows [run 53199161662](https://github.com/henryrio08/the_red_line/actions/runs/53199161662) exposed that a second server could keep running on the same port. The fix establishes exclusive Windows ownership before the standard bind and disables port sharing. The unchanged actual-command check and an additional option-order test now bring the local suite to 272 tests across 36 modules. Final cross-platform results are recorded separately before tagging.
 
 [The short Windows guide](quickstart.md) covers setup, first evidence packet, portable notes, local backups and common startup problems. [The changelog](../CHANGELOG.md) records the candidate scope. Native Windows browser/file-picker/completed-save and practical packet review remain unobserved gates; no CI or HTTP check is relabeled as those results. Public hosting and the full live-data/research vision remain later work.
+
+
+## Final local candidate checks
+
+A new clean source archive at `c54dd2f` passed all 272 tests, including stop/restart on the same port, without ignored source data, generated reports or a project environment. It used the installed project dependencies; `pip check` found no broken requirements. All app-script syntax checks passed. The learning inventory covers 157 Python functions/55 methods, and 344 local links across 32 Markdown files and code fences were checked.
+
+All six existing report pairs, three original recorded hashes and six packet manifests still verify. Imported state-price history remains three sources/900 groups/900 observations/zero unresolved. No real notes, report files or sources were changed by these tests. The real preview remains running; all temporary test servers/processes were stopped.
+
+The Windows occupied-port fix passed both platforms at `db6fb06` in [run 53199783630](https://github.com/henryrio08/the_red_line/actions/runs/53199783630). The final restart extension is sent through the same CI before tagging the first local beta candidate. Native Windows browser/file-picker/save and practical packet review remain pending as listed in the fixed checklist.
