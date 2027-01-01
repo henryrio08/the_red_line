@@ -1133,3 +1133,8 @@ The first Windows Chromium browser run reached actual saved JSON, BOM/CRLF impor
 `templates/notes_editor.js` now reads an ArrayBuffer and uses a fatal UTF-8 TextDecoder before parsing JSON. Pasted input uses the same byte path through its UTF-8 Blob. Invalid encoding therefore takes the existing rejection/preservation path; a valid Unicode replacement character remains allowed. The asynchronous ticket and size limit remain in place. Only newly prepared editors contain this script; frozen older editors retain their original embedded code.
 
 `tests/check_notes_transfers.cjs` adds the invalid-byte/valid-replacement-character regression and updates delayed/file doubles to byte reads. `tests/check_notes_controller.cjs` uses the same byte interface. Existing Unicode/BOM, paste, size, race, draft, download and context checks still pass. The Windows driver also explicitly asserts an emoji in both downloaded fields, so an ASCII stand-in cannot satisfy its Unicode check. Windows reruns will establish the complete browser result after this fix.
+
+
+## Using the Windows runner's installed Edge
+
+The first Edge job stalled in the browser installer before reaching any app check. The workflow now uses the runner's existing Microsoft Edge installation and records its product version, while Chromium still uses the pinned Playwright browser download. A missing Edge installation fails visibly instead of silently substituting a provider/channel. The [Windows runner inventory](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md#browsers-and-drivers) documents that installed browser. Per-branch concurrency also cancels obsolete new browser runs. This changes test setup, not the normal app or an operator's computer.

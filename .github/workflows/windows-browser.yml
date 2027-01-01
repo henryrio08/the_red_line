@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: windows-browser-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser:
     runs-on: windows-latest
@@ -26,8 +30,20 @@ jobs:
           cache: pip
       - name: Install optional browser requirements
         run: python -m pip install -r requirements-retr-browser.txt
-      - name: Install the test browser
-        run: python -m playwright install ${{ matrix.browser }}
+      - name: Install Chromium
+        if: matrix.browser == 'chromium'
+        run: python -m playwright install chromium
+      - name: Use the runner's installed Microsoft Edge
+        if: matrix.browser == 'msedge'
+        shell: pwsh
+        run: |
+          $edgePaths = @(
+            "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+            "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+          )
+          $edgePath = $edgePaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $edgePath) { throw 'Microsoft Edge was not found on this Windows runner.' }
+          Write-Host "Installed Microsoft Edge version: $((Get-Item $edgePath).VersionInfo.ProductVersion)"
       - name: Check imports, downloads and preservation in a Windows browser
         run: python tests/browser_windows.py --browser ${{ matrix.browser }} --output-dir reports/browser-checks/${{ matrix.browser }}
       - name: Keep invented browser-check results and diagnostics
