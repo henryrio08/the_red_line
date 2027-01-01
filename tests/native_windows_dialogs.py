@@ -61,7 +61,23 @@ def native_action(pid, output, name, trigger, action='cancel', path=None):
                 dialog.child_window(auto_id='1',control_type='Button').click_input()
             dialog.wait_not('visible',timeout=10)
             events.append({key:value for key,value in record.items() if key!='controls'})
-        except Exception:failures.append(traceback.format_exc())
+        except Exception:
+            failures.append(traceback.format_exc())
+            try:
+                from pywinauto import Desktop
+                snapshots={}
+                for backend in ('uia','win32'):
+                    snapshots[backend]=[]
+                    for candidate in Desktop(backend=backend).windows(visible_only=False):
+                        if candidate.process_id()==pid or candidate.class_name()=='#32770':
+                            snapshots[backend].append({'title':candidate.window_text(),'class':candidate.class_name(),
+                                'pid':candidate.process_id(),'handle':int(candidate.handle),'visible':candidate.is_visible(),
+                                'enabled':candidate.is_enabled()})
+                (output/(name+'-windows.json')).write_text(json.dumps(snapshots,indent=2)+'\n',encoding='utf-8')
+                if os.environ.get('GITHUB_ACTIONS')=='true':
+                    from PIL import ImageGrab
+                    ImageGrab.grab(all_screens=True).save(output/(name+'-runner-desktop.png'))
+            except Exception:pass
         finally:comtypes.CoUninitialize()
     thread=Thread(target=worker,daemon=True);thread.start()
     try:trigger()
