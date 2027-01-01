@@ -1060,3 +1060,10 @@ The final selected-home code/guide checkpoint `8ddf2c9` passed all 267 tests, br
 The complete-flow check seeds tiny invented sources through the real checked snapshot downloader, then performs address/parcel search, labels, unavailable exact geometry, real report generation, saved-report lookup, editor generation and an HTTP ZIP download. It verifies every manifest size/hash, the exact original report pair and original UTF-8/BOM/CRLF notes bytes. Wrong-context and malformed notes return readable errors while preserving the earlier packet and all completed files. A second build retains the first immutable report. This extends the existing route doubles and exporter tests by checking how their real response framing, headers, URLs and file bytes fit together.
 
 The server stops and joins its thread before its temporary files are removed, including on test failure. The checks run in the same Windows/Linux CI suite. They establish loopback HTTP integration and downloaded response bytes, separately from browser save dialogs and a native Windows file picker.
+
+
+## Checking the actual startup command and an occupied port
+
+`tests/test_serve_cli.py` launches the documented Python server command in a subprocess with entirely empty explicit local paths, then reads real loopback status. It checks that publisher updates are disabled by default, missing sources are explicit and startup creates no data/report files. A second command on the same port must exit with the existing readable message while the original server stays available. Invalid ports, automatic intervals and intake intervals must show argparse instructions without a traceback.
+
+Each run chooses a temporary port and stops its owned subprocess with bounded cleanup before removing temporary paths. This checks the command and port behavior independently of browser interactions, including on the Windows/Linux CI runners. The normal app and its startup interface did not need a production change to pass these release checks.
