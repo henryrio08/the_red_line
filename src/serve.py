@@ -3,6 +3,8 @@
 import argparse
 import json
 import mimetypes
+import socket
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock, Thread
@@ -17,12 +19,21 @@ from watch_retr import StatePriceWorker
 class AppServer(ThreadingHTTPServer):
     """Serialize local builds and carry the service shared by request handlers."""
 
+    allow_reuse_port = False
+
     def __init__(self, port, app):
         self.app = app
         self.build_lock = Lock()
         self.updates = None
         self.price_updates = None
         super().__init__(('127.0.0.1', port), AppHandler)
+
+    def server_bind(self):
+        """Keep a Windows app instance exclusive to its chosen loopback port."""
+        if sys.platform == 'win32':
+            self.allow_reuse_address = False
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 class AppHandler(BaseHTTPRequestHandler):

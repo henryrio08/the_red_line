@@ -1066,4 +1066,13 @@ The server stops and joins its thread before its temporary files are removed, in
 
 `tests/test_serve_cli.py` launches the documented Python server command in a subprocess with entirely empty explicit local paths, then reads real loopback status. It checks that publisher updates are disabled by default, missing sources are explicit and startup creates no data/report files. A second command on the same port must exit with the existing readable message while the original server stays available. Invalid ports, automatic intervals and intake intervals must show argparse instructions without a traceback.
 
-Each run chooses a temporary port and stops its owned subprocess with bounded cleanup before removing temporary paths. This checks the command and port behavior independently of browser interactions, including on the Windows/Linux CI runners. The normal app and its startup interface did not need a production change to pass these release checks.
+Each run chooses a temporary port and stops its owned subprocess with bounded cleanup before removing temporary paths. This checks the command and port behavior independently of browser interactions, including on the Windows/Linux CI runners. The first local run passed; a later Windows CI run exposed the port-ownership issue described below.
+
+
+## Fixing Windows port ownership before the beta
+
+The real occupied-port check passed locally and on Linux, then failed on Windows in [run 53199161662](https://github.com/henryrio08/the_red_line/actions/runs/53199161662): the second command kept running rather than returning the occupied-port message. The standard HTTP server enables address reuse; on Windows that can allow a second listener to bind the same endpoint. This was a production startup issue, not a reason to relax the test timeout.
+
+`src/serve.py` now disables port sharing explicitly and overrides `AppServer.server_bind`. Before the standard Windows bind, it disables address reuse and sets SO_EXCLUSIVEADDRUSE. Mac/Linux retain their existing address-reuse behavior. Microsoft documents this Windows distinction and exclusive binding in [the socket-option guide](https://learn.microsoft.com/en-us/windows/win32/winsock/using-so-reuseaddr-and-so-exclusiveaddruse). A second instance should now fail through the existing readable startup error while the first remains available.
+
+`tests/test_serve.py` checks the Windows option and ordering before delegation, and the Mac branch without a Windows socket option. The real command regression remains unchanged and will verify the behavior on the Windows runner. The full source inventory now has 157 functions and 55 Python methods; the new method is included in the learning guide.

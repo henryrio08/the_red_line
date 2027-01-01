@@ -8,13 +8,28 @@ from email.message import Message
 from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from serve import AppHandler
+from serve import AppHandler, AppServer
 
 
 class ServerTests(unittest.TestCase):
+    def test_windows_port_is_exclusive_before_the_standard_server_binds(self):
+        for platform in ('win32','darwin'):
+            with self.subTest(platform=platform), patch('serve.sys.platform',platform), \
+                 patch('serve.socket.SO_EXCLUSIVEADDRUSE',12345,create=True), \
+                 patch('serve.ThreadingHTTPServer.server_bind') as bind:
+                server=object.__new__(AppServer);server.socket=Mock()
+                def verify_order(instance):
+                    if platform=='win32':
+                        self.assertFalse(instance.allow_reuse_address)
+                        instance.socket.setsockopt.assert_called_once_with(__import__('socket').SOL_SOCKET,12345,1)
+                    else:instance.socket.setsockopt.assert_not_called()
+                bind.side_effect=lambda:verify_order(server)
+                server.server_bind();bind.assert_called_once_with()
+                self.assertFalse(server.allow_reuse_port)
+
     def handler(self, path, raw=b'{}', **headers):
         handler = object.__new__(AppHandler)
         handler.path = path
