@@ -50,7 +50,7 @@ def ownership(window, browser_pid):
     return None
 
 
-def native_action(pid, output, name, trigger, action='cancel', path=None):
+def native_action(pid, output, name, trigger, action='cancel', path=None, download=False):
     """Handle only a visible common dialog owned by this test's browser process."""
     events=[];failures=[]
     def worker():
@@ -58,8 +58,20 @@ def native_action(pid, output, name, trigger, action='cancel', path=None):
         comtypes.CoInitializeEx(0)
         try:
             from pywinauto import Desktop
-            deadline=time.monotonic()+20;matches=[]
+            deadline=time.monotonic()+20;matches=[];download_panel=None
             while not matches:
+                if download and download_panel is None:
+                    # Edge asks in its browser panel before presenting Windows Save As.
+                    # Scope this real UI click to the exact browser we launched.
+                    for browser_window in Desktop(backend='uia').windows(process=pid,visible_only=True):
+                        buttons=[button for button in browser_window.descendants(control_type='Button')
+                                 if button.window_text()=='Save as' and button.is_visible() and button.is_enabled()]
+                        if buttons:
+                            assert len(buttons)==1,'Multiple browser Save as buttons need review'
+                            button=buttons[0]
+                            download_panel={'title':button.window_text(),'browser_pid':pid,'handle':int(browser_window.handle)}
+                            button.click_input()
+                            break
                 for candidate in Desktop(backend='win32').windows(class_name='#32770',visible_only=True):
                     if candidate.window_text() not in ('Open','Save As') or not candidate.is_enabled():continue
                     proof=ownership(candidate,pid)
@@ -79,6 +91,7 @@ def native_action(pid, output, name, trigger, action='cancel', path=None):
                     'automation_id':getattr(info,'automation_id',''),'class':info.class_name})
             record={'name':name,'action':action,'title':title,'handle':int(window.handle),'pid':window.process_id(),
                     'visible':window.is_visible(),'enabled':window.is_enabled(),'ownership':proof,'controls':controls}
+            if download_panel:record['browser_download_panel']=download_panel
             image=window.capture_as_image()
             assert image is not None and any(high>low for low,high in image.convert('RGB').getextrema()),'Native dialog capture was blank'
             image.save(output/(name+'.png'))
@@ -161,7 +174,7 @@ def run(channel,output):
                     result['native_dialog_events'].append(event)
                     expect(page.locator('#purpose')).to_have_value('INVENTED native dialog preservation check 😀')
                     result['checks'].append('native_open_cancel_preserves_notes')
-                    event=native_action(process.pid,output,'save-as-cancel',lambda:page.locator('#download-notes').click(no_wait_after=True))
+                    event=native_action(process.pid,output,'save-as-cancel',lambda:page.locator('#download-notes').click(no_wait_after=True),download=True)
                     result['native_dialog_events'].append(event)
                     expect(page.locator('#purpose')).to_have_value('INVENTED native dialog preservation check 😀')
                     expect(page.locator('#save-state')).to_contain_text('unconfirmed changes')
