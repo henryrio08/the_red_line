@@ -1108,3 +1108,10 @@ The first source candidate is [v0.1.0-beta.1](https://github.com/henryrio08/the_
 The source archive, dependency consistency, 157-function/55-method inventory, 344 local documentation links across 32 Markdown files and evidence preservation checks passed as recorded above. Six report pairs, three original hashes, six packet manifests and existing state-price history remain intact. Data, reports, notes and environments are excluded from the tag. The real local preview remains running.
 
 This is a local beta candidate. Native Windows browser/file-picker/completed-save and practical packet review remain pending gates to a stable-release claim. The fixed checklist and quickstart explain how to finish those observations; no public deployment or complete live-data feed is claimed. This documentation-only follow-up records the tested tag and final observed results.
+
+
+## Preparing isolated Windows browser checks
+
+`tests/browser_fixture.py` prepares three invented parcels through the actual snapshot downloader with fake catalog/data responses. It runs the real AppServer on an ephemeral loopback port, with normal report/editor/packet builders. Map geometry is invented at the external-service boundary, and publisher refresh/context acquisition controls are disabled. It adds no test banner to generated report bytes, so original-file checks remain exact. Its server thread stops before temporary files are removed.
+
+`tests/test_browser_fixture.py` verifies checked-source readiness, owner-free geometry, blocked acquisition and a report kept under the temporary root. It runs in the ordinary regression suite independently of browser installation. The optional browser driver will use this fixture on Windows; it does not use a real homeowner's notes, a fixed local port or the development computer's saved evidence.
