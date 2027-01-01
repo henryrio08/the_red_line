@@ -111,7 +111,8 @@ def native_action(pid, output, name, trigger, action='cancel', path=None, downlo
                 # Let pywin32 marshal the full Unicode string, then read it back.
                 import win32con,win32gui
                 edit=dialog.child_window(control_id=1001 if download else 1148,class_name='Edit').wrapper_object()
-                win32gui.SendMessage(edit.handle,win32con.WM_SETTEXT,0,str(path))
+                edit.select()
+                win32gui.SendMessage(edit.handle,win32con.EM_REPLACESEL,True,str(path))
                 entered=edit.text_block()  # WM_GETTEXT reads an Edit in another process.
                 record['filename_entered']=entered
                 (output/(name+'-controls.json')).write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
@@ -157,7 +158,7 @@ def exercise(page, fixture, output, result, pid, expect):
         while True:
             raw=path.read_bytes() if path.is_file() else None
             if raw and raw==previous and not Path(str(path)+'.crdownload').exists():break
-            if time.monotonic()>=deadline:raise TimeoutError('Native Save As did not complete a nonempty file')
+            if time.monotonic()>=deadline:raise TimeoutError('Native Save As did not complete the chosen file; found '+repr([p.name for p in path.parent.iterdir()]))
             previous=raw;time.sleep(.3)
         return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
     page.goto(fixture.origin)
