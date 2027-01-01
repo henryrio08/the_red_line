@@ -4,7 +4,7 @@ The lending map, property snapshots, address lookup, history cards, and physical
 
 ## Finish the local beta
 
-Candidate `v0.1.0-beta.1` is tagged at tested commit `bf898af`; all 272 tests passed on Windows/Linux. Use [the beta checklist](beta-checklist.md) as the fixed release scope. New feature work is on hold. The real HTTP/CLI release checks cover startup, missing sources, report/editor/ZIP bytes and failure preservation. Automated Windows Chromium/Edge file-input and completed-download checks now pass; native OS dialog clicks and practical desktop packet review remain explicit gates. See [the browser record](windows-browser-checks.md). Start using the app with [the Windows quickstart](quickstart.md).
+Candidate `v0.1.0-beta.1` is tagged at tested commit `bf898af`; all 272 tests passed on Windows/Linux. Use [the beta checklist](beta-checklist.md) as the fixed release scope. New feature work is on hold. The real HTTP/CLI release checks cover startup, missing sources, report/editor/ZIP bytes and failure preservation. Windows Chromium/Edge checks now pass fourteen headless scenarios and twelve headed native scenarios per channel, including actual Open/Save dialogs and completed chosen-path downloads. A person’s Windows 11 workflow and practical packet review remain explicit gates. See [the native record](native-windows-dialogs.md). Start using the app with [the Windows quickstart](quickstart.md).
 
 ## Start with the local app
 

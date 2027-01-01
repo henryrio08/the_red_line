@@ -2,6 +2,8 @@
 
 These optional checks run the real local app and notes editor in Windows Chromium and Microsoft Edge on GitHub's Windows runner. They use three invented parcels and temporary checked sources. They do not read a real homeowner's notes or contact the city/DOR publishers.
 
+For the later passed headed run using actual Windows Open/Save controls, see [native Windows checks](native-windows-dialogs.md). The historical results below describe this headless driver only.
+
 The separate [windows browser workflow](../.github/workflows/windows-browser.yml) runs alongside the ordinary Python/Node regression suite. Normal app installation still uses only requirements.txt. Browser automation is an optional development/release tool, reusing the pinned Playwright version already used by the monthly-download helper.
 
 ## What the driver checks
@@ -24,7 +26,7 @@ The optional driver fails on the first unmet assertion and records only scenario
 
 A passed browser run establishes execution in a real browser on the recorded Windows runner, actual HTML file-control integration and completed files saved through the browser download API. The file chooser is handled programmatically and the downloads use Playwright's save_as operation. Neither operation proves a person's click in Windows Explorer's native Open dialog or the native Save As dialog. The runner is Windows Server, not an observed Windows 11 desktop session.
 
-Native dialog selection/cancellation, a person's local download-folder choice, printing, Windows desktop-specific policies/extensions and practical packet review remain separate observations. The broader local-beta gates are in [the checklist](beta-checklist.md). Do not infer those observations from the headless run.
+Native dialog selection/cancellation now pass in the separate [headed Windows Server run](native-windows-dialogs.md). A person’s local folder settings, printing, Windows desktop-specific policies/extensions and practical packet review remain separate observations. The broader local-beta gates are in [the checklist](beta-checklist.md). Do not infer those observations from the headless run.
 
 For the precise API meanings, see [Playwright file choosers](https://playwright.dev/python/docs/api/class-filechooser), [completed downloads](https://playwright.dev/python/docs/downloads) and [browser channels](https://playwright.dev/python/docs/browsers). The workflow uses the runner's installed Edge rather than running a second Edge installer; Chromium uses Playwright's matching browser build.
 

@@ -1196,3 +1196,28 @@ The whole-project breakdown now explains the native boundary in one place: actua
 Edge then completed native notes/ZIP saves, Unicode-path keep/replace/repeated Open imports, all six invalid-file rejections and extracted-packet verification. The next driver assertion mistakenly treated the verifier's extracted folder as an unexpected saved file. The expected directory entries now include that verified extraction folder, while cancellation's completed-file set counts files only. This is a test-accounting correction; no generated packet, application behavior or completed-file requirement changed.
 
 Chromium also completed all native imports and exact-byte saved-packet checks. It exposed a synchronization gap in the rejection check: a native dialog can close before the browser receives its file-selection event. The driver now waits for the workspace to display `wrong-subject.json` before requesting the next packet, as it already does for the valid notes selection. This ensures the test actually submits the new chosen file instead of racing the previous valid selection. The product's explicit file-selection and validation rules are unchanged.
+
+
+## Saving the completed native Windows results
+
+Both headed channels passed twelve scenarios with fifteen actual owned native-dialog actions at `630cfb1` in run 53207045376. Both also passed the fourteen-scenario headless driver and the 273-test Windows/Linux regression at that same source checkpoint. The optional driver’s fixes did not change production application code. Normal app dependencies, saved evidence and the old beta tag remain unchanged.
+
+| File | Explanation of this update |
+| --- | --- |
+| `docs/native-windows-dialogs.md` | Saves the observed OS/browser versions, action/scenario counts, chosen Unicode filenames, notes/ZIP identities, cancellation partial-file distinction, CI links and repeat instructions. The record outlives seven-day artifacts. |
+| `docs/notes-transfer-checks.md` | Adds the new native checkpoint above the older headless and Mac records, preserving dated history. |
+| `docs/windows-browser-checks.md` | Points readers to the separate native result while retaining the headless driver’s narrower API meaning. |
+| `docs/beta-checklist.md` | Marks native Open/Save automation observed and retains personal Windows 11, printing and practical-review gates. |
+| `docs/release-status.md` | Updates current capability limits/milestones and records all three passed workflows plus evidence preservation. |
+| `README.md` | Links the completed native result and corrects the current regression count. |
+| `docs/quickstart.md` | Distinguishes completed native automation from the remaining personal-desktop review without adding runtime dependencies. |
+| `docs/next-session.md` | Gives the next session the current verification boundary rather than asking it to redo native capability discovery. |
+| `docs/local-app.md` | Links native results in the current workflow and adds an explicit follow-up superseding older dated gaps. |
+| `docs/notes-editor.md` | Separates the two completed Windows drivers from practical desktop review. |
+| `docs/project-breakdown.md` | Explains the full native boundary in one place and updates the current remaining-work paragraph. |
+| `docs/learning-guide.md` | Inventories the native helper functions and clarifies that the headless driver alone does not operate Windows dialogs. |
+| `CHANGELOG.md` | Records the native checks under Unreleased while preserving the original tagged candidate’s history. |
+
+Local verification also passed all 273 tests, a clean source archive run, browser-script syntax and dependency consistency. The production inventory remains 157 top-level Python functions and 55 methods. All six existing report pairs, three pinned original hashes and six packet manifests verify; real state-price history is still three sources/900 groups/900 observations/zero unresolved. The existing preview continues answering on port 8767. The native fixtures used only invented files and separate Windows processes; no real report or notes entered them.
+
+The final documentation check verified 35 tracked Markdown files, 394 local file links and paired code fences. The older learning-guide picker paragraph now explicitly identifies its December 25 scope and links to the completed native follow-up instead of presenting that historical gap as current.

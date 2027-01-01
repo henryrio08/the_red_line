@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added and verified twelve scenarios and fifteen actual native Open/Save dialog actions per headed Windows Chromium/Edge channel: cancellation, Unicode file paths, imports/rejections, completed JSON/ZIP saves and exact-byte packet checks. See [native results](docs/native-windows-dialogs.md). Normal app dependencies are unchanged.
+
 - Added and verified fourteen scenarios in each Windows Chromium/Edge browser: actual notes-file imports, completed JSON/ZIP downloads, extracted links and packet/note preservation. Observed versions and native-dialog limits are recorded in the [browser guide](docs/windows-browser-checks.md).
 - Fixed invalid UTF-8 file imports being accepted after permissive text decoding replaced bad bytes. Newly prepared editors now reject them while preserving current notes.
 

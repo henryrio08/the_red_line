@@ -1,6 +1,6 @@
 # Start using the local beta on Windows
 
-Use this guide to run the app. Use [the whole-project explanation](project-breakdown.md) when you want to understand or change its code. [The beta checklist](beta-checklist.md) records what has been checked and the remaining native Windows dialog/desktop review, separately from the completed browser automation.
+Use this guide to run the app. Use [the whole-project explanation](project-breakdown.md) when you want to understand or change its code. [The beta checklist](beta-checklist.md) records what has been checked and the remaining personal-desktop/practical review, separately from completed headless browser and native Windows dialog automation.
 
 ## Open the right folder
 

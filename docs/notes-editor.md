@@ -77,6 +77,6 @@ The latest Mac browser pass used a separate invented-report workspace. It verifi
 
 Newly prepared editors reject invalid UTF-8 bytes before parsing notes JSON. A UTF-8 BOM, CRLF, emoji and a valid Unicode replacement character remain supported. Pasted JSON uses the same byte decoder. Invalid encoding follows the existing rejection path and preserves current notes; older generated editor files retain their embedded script. Prepare a new editor after pulling this fix.
 
-[The Windows browser guide](windows-browser-checks.md) explains actual browser file controls, completed downloads and exact-byte packet verification, with the remaining distinction from native Open/Save dialog clicks. Final observed results are recorded separately rather than inferred from a unit test.
+[The Windows browser guide](windows-browser-checks.md) explains the fourteen headless scenarios per channel. The separate [native guide](native-windows-dialogs.md) records twelve passed headed scenarios per channel with actual Windows Open/Save selection and cancellation. A person’s Windows 11 settings and practical packet review remain separate from both recorded Windows Server runs.
 
 To obtain the new embedded decoder safely, save/copy existing notes first, reload the workspace, reopen the same frozen report and prepare a new editor. Reimport the kept notes there. Opening an older generated editor HTML file retains its original script.

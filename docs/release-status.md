@@ -4,7 +4,7 @@ Updated January 1, 2027.
 
 The interactive parcel map is now the main app, with property/evidence tools alongside it on desktop and below it on phones. The local property-evidence workflow is implemented: address search, exact parcel selection, separate annual sales, sourced historical coverage, transparent physical comparisons, map preparation, recorded-fact review, notes, frozen evidence packets, immutable updates and national-rate context. The HMDA lending map remains reproducible separately. The [local app guide](local-app.md) is the quickest route to using the software, and the [learning guide](learning-guide.md) explains the code.
 
-The [fixed beta checklist](beta-checklist.md) separates automated acceptance from unobserved native Windows/browser gates. Use [the short Windows guide](quickstart.md) for first setup; new features are frozen for this candidate.
+The [fixed beta checklist](beta-checklist.md) separates automated code/browser/native results from the remaining personal-desktop and practical-review gates. Use [the short Windows guide](quickstart.md) for first setup; new features are frozen for this candidate.
 
 ## Checked now
 
@@ -12,7 +12,7 @@ The [fixed beta checklist](beta-checklist.md) separates automated acceptance fro
 | --- | --- | --- |
 | Property discovery | Familiar address forms, exact grouped parcel IDs, address-labeled outlines, nearby paging/filtering, loaded-only previews and protected selection | Labels/geometry have independent dates. Nearby counts are bounding-box candidates from loaded shapes; no external address geocoder or complete property inventory. See [the finder guide](property-finder.md). |
 | Main map workspace | Persistent selected address/halo, selected-row navigation, linked row/outline highlights, live parcel click/keyboard selection, adjacent frozen comparisons, embedded editor/summary, protected switching, and contained 390/320-pixel layouts | Exact recent/saved views can load locally; unvisited/expired views need city access. Optional context needs checked local files; no street basemap. |
-| Notes validation and download | Windows Chromium/Edge real file controls, keep/replace/repeat/rejections, completed JSON/ZIP saves and exact-byte packet checks; shared corpus/race tests | Headless Windows Server browser automation uses chooser/download APIs. Native Open/Save dialog clicks and a person's desktop workflow remain unobserved. See [browser checks](windows-browser-checks.md). |
+| Notes validation and download | Windows Chromium/Edge real file controls, keep/replace/repeat/rejections, completed JSON/ZIP saves and exact-byte packet checks; shared corpus/race tests | Headless browser APIs and separate headed native Open/Save controls both pass on Windows Server. A person’s Windows 11 workflow remains separate. See [native results](native-windows-dialogs.md). |
 | Local address-to-packet workflow | Mac browser search, exact selection, 2025/2026 context, editor/packet generation and saved-report/map preparation | Each computer needs its own ignored source snapshots. Windows browser interaction is separate from Windows code tests. |
 | Source revisions | Verified immutable snapshots, full comparison audit and failed-acquisition preservation | API row changes are not authenticated transfer corrections or a real-time sales feed. |
 | National mortgage benchmark | Original official source, publication date, parsed labeled values and cache/structure/failure tests | U.S. weekly context, with no current neighborhood or borrower quotes inferred. |
@@ -22,7 +22,7 @@ The [fixed beta checklist](beta-checklist.md) separates automated acceptance fro
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 273 local tests across 37 modules plus 14 browser scenarios per Windows channel; current code passed Windows/Linux regression and both browser jobs | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 273 ordinary tests across 37 modules, 14 headless browser scenarios and 12 headed native scenarios per Windows channel | Windows Server automation does not establish a person’s desktop review or the optional DOR helper’s live Windows acquisition run. |
 
 ## External source/access work
 
@@ -34,7 +34,7 @@ Freddie Mac's [PMMS page and methodology](https://www.freddiemac.com/pmms) suppo
 
 ## Remaining code and review milestones
 
-1. Complete remaining native OS Open/Save dialog selection/cancellation and a person's desktop workflow. Automated Windows HTML file controls, repeated/rejected imports, preservation and completed downloads now pass; see [the browser record](windows-browser-checks.md).
+1. Complete a person’s Windows 11 desktop workflow and practical reading/printing review. Native Open/Save selection and cancellation now pass in both headed Windows Server browsers, alongside the earlier headless checks; see [the native record](native-windows-dialogs.md).
 2. Expand verified archival excerpts and practical packet review with attributable evidence. Actual condition remains unverified until supporting observations are supplied; no inspection was invented.
 3. The first historical local-rate table is now implemented for a fixed 2024 product with explicit missing/exempt/zero counts and low-count suppression. Review its interpretation before broadening product groups or adding a map; see [the method](historical-local-rates.md).
 4. Add Census context, historical tract overlays and any lending-model work only with their recorded methods, uncertainty and sensitivity checks. They remain analytical extensions rather than blockers to using the property-evidence workflow.
@@ -284,3 +284,12 @@ The final code/workflow checkpoint `dec758e` again passed all fourteen scenarios
 All 273 ordinary tests passed Windows/Linux in [run 53202432109](https://github.com/henryrio08/the_red_line/actions/runs/53202432109). A clean source archive at that checkpoint also passed all 273 locally without ignored data/reports or an environment, using the installed dependencies. Script syntax and dependency consistency passed. The source inventory remains 157 Python functions/55 methods; 361 local links across 33 Markdown files and code fences were checked.
 
 All six original app report pairs, three recorded original hashes and six existing packet manifests verify. Real state-price history remains three sources/900 groups/900 observations/zero unresolved. Browser files/artifacts contain invented evidence only. The real preview remains running and temporary test processes have stopped. This documentation-only follow-up records those results and clarifies the current editor/remaining native-dialog gates.
+
+
+## Completed native Windows dialog verification
+
+At source checkpoint `630cfb1`, both headed Windows Chromium and Edge passed twelve scenarios with fifteen actual owned Open/Save dialog actions per channel in [run 53207045376](https://github.com/henryrio08/the_red_line/actions/runs/53207045376). Native selection/cancellation, Unicode paths, repeated/BOM imports, six rejected-file classes, completed chosen-path JSON/ZIP saves, exact original/notes/manifest bytes, extracted links and previous-packet preservation all completed. The [native guide](native-windows-dialogs.md) saves versions, hashes, counts, repeat commands and Edge’s unfinished-download distinction. The optional driver uses no browser chooser or save-as APIs.
+
+The same source passed all fourteen headless browser scenarios per channel in [run 53207045266](https://github.com/henryrio08/the_red_line/actions/runs/53207045266), and all 273 ordinary tests on Windows/Linux in [run 53207045417](https://github.com/henryrio08/the_red_line/actions/runs/53207045417). All 273 also passed locally and from a clean source archive during this task; script syntax and dependency consistency passed. Production inventory remains 157 Python functions and 55 methods.
+
+All six existing app report pairs, three recorded original JSON hashes and six packet manifests verify unchanged. Real state-price history remains three sources/900 groups/900 observations/zero unresolved. The real preview still answers on its existing port; native tests ran only on isolated Windows runners with invented evidence. The old beta tag was not moved. Native Windows Server file dialogs are now verified; a person’s Windows 11 workflow, printing and practical packet review remain separate release gates.

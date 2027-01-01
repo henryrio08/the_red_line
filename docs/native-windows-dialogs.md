@@ -54,4 +54,25 @@ Edge must already be installed. Choose a new output folder for each command. Res
 
 A pass establishes the recorded native actions on the recorded Windows Server/browser versions. It does not establish a person's Windows 11 settings, extensions, download restrictions, printing experience or understanding of the evidence. Practical packet review and the [desktop acceptance procedure](beta-checklist.md#windows-acceptance-procedure) remain separate. No publisher acquisition or DOR agreement is involved in this invented-data test.
 
-The full two-channel run is being checked before a completed native result is recorded here.
+## January 1, 2027 completed native run
+
+Both jobs passed at commit `630cfb1` in [run 53207045376](https://github.com/henryrio08/the_red_line/actions/runs/53207045376). These were headed browsers on Windows Server 2025 build 26100 with Python 3.13.17. Each result explicitly records that browser chooser and download-save APIs were not used.
+
+| Recorded result | Chromium | Microsoft Edge |
+| --- | --- | --- |
+| Browser version | 161.0.8219.4 | 159.0.4402.55 |
+| Passed named scenarios | 12 | 12 |
+| Actual owned native dialog actions | 15 | 15 |
+| Completed notes JSON | 421 bytes | 421 bytes |
+| Completed packet ZIP | 24,916 bytes | 24,915 bytes |
+| Reconciled manifest files | 5 | 5 |
+| Additional completed file after Save As cancellation | None | None |
+| Unfinished browser download at cancellation checkpoint | None | One 457-byte `.crdownload` |
+
+Both notes files have SHA-256 `fe12808f468d63cab8f49d1c72ca387bdba048c115da85b8fc83183e933f9d29`. Chromium's packet has SHA-256 `a10a69fbf4035ad2a3df535f269d2ad2032eb38fbd18c1b01312010ecc173e73`; Edge's has `d0b680c04bed1cd1568b325ec3ded547a37aa7a3492ba8c1435b0915e58d259d`. Independently generated report timestamps can change ZIP bytes; each packet reconciled against its own exact originals and supplied notes.
+
+Both saved `évidence notes 😀.json` and `évidence packet 😀.zip` at the entered paths. The imported file was `import évidence 😀.json`, including its BOM/CRLF bytes. Open cancellation, keep/replace/same-file repeat, all six rejection classes, packet-file rejection/preservation, native Save As cancellation and the extracted report link completed. Every native action recorded an owner-window relationship back to its launched browser; Edge's three download actions also recorded its intermediate Save as panel click.
+
+The same source checkpoint passed all fourteen headless scenarios per channel in [run 53207045266](https://github.com/henryrio08/the_red_line/actions/runs/53207045266), and all 273 ordinary tests on Windows/Linux in [run 53207045417](https://github.com/henryrio08/the_red_line/actions/runs/53207045417). Artifacts named `windows-native-dialogs-chromium` and `windows-native-dialogs-msedge` retain the invented files, per-dialog control records/screenshots and complete result.json until January 8. This document preserves the observed counts, versions and file identities after those artifacts expire.
+
+No production application code changed during this native-dialog task. The fixes were in the optional test tool's window ownership, Unicode entry, event synchronization and result accounting. Existing saved reports, packets and source history were not test inputs.

@@ -1,6 +1,6 @@
 # Local beta release checklist
 
-This checklist fixes the scope of the first local beta. New features are on hold while these checks are completed. A beta tag identifies a tested source checkpoint; a stable-release claim also needs the native Windows and practical-review checks below. The app remains local to your computer.
+This checklist fixes the scope of the first local beta. New features are on hold while these checks are completed. A beta tag identifies a tested source checkpoint; a stable-release claim also needs the personal-desktop and practical-review checks below. The app remains local to your computer.
 
 Start with [the short Windows guide](quickstart.md), then [the complete app guide](local-app.md). Read [the whole-project explanation](project-breakdown.md) when studying the code.
 
@@ -36,11 +36,11 @@ The real HTTP tests use invented temporary sources on ephemeral loopback ports. 
 | --- | --- | --- |
 | Mac map-to-evidence workflow | Real saved city records plus isolated invented notes; desktop and 390/320-pixel layouts, preview/switch preservation and earlier packet/editor checks | Record any regression before a stable release |
 | Windows browser automation | Fourteen scenarios passed in Windows Chromium and Edge: actual file inputs, saved downloads, extracted links, preserved notes and phone layouts; see [the browser guide](windows-browser-checks.md) | A person's Windows desktop session remains a separate follow-up |
-| File input / native picker | Browser FileChooser integration, keep/replace, repeated-file imports and rejection/preservation passed in both Windows channels | Native Open dialog selection and its Cancel button remain unobserved |
-| Completed browser downloads | Both Windows channels saved actual JSON/ZIP files, verified exact bytes/manifests and opened extracted relative links | A person's native Save As dialog and chosen local folder remain unobserved |
+| File input / native picker | Actual native Open selection/Cancel, Unicode paths, keep/replace/repeat and six rejection classes pass in both headed Windows channels; see [native results](native-windows-dialogs.md) | A person’s Windows 11 desktop/settings remain a separate follow-up |
+| Completed browser downloads | Both headed channels used native Save As to save JSON/ZIP to chosen Unicode paths, verify exact bytes/manifests/extracted links and cancel without another completed file | Personal folder policies, printing and practical review remain separate |
 | Practical packet review | Source definitions and audit rules are documented | Have a person review an invented packet for understandable facts, dates, comparisons, notes and limits |
 
-These unobserved gates remain explicit. They are not inferred from code tests. Automated Windows browser/file-control/download results are now observed. Native OS dialog clicks remain unverified.
+Both the fourteen-scenario headless browser check and twelve-scenario headed native check now pass on Windows Server. Each native job records fifteen actual Open/Save actions with ownership proofs and screenshots. A person’s Windows 11 workflow and practical packet review remain pending; neither is inferred from these automated results.
 
 ## Windows acceptance procedure
 
@@ -57,6 +57,6 @@ If a gate fails, record the concrete behavior and fix/retest it before treating 
 
 ## Release record
 
-Candidate `v0.1.0-beta.1` points to `bf898af`, tested on both platforms in [run 53200100307](https://github.com/henryrio08/the_red_line/actions/runs/53200100307). The real command check confirms occupied-port rejection and stop/restart on the same port. Remaining native browser/practical gates above are still pending.
+Candidate `v0.1.0-beta.1` points to `bf898af`, tested on both platforms in [run 53200100307](https://github.com/henryrio08/the_red_line/actions/runs/53200100307). The real command check confirms occupied-port rejection and stop/restart on the same port. Personal-desktop and practical-review gates above remain pending; the separate native Windows Server result is now recorded.
 
 Before tagging a candidate, run the full suite, check browser-script syntax, documentation links/inventory and existing evidence preservation. Push the source and wait for both CI platforms. Record the tested commit and run in release status, then tag that checkpoint with the known limits. Keep the source archive free of data, generated reports, notes, environments and credentials. A Git tag does not deploy a public service.

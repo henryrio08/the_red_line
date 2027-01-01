@@ -252,7 +252,7 @@ Learn these while tracing one feature. You do not need to learn machine learning
 
 ## 10. What remains unfinished
 
-The local evidence workflow is usable, but the entire anti-redlining product is not declared finished. Current limits include richer individually sourced histories, independently attributable condition evidence and feedback from people reviewing actual packets. Windows Chromium/Edge automation now verifies HTML file inputs and completed downloads; native OS Open/Save dialog clicks remain a separately recorded gap. Paste import is a distinct tested path.
+The local evidence workflow is usable, but the entire anti-redlining product is not declared finished. Current limits include richer individually sourced histories, independently attributable condition evidence and feedback from people reviewing actual packets. Windows Chromium/Edge automation now verifies HTML file inputs and completed downloads, and a separate headed run verifies actual native Open/Save selection and cancellation. A person’s Windows 11 review remains separate. Paste import is a distinct tested path.
 
 Monthly public downloads and daily latest-per-parcel observations do not create a verified instantaneous, complete sales ledger. Current neighborhood mortgage quotes, public hosting, broader geographic coverage and any defensible valuation model remain separate work. A deployed service would need its own privacy, operational and access design; changing a local port binding is not a complete deployment plan.
 
@@ -290,7 +290,7 @@ The optional browser workflow runs the actual app and notes editor in Windows Ch
 
 That work exposed a decoder bug: File.text can replace an invalid UTF-8 byte with a valid replacement character before JSON parsing. A structurally valid document could therefore enter the form with altered text. The editor now reads bytes and uses a fatal UTF-8 decoder before JSON validation. A valid encoding mark, CRLF, emoji and a legitimately encoded replacement character remain supported. Imported notes remain supplied observations. Rebuild an editor to obtain its new embedded script.
 
-The browser run is headless on Windows Server, with chooser selection and saving handled by automation. It proves those browser/file boundaries, separately from a person clicking a desktop Open/Save dialog. That remaining distinction is kept in the beta checklist rather than being hidden under the broad label Windows tested.
+The browser run is headless on Windows Server, with chooser selection and saving handled by automation. It proves those browser/file boundaries, separately from a person clicking a desktop Open/Save dialog. The separate headed native run below covers actual Windows dialogs; personal-desktop and practical review remain in the beta checklist.
 
 ## Follow the native Windows boundary
 

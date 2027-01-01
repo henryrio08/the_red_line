@@ -2,6 +2,12 @@
 
 Current checkpoint: January 1, 2027. Tests use invented parcels and synthetic observations, never a real homeowner's notes. Earlier dated entries below remain the historical record.
 
+## Native Windows checkpoint
+
+At commit `630cfb1`, headed Chromium 161.0.8219.4 and Edge 159.0.4402.55 each passed twelve scenarios with fifteen actual native Open/Save dialog actions in [run 53207045376](https://github.com/henryrio08/the_red_line/actions/runs/53207045376). This includes selection/cancellation, Unicode paths, BOM/CRLF, keep/replace/repeat, all six invalid-file classes, exact-byte JSON/ZIP saving and rejected-packet preservation. Both saved the same 421-byte notes JSON; all five packet manifest files reconciled and extracted links opened. Edge’s cancelled Save As left only an unfinished browser download, not another completed file.
+
+See [native results and repeat commands](native-windows-dialogs.md). This uses real Windows controls on Windows Server 2025, separately from a person’s Windows 11 workflow or practical packet review. Earlier entries retain their original dated limits.
+
 ## Windows browser file-transfer checkpoint
 
 Headless Windows Chromium 161.0.8219.4 and Microsoft Edge 159.0.4402.55 each completed fourteen scenarios on Windows Server 2025 in [run 53201751400](https://github.com/henryrio08/the_red_line/actions/runs/53201751400), commit `e9c12ef`. Actual file controls accepted real UTF-8/BOM/CRLF JSON, preserved text through keep/replace and same-file repeat, and rejected malformed, oversized, wrong-subject/year, excluded-parcel and invalid-UTF-8 files. Empty automated selection retained notes.
@@ -10,7 +16,7 @@ Both browsers saved a 438-byte notes JSON and a complete evidence ZIP. Each ZIP'
 
 The first run exposed permissive UTF-8 decoding accepting a bad byte as a replacement character. Newly generated editors now reject invalid encoding before JSON parsing; real Blob regression checks and both Windows browsers confirm preservation. Legitimately encoded replacement characters and emoji still work. Prepare a fresh editor after updating code; frozen older HTML retains its embedded script.
 
-These are browser file-input and completed-download results using automated FileChooser handling and download.save_as, not a person clicking native Windows Open/Save dialogs. Native selection/cancellation, local folder choice and practical packet review remain unobserved. [The browser guide](windows-browser-checks.md) records versions, sizes, repeat commands and these limits.
+These are browser file-input and completed-download results using automated FileChooser handling and download.save_as, not a person clicking native Windows Open/Save dialogs. Native selection/cancellation are covered by the newer headed checkpoint above; personal folder settings and practical review remain separate. [The browser guide](windows-browser-checks.md) records versions, sizes, repeat commands and these limits.
 
 
 ## Confirmed saved-file workflow
