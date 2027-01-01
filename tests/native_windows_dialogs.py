@@ -248,6 +248,7 @@ def exercise(page, fixture, output, result, pid, expect):
     checks.append('native_save_as_completed_zip_exact_bytes_manifest_and_extracted_link')
     before=set((fixture.app.output/'packets').iterdir())
     choose(page.locator('#packet-notes'),output/'wrong-subject.json','open-rejected-packet')
+    expect(page.locator('#notes-selection')).to_contain_text('wrong-subject.json')
     page.get_by_role('button',name='Build evidence packet',exact=True).click()
     expect(page.locator('#status')).to_contain_text('Notes belong to another parcel or sales year')
     assert link.get_attribute('href')==packet_href
