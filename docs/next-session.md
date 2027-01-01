@@ -4,7 +4,7 @@ The lending map, property snapshots, address lookup, history cards, and physical
 
 ## Finish the local beta
 
-Use [the beta checklist](beta-checklist.md) as the fixed release scope. New feature work is on hold. The real HTTP/CLI release checks cover startup, missing sources, report/editor/ZIP bytes and failure preservation. Native Windows browser/file-picker/save and practical packet review remain explicit gates; do not infer them from CI. Start using the app with [the Windows quickstart](quickstart.md).
+Candidate `v0.1.0-beta.1` is tagged at tested commit `bf898af`; all 272 tests passed on Windows/Linux. Use [the beta checklist](beta-checklist.md) as the fixed release scope. New feature work is on hold. The real HTTP/CLI release checks cover startup, missing sources, report/editor/ZIP bytes and failure preservation. Native Windows browser/file-picker/save and practical packet review remain explicit gates; do not infer them from CI. Start using the app with [the Windows quickstart](quickstart.md).
 
 ## Start with the local app
 

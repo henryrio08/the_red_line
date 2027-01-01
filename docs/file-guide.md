@@ -1099,3 +1099,12 @@ A new clean source archive at `c54dd2f` passed all 272 tests, including stop/res
 All six existing report pairs, three original recorded hashes and six packet manifests still verify. Imported state-price history remains three sources/900 groups/900 observations/zero unresolved. No real notes, report files or sources were changed by these tests. The real preview remains running; all temporary test servers/processes were stopped.
 
 The Windows occupied-port fix passed both platforms at `db6fb06` in [run 53199783630](https://github.com/henryrio08/the_red_line/actions/runs/53199783630). The final restart extension is sent through the same CI before tagging the first local beta candidate. Native Windows browser/file-picker/save and practical packet review remain pending as listed in the fixed checklist.
+
+
+## Tagged local beta candidate
+
+The first source candidate is [v0.1.0-beta.1](https://github.com/henryrio08/the_red_line/tree/v0.1.0-beta.1), pointing to tested commit `bf898af`. All 272 tests, script syntax and whitespace checks passed on both Windows and Linux in [run 53200100307](https://github.com/henryrio08/the_red_line/actions/runs/53200100307), including the real occupied-port and same-port stop/restart scenarios. The earlier Windows failure was fixed rather than bypassed.
+
+The source archive, dependency consistency, 157-function/55-method inventory, 344 local documentation links across 32 Markdown files and evidence preservation checks passed as recorded above. Six report pairs, three original hashes, six packet manifests and existing state-price history remain intact. Data, reports, notes and environments are excluded from the tag. The real local preview remains running.
+
+This is a local beta candidate. Native Windows browser/file-picker/completed-save and practical packet review remain pending gates to a stable-release claim. The fixed checklist and quickstart explain how to finish those observations; no public deployment or complete live-data feed is claimed. This documentation-only follow-up records the tested tag and final observed results.

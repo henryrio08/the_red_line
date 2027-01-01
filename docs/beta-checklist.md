@@ -24,7 +24,7 @@ Public hosting, an unattended complete priced-sales feed, current neighborhood m
 | Report through packet download | Real HTTP requests and builders, saved-report lookup, frame policy and actual ZIP response bytes | Passed locally |
 | Evidence integrity | Every ZIP member/manifest size/hash, exact original report pair and UTF-8/BOM/CRLF notes bytes | Passed locally |
 | Failure preservation | Malformed/wrong-context notes, source failures, invalid geometry, stale responses and immutable earlier outputs | Passed locally |
-| Full regression suite | 272 tests across 36 modules, including optional Node browser-controller checks | Passed locally; see release status for CI |
+| Full regression suite | 272 tests across 36 modules, including optional Node browser-controller checks | Passed locally and on Windows/Linux CI |
 | Source-only package | Clean git archive without ignored data/reports or project environment, using installed dependencies | Passed all 272 tests at `c54dd2f`; see release status |
 | Dependency consistency | `python -m pip check` in the installed project environment | Passed locally |
 
@@ -56,5 +56,7 @@ Use a separate test copy or an invented report, keeping test observations separa
 If a gate fails, record the concrete behavior and fix/retest it before treating that gate as complete. An unavailable verification environment remains pending rather than becoming a product failure or a passed check.
 
 ## Release record
+
+Candidate `v0.1.0-beta.1` points to `bf898af`, tested on both platforms in [run 53200100307](https://github.com/henryrio08/the_red_line/actions/runs/53200100307). The real command check confirms occupied-port rejection and stop/restart on the same port. Remaining native browser/practical gates above are still pending.
 
 Before tagging a candidate, run the full suite, check browser-script syntax, documentation links/inventory and existing evidence preservation. Push the source and wait for both CI platforms. Record the tested commit and run in release status, then tag that checkpoint with the known limits. Keep the source archive free of data, generated reports, notes, environments and credentials. A Git tag does not deploy a public service.
