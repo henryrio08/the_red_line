@@ -1083,3 +1083,10 @@ The real occupied-port check passed locally and on Linux, then failed on Windows
 `docs/beta-checklist.md` fixes the candidate's scope, lists observed automated acceptance separately from native Windows/dialog/practical-review gates, and gives a repeatable Windows acceptance procedure. `docs/quickstart.md` is the short beginner path: choose the right folder/interpreter, install once, start, obtain missing sources, select a parcel, keep notes and extract a packet. It explains the existing local backup boundary without copying private material into Git. `CHANGELOG.md` summarizes the first candidate and its known limits.
 
 README now points to that short path and corrects the older CLI-search description to include common written words and exact parcel IDs. The app/resume/finder guides have current test counts; the project breakdown explains release scope and process boundaries. The learning guide inventories the new bind method and explains the real HTTP/subprocess tests. Release status records the initial clean-archive pass and the Windows failure/fix while awaiting the final runner result. No new product feature is introduced by these guides.
+
+
+## Checking restart after exclusive Windows binding
+
+The CLI release check now stops its first owned server and immediately starts the same documented command on the same port. This checks the restart behavior alongside occupied-port rejection. A small context-manager helper keeps startup waiting, captured output and bounded process cleanup identical for both runs. The test count stays at 272; this extends the existing startup scenario rather than creating a mirrored test.
+
+The original exclusive-bind fix and 272-test checkpoint `db6fb06` passed Windows/Linux CI in [run 53199783630](https://github.com/henryrio08/the_red_line/actions/runs/53199783630). The added restart scenario is run again before tagging so that prior success is not substituted for its own result.
