@@ -255,7 +255,7 @@ def exercise(page, fixture, output, result, pid, expect):
     for name,raw in originals.items():
         matches=list((fixture.app.output/'reports').glob('*/'+name))
         assert len(matches)==1 and matches[0].read_bytes()==raw
-    assert set(saves.iterdir())=={downloaded,packet}
+    assert set(saves.iterdir())=={downloaded,packet,extracted}
     checks.append('native_wrong_context_packet_keeps_previous_packet_and_originals')
     # Edge can retain an unfinished .crdownload after native cancellation.
     # Run this last, distinguish partial browser state from a completed save,
@@ -265,7 +265,7 @@ def exercise(page, fixture, output, result, pid, expect):
     expect(frame.locator('#purpose')).to_have_value(purpose+' INVENTED UNSAVED CANCELLATION CHECK')
     expect(frame.locator('#save-state')).to_contain_text('unconfirmed changes')
     time.sleep(.5)
-    completed={path for path in saves.iterdir() if path.suffix!='.crdownload'}
+    completed={path for path in saves.iterdir() if path.is_file() and path.suffix!='.crdownload'}
     assert completed=={downloaded,packet},'Cancel unexpectedly produced a completed file'
     result['cancelled_download_partials']=[{'name':path.name,'bytes':path.stat().st_size}
                                          for path in saves.glob('*.crdownload')]
