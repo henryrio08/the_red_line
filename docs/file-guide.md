@@ -1152,3 +1152,12 @@ After the UTF-8 fix, Windows Chromium completed all import rejections, saved a r
 The app, notes, resume, quickstart, README and release guides link to the new result. The whole-project breakdown explains the file-decoder boundary; the learning guide explains each driver helper and updates the current test/module count. CHANGELOG records the decoding fix under Unreleased, preserving the original beta tag. The browser workflow skips documentation-only changes but retains manual dispatch, so saving explanations does not continually repeat browser installs and diagnostics.
 
 At `e9c12ef`, both browser jobs passed in run 53201751400 and the 273-test regression passed Windows/Linux in run 53201751295. Downloads and traces use invented evidence only; no real source, saved report or notes file was used for the browser test.
+
+
+## Final Windows browser verification record
+
+The final code/workflow checkpoint `dec758e` again passed all fourteen scenarios in both Windows browser channels in [run 53202432107](https://github.com/henryrio08/the_red_line/actions/runs/53202432107). Chromium 161.0.8219.4 and Edge 159.0.4402.55 each saved the same 438-byte notes JSON, completed their own ZIP download and reconciled all five manifest files and exact supplied/original bytes. Neither reported page errors or attempted external page requests. Native OS dialog clicks remain unverified, as explicitly recorded by the driver.
+
+All 273 ordinary tests passed Windows/Linux in [run 53202432109](https://github.com/henryrio08/the_red_line/actions/runs/53202432109). A clean source archive at that checkpoint also passed all 273 locally without ignored data/reports or an environment, using the installed dependencies. Script syntax and dependency consistency passed. The source inventory remains 157 Python functions/55 methods; 361 local links across 33 Markdown files and code fences were checked.
+
+All six original app report pairs, three recorded original hashes and six existing packet manifests verify. Real state-price history remains three sources/900 groups/900 observations/zero unresolved. Browser files/artifacts contain invented evidence only. The real preview remains running and temporary test processes have stopped. This documentation-only follow-up records those results and clarifies the current editor/remaining native-dialog gates.

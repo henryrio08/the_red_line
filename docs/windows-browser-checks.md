@@ -76,3 +76,12 @@ Both notes downloads have SHA-256 `41de8de59fe67aca3f2b1ed1ed3f8c6ccfa913cf37bf5
 The run artifacts contain result.json, the completed invented downloads, extracted files, screenshots and trace. They expire after seven days; this record saves the observed environment and outcomes. These results complete the automated Windows browser/file-transfer check, while native OS dialog clicks and practical desktop review remain explicitly unverified.
 
 To obtain the new embedded decoder safely, save/copy existing notes first, reload the workspace, reopen the same frozen report and prepare a new editor. Reimport the kept notes there. Opening an older generated editor HTML file retains its original script.
+
+
+## Final Windows browser verification record
+
+The final code/workflow checkpoint `dec758e` again passed all fourteen scenarios in both Windows browser channels in [run 53202432107](https://github.com/henryrio08/the_red_line/actions/runs/53202432107). Chromium 161.0.8219.4 and Edge 159.0.4402.55 each saved the same 438-byte notes JSON, completed their own ZIP download and reconciled all five manifest files and exact supplied/original bytes. Neither reported page errors or attempted external page requests. Native OS dialog clicks remain unverified, as explicitly recorded by the driver.
+
+All 273 ordinary tests passed Windows/Linux in [run 53202432109](https://github.com/henryrio08/the_red_line/actions/runs/53202432109). A clean source archive at that checkpoint also passed all 273 locally without ignored data/reports or an environment, using the installed dependencies. Script syntax and dependency consistency passed. The source inventory remains 157 Python functions/55 methods; 361 local links across 33 Markdown files and code fences were checked.
+
+All six original app report pairs, three recorded original hashes and six existing packet manifests verify. Real state-price history remains three sources/900 groups/900 observations/zero unresolved. Browser files/artifacts contain invented evidence only. The real preview remains running and temporary test processes have stopped. This documentation-only follow-up records those results and clarifies the current editor/remaining native-dialog gates.

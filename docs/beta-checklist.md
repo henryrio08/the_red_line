@@ -25,7 +25,7 @@ Public hosting, an unattended complete priced-sales feed, current neighborhood m
 | Evidence integrity | Every ZIP member/manifest size/hash, exact original report pair and UTF-8/BOM/CRLF notes bytes | Passed locally |
 | Failure preservation | Malformed/wrong-context notes, source failures, invalid geometry, stale responses and immutable earlier outputs | Passed locally |
 | Full regression suite | 273 tests across 37 modules, including optional Node browser-controller checks | Passed locally and on Windows/Linux CI |
-| Source-only package | Clean git archive without ignored data/reports or project environment, using installed dependencies | Passed all 272 tests at `c54dd2f`; see release status |
+| Source-only package | Clean git archive without ignored data/reports or project environment, using installed dependencies | Passed all 273 tests at `dec758e`; see release status |
 | Dependency consistency | `python -m pip check` in the installed project environment | Passed locally |
 
 The real HTTP tests use invented temporary sources on ephemeral loopback ports. They do not make publisher requests, test a native dialog or establish that a browser saved a ZIP. The CLI checks own and stop their server process. CI installs the pinned requirements on Windows and Linux; its results are recorded in [release status](release-status.md).
