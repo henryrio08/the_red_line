@@ -1,13 +1,16 @@
 """Exercise real Windows file dialogs in an owned, headed browser profile.
 
 No FileChooser.set_files, Download.save_as or headless fallback is used.
-The first capability check opens and cancels native Open and Save As dialogs.
+Native clicks cancel/select files and save real JSON/ZIP downloads.
 All browser state, files and screenshots belong to an invented test fixture.
 """
 import argparse
+import copy
+import hashlib
 import json
 import os
 import platform
+import re
 import socket
 import subprocess
 import sys
@@ -17,10 +20,12 @@ import traceback
 from contextlib import closing
 from pathlib import Path
 from threading import Thread
+from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from browser_fixture import running_fixture
-from test_evidence_packet import SUBJECT
+from browser_windows import check_packet
+from test_evidence_packet import SUBJECT, OTHER
 
 
 def edge_executable():
@@ -83,7 +88,7 @@ def native_action(pid, output, name, trigger, action='cancel', path=None, downlo
             window,proof=matches[0]
             dialog=Desktop(backend='win32').window(handle=window.handle)
             title=window.window_text()
-            assert title in ('Open','Save As'),repr(title)
+            assert title==('Save As' if download else 'Open'),repr(title)
             controls=[]
             for control in window.descendants()[:150]:
                 info=control.element_info
@@ -99,7 +104,9 @@ def native_action(pid, output, name, trigger, action='cancel', path=None, downlo
             if action=='cancel':dialog.child_window(control_id=2,class_name='Button').click_input()
             else:
                 assert path is not None
-                dialog.child_window(control_id=1148,class_name='Edit').set_edit_text(str(path))
+                assert path.resolve().is_relative_to(output.resolve()),'Only invented artifact paths may be selected'
+                assert path.is_file() if not download else not path.exists(),'Unexpected source or destination'
+                dialog.child_window(control_id=1001 if download else 1148,class_name='Edit').set_edit_text(str(path))
                 dialog.child_window(control_id=1,class_name='Button').click_input()
             dialog.wait_not('visible',timeout=10)
             events.append({key:value for key,value in record.items() if key!='controls'})
@@ -130,6 +137,131 @@ def native_action(pid, output, name, trigger, action='cancel', path=None, downlo
     return events[0]
 
 
+def exercise(page, fixture, output, result, pid, expect):
+    """Use app controls, native file dialogs and completed filesystem bytes."""
+    events=result['native_dialog_events'];checks=result['checks']
+    def choose(control,path,name):
+        events.append(native_action(pid,output,name,lambda:control.click(no_wait_after=True),action='select',path=path))
+    def save(control,path,name):
+        events.append(native_action(pid,output,name,lambda:control.click(no_wait_after=True),action='save',path=path,download=True))
+        deadline=time.monotonic()+15;previous=None
+        while True:
+            raw=path.read_bytes() if path.is_file() else None
+            if raw and raw==previous and not Path(str(path)+'.crdownload').exists():break
+            if time.monotonic()>=deadline:raise TimeoutError('Native Save As did not complete a nonempty file')
+            previous=raw;time.sleep(.3)
+        return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+    page.goto(fixture.origin)
+    page.locator('#address').fill('001-2345-678')
+    page.get_by_role('button',name='Find parcels',exact=True).click()
+    expect(page.locator('#search-results button')).to_be_visible()
+    page.locator('#search-results button').click()
+    page.locator('#build-selected-report').click()
+    expect(page.locator('#workspace')).to_be_visible()
+    originals={}
+    for name in ('Open property report','Read complete JSON audit'):
+        href=page.get_by_role('link',name=name,exact=True).get_attribute('href')
+        path=fixture.app.file_path(unquote(urlsplit(href).path.removeprefix('/files/')))
+        originals[path.name]=path.read_bytes()
+    page.get_by_role('button',name='Prepare notes editor',exact=True).click()
+    frame=page.frame_locator('#notes-frame')
+    purpose='INVENTED native Windows notes 😀 <b>plain text</b>'
+    frame.locator('#purpose').fill(purpose)
+    frame.get_by_role('button',name='Add observation',exact=True).click()
+    frame.locator('#observation-0-taxkey').select_option(OTHER)
+    frame.locator('#observation-0-observed_on').fill('2026-12-01')
+    frame.locator('#observation-0-time_context').select_option('current')
+    frame.locator('#observation-0-reference').fill('INVENTED native check, page 2')
+    frame.locator('#observation-0-statement').fill('INVENTED statement 😀 <b>plain text</b>.')
+    control=frame.locator('#import-notes')
+    events.append(native_action(pid,output,'open-cancel',lambda:control.click(no_wait_after=True)))
+    expect(frame.locator('#purpose')).to_have_value(purpose)
+    expect(frame.locator('#replacement')).to_be_hidden()
+    checks.append('native_open_cancel_preserves_notes')
+    download=frame.locator('#download-notes')
+    saves=output/'native-saves'
+    downloaded=saves/'évidence notes 😀.json'
+    result['notes_download']=save(download,downloaded,'save-notes')
+    notes=json.loads(downloaded.read_bytes())
+    assert notes['purpose']==purpose and notes['observations'][0]['taxkey']==OTHER
+    assert '😀' in notes['observations'][0]['statement']
+    expect(frame.locator('#save-state')).to_contain_text('unconfirmed changes')
+    checks.append('native_save_as_completed_unicode_notes_and_warning')
+    bom=output/'import évidence 😀.json'
+    bom.write_bytes(b'\xef\xbb\xbf'+downloaded.read_bytes().replace(b'\n',b'\r\n'))
+    frame.locator('#purpose').fill('INVENTED UNSAVED TEXT TO KEEP')
+    choose(control,bom,'open-keep')
+    expect(frame.locator('#replacement')).to_be_visible()
+    frame.get_by_role('button',name='Keep editing',exact=True).click()
+    expect(frame.locator('#purpose')).to_have_value('INVENTED UNSAVED TEXT TO KEEP')
+    for name in ('open-replace','open-repeat'):
+        frame.locator('#purpose').fill('INVENTED SAME FILE CHECK')
+        choose(control,bom,name)
+        expect(frame.locator('#replacement')).to_be_visible()
+        frame.get_by_role('button',name='Replace form',exact=True).click()
+        expect(frame.locator('#purpose')).to_have_value(purpose)
+        expect(frame.locator('#save-state')).to_contain_text('matches the imported notes copy')
+    checks.append('native_open_unicode_bom_crlf_keep_replace_and_same_file_repeat')
+    invalids={'malformed':b'{bad','oversize':b' '*(2*1024*1024+1)}
+    for name,field,value in [('wrong-subject','subject_taxkey','9999999999'),('wrong-year','sales_year',2025)]:
+        wrong=copy.deepcopy(notes);wrong[field]=value;wrong['purpose']='UNEXPECTED REPLACEMENT'
+        invalids[name]=json.dumps(wrong).encode('utf-8')
+    excluded=copy.deepcopy(notes);excluded['observations'][0]['taxkey']='9999999999'
+    invalids['excluded-parcel']=json.dumps(excluded).encode('utf-8')
+    invalids['invalid-utf8']=json.dumps(notes,ensure_ascii=False).encode('utf-8').replace(b'INVENTED',b'INVENTED\xff',1)
+    for name,raw in invalids.items():
+        path=output/(name+'.json');path.write_bytes(raw)
+        frame.locator('#purpose').fill('INVENTED RESET ERROR');frame.locator('#purpose').fill(purpose)
+        expect(frame.locator('#errors')).to_be_hidden()
+        choose(control,path,'open-'+name)
+        expect(frame.locator('#status')).to_have_text('Import rejected; current form kept.')
+        expect(frame.locator('#purpose')).to_have_value(purpose)
+        expect(frame.locator('#replacement')).to_be_hidden()
+        checks.append('native_open_rejected_'+name.replace('-','_')+'_preserves_notes')
+    choose(page.locator('#packet-notes'),bom,'open-packet-notes')
+    expect(page.locator('#notes-selection')).to_contain_text(bom.name)
+    page.get_by_role('button',name='Build evidence packet',exact=True).click()
+    link=page.get_by_role('link',name='Download packet ZIP',exact=True)
+    expect(link).to_be_visible();packet_href=link.get_attribute('href')
+    packet=saves/'évidence packet 😀.zip'
+    result['packet_download']=save(link,packet,'save-packet')
+    extracted,manifest=check_packet(packet,bom.read_bytes(),originals)
+    result['packet_download']['manifest_files']=len(manifest['files'])
+    packet_page=page.context.new_page()
+    packet_page.goto((extracted/'packet.html').as_uri())
+    expect(packet_page.locator('.purpose')).to_contain_text(purpose)
+    expect(packet_page.locator('[aria-labelledby="notes-title"]')).to_contain_text(notes['observations'][0]['statement'])
+    assert packet_page.locator('.purpose b').count()==0
+    packet_page.get_by_role('link',name='Full property report',exact=True).click()
+    expect(packet_page).to_have_url(re.compile(r'property_'+SUBJECT+r'_sales_2026\.html$'))
+    packet_page.close()
+    checks.append('native_save_as_completed_zip_exact_bytes_manifest_and_extracted_link')
+    before=set((fixture.app.output/'packets').iterdir())
+    choose(page.locator('#packet-notes'),output/'wrong-subject.json','open-rejected-packet')
+    page.get_by_role('button',name='Build evidence packet',exact=True).click()
+    expect(page.locator('#status')).to_contain_text('Notes belong to another parcel or sales year')
+    assert link.get_attribute('href')==packet_href
+    assert set((fixture.app.output/'packets').iterdir())==before
+    for name,raw in originals.items():
+        matches=list((fixture.app.output/'reports').glob('*/'+name))
+        assert len(matches)==1 and matches[0].read_bytes()==raw
+    assert set(saves.iterdir())=={downloaded,packet}
+    checks.append('native_wrong_context_packet_keeps_previous_packet_and_originals')
+    # Edge can retain an unfinished .crdownload after native cancellation.
+    # Run this last, distinguish partial browser state from a completed save,
+    # and let shutdown of the owned browser clean up its pending transfer.
+    frame.locator('#purpose').fill(purpose+' INVENTED UNSAVED CANCELLATION CHECK')
+    events.append(native_action(pid,output,'save-as-cancel',lambda:download.click(no_wait_after=True),download=True))
+    expect(frame.locator('#purpose')).to_have_value(purpose+' INVENTED UNSAVED CANCELLATION CHECK')
+    expect(frame.locator('#save-state')).to_contain_text('unconfirmed changes')
+    time.sleep(.5)
+    completed={path for path in saves.iterdir() if path.suffix!='.crdownload'}
+    assert completed=={downloaded,packet},'Cancel unexpectedly produced a completed file'
+    result['cancelled_download_partials']=[{'name':path.name,'bytes':path.stat().st_size}
+                                         for path in saves.glob('*.crdownload')]
+    checks.append('native_save_as_cancel_preserves_notes_and_creates_no_completed_file')
+
+
 def run(channel,output):
     output.mkdir(parents=True,exist_ok=False)
     result={'status':'failed','platform':platform.platform(),'python':platform.python_version(),'browser_channel':channel,
@@ -145,8 +277,6 @@ def run(channel,output):
             preferences={'download':{'prompt_for_download':True,'default_directory':str(saves),'directory_upgrade':True},
                          'savefile':{'default_directory':str(saves)}}
             (profile/'Default/Preferences').write_text(json.dumps(preferences),encoding='utf-8')
-            report=fixture.app.create_report({'taxkey':SUBJECT,'sales_year':2026})
-            editor=fixture.app.create_editor({'report':report['report']})
             with closing(socket.socket()) as reserved:
                 reserved.bind(('127.0.0.1',0));port=reserved.getsockname()[1]
             with sync_playwright() as automation:
@@ -167,19 +297,7 @@ def run(channel,output):
                     result['browser_version']=browser.version;result['browser_pid']=process.pid
                     context=browser.contexts[0];context.set_default_timeout(10000)
                     page=context.pages[0] if context.pages else context.new_page()
-                    page.goto(fixture.origin+editor['editor_url'])
-                    page.locator('#purpose').fill('INVENTED native dialog preservation check 😀')
-                    expect(page.locator('#save-state')).to_contain_text('unconfirmed changes')
-                    event=native_action(process.pid,output,'open-cancel',lambda:page.locator('#import-notes').click(no_wait_after=True))
-                    result['native_dialog_events'].append(event)
-                    expect(page.locator('#purpose')).to_have_value('INVENTED native dialog preservation check 😀')
-                    result['checks'].append('native_open_cancel_preserves_notes')
-                    event=native_action(process.pid,output,'save-as-cancel',lambda:page.locator('#download-notes').click(no_wait_after=True),download=True)
-                    result['native_dialog_events'].append(event)
-                    expect(page.locator('#purpose')).to_have_value('INVENTED native dialog preservation check 😀')
-                    expect(page.locator('#save-state')).to_contain_text('unconfirmed changes')
-                    assert list(saves.iterdir())==[],'Cancel unexpectedly produced a saved file'
-                    result['checks'].append('native_save_as_cancel_preserves_notes_and_saves_nothing')
+                    exercise(page,fixture,output,result,process.pid,expect)
                     result['status']='passed'
                 finally:
                     if browser:

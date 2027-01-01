@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [msedge]
+        browser: [chromium, msedge]
     env:
       PYTHONUTF8: "1"
     steps:
