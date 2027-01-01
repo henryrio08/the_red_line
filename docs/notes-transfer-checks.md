@@ -1,6 +1,17 @@
 # Notes import and download checks
 
-Checked December 25, 2026. Tests use invented parcels and synthetic observations, never a real homeowner's notes.
+Current checkpoint: January 1, 2027. Tests use invented parcels and synthetic observations, never a real homeowner's notes. Earlier dated entries below remain the historical record.
+
+## Windows browser file-transfer checkpoint
+
+Headless Windows Chromium 161.0.8219.4 and Microsoft Edge 159.0.4402.55 each completed fourteen scenarios on Windows Server 2025 in [run 53201751400](https://github.com/henryrio08/the_red_line/actions/runs/53201751400), commit `e9c12ef`. Actual file controls accepted real UTF-8/BOM/CRLF JSON, preserved text through keep/replace and same-file repeat, and rejected malformed, oversized, wrong-subject/year, excluded-parcel and invalid-UTF-8 files. Empty automated selection retained notes.
+
+Both browsers saved a 438-byte notes JSON and a complete evidence ZIP. Each ZIP's five manifest files, exact original report pair and selected notes bytes reconciled. The extracted packet opened from a Unicode folder and its relative report link worked. Invalid packet notes preserved the prior packet, 390/320-pixel layouts retained text, and cancelling a property switch kept the report/editor. No page errors or attempted external page requests were recorded.
+
+The first run exposed permissive UTF-8 decoding accepting a bad byte as a replacement character. Newly generated editors now reject invalid encoding before JSON parsing; real Blob regression checks and both Windows browsers confirm preservation. Legitimately encoded replacement characters and emoji still work. Prepare a fresh editor after updating code; frozen older HTML retains its embedded script.
+
+These are browser file-input and completed-download results using automated FileChooser handling and download.save_as, not a person clicking native Windows Open/Save dialogs. Native selection/cancellation, local folder choice and practical packet review remain unobserved. [The browser guide](windows-browser-checks.md) records versions, sizes, repeat commands and these limits.
+
 
 ## Confirmed saved-file workflow
 
@@ -8,7 +19,7 @@ A dedicated Chrome tab opened the generated notes editor. A synthetic purpose, d
 
 The saved file then passed the authoritative Python validator and the real packet exporter. The packet ZIP contained exactly the saved notes bytes, and their manifest checksum matched. The summary escaped markup as text and retained the unverified-observation label. After the transfer fixes, a newly generated synthetic editor was checked in Chrome again: its edited form retained the unconfirmed-changes message after requesting the download. That second saved JSON also passed Python validation and exact-byte ZIP/manifest checks. These checks establish Chrome-on-Mac download-to-packet examples; they do not establish that every browser or canceled save dialog succeeds.
 
-## File-picker limit
+## December 25 file-picker limit
 
 The browser automation attachment call also stalled in Chrome. The previous in-app attachment failure was therefore not resolved by changing test browsers. No successful picker import is claimed. Browser-extension file-URL access was not changed automatically. Native-window focus did not provide a reliable isolated picker during this run. The application-level import logic remains separately testable with synthetic File-like objects.
 

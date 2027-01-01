@@ -1143,3 +1143,12 @@ The first Edge job stalled in the browser installer before reaching any app chec
 ## Checking the extracted packet's actual reading structure
 
 After the UTF-8 fix, Windows Chromium completed all import rejections, saved a real packet ZIP and verified its manifest and exact notes/report bytes. The next check looked for the purpose in the observations section, although the product deliberately prints it on the cover. The driver now checks the purpose in the cover and the dated statement in Supplied observations, while checking that literal markup stays text in both places. This corrects the test selector and does not change a generated packet or its content.
+
+
+## Saving the completed Windows browser evidence
+
+`docs/windows-browser-checks.md` records the fourteen completed scenarios in both Windows channels, versions, actual file sizes/notes identity, repeat commands and the explicit native-dialog limit. `docs/notes-transfer-checks.md` now starts with that January 1 checkpoint while retaining older dated records. The beta checklist distinguishes completed Windows browser/file-input/download automation from unobserved OS dialog clicks and desktop review.
+
+The app, notes, resume, quickstart, README and release guides link to the new result. The whole-project breakdown explains the file-decoder boundary; the learning guide explains each driver helper and updates the current test/module count. CHANGELOG records the decoding fix under Unreleased, preserving the original beta tag. The browser workflow skips documentation-only changes but retains manual dispatch, so saving explanations does not continually repeat browser installs and diagnostics.
+
+At `e9c12ef`, both browser jobs passed in run 53201751400 and the 273-test regression passed Windows/Linux in run 53201751295. Downloads and traces use invented evidence only; no real source, saved report or notes file was used for the browser test.

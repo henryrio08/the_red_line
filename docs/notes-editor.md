@@ -71,3 +71,12 @@ In the main app, `Or paste notes JSON for the packet` accepts the complete notes
 
 
 The latest Mac browser pass used a separate invented-report workspace. It verified Unicode/over-limit counts without truncation, adding a complete observation/question, validation, explicit draft save/restore, paste keep/replace/reject choices and focus, and no page overflow at 390 or 320 pixels. The mobile writing shortcut appeared around 400 pixels from the top and focused its section heading. A download request was observed, but the browser event wait stalled and no matching new saved file was found in Downloads; this pass does not add a completed-save or native-picker claim. Earlier saved Chrome/packet evidence remains recorded above. A clean real-subject editor was left open with zero supplied observations/questions, and invented notes never entered the real price history or a real-subject packet.
+
+
+## Strict file decoding and optional Windows browser checks
+
+Newly prepared editors reject invalid UTF-8 bytes before parsing notes JSON. A UTF-8 BOM, CRLF, emoji and a valid Unicode replacement character remain supported. Pasted JSON uses the same byte decoder. Invalid encoding follows the existing rejection path and preserves current notes; older generated editor files retain their embedded script. Prepare a new editor after pulling this fix.
+
+[The Windows browser guide](windows-browser-checks.md) explains actual browser file controls, completed downloads and exact-byte packet verification, with the remaining distinction from native Open/Save dialog clicks. Final observed results are recorded separately rather than inferred from a unit test.
+
+To obtain the new embedded decoder safely, save/copy existing notes first, reload the workspace, reopen the same frozen report and prepare a new editor. Reimport the kept notes there. Opening an older generated editor HTML file retains its original script.

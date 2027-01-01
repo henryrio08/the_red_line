@@ -4,7 +4,7 @@ A project to help Milwaukee residents examine housing valuations, understand his
 
 ## Open the local app
 
-For the shortest setup path, use [the Windows quickstart](docs/quickstart.md). [The beta checklist](docs/beta-checklist.md) fixes the release scope and records the remaining platform checks; [the changelog](CHANGELOG.md) summarizes the candidate.
+For the shortest setup path, use [the Windows quickstart](docs/quickstart.md). [The beta checklist](docs/beta-checklist.md) fixes the release scope and records the remaining platform checks; [the changelog](CHANGELOG.md) summarizes the candidate. [Windows browser checks](docs/windows-browser-checks.md) now cover real file inputs and saved JSON/ZIP downloads in Chromium and Edge, separately from native OS dialog clicks.
 
 The main screen is now an interactive Milwaukee parcel map. Select an address-labeled outline, search an address or exact parcel ID, or use the nearby-property list; property facts, history, physical comparisons, notes and evidence summaries open in the adjacent panel. Optional checked 1937 historical areas and 2024 lending outcomes provide distinct map layers. Saved reports, source updates, imported state prices and mortgage context remain available under Sources & data. On Windows, from this repository folder after creating your environment:
 

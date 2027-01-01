@@ -252,7 +252,7 @@ Learn these while tracing one feature. You do not need to learn machine learning
 
 ## 10. What remains unfinished
 
-The local evidence workflow is usable, but the entire anti-redlining product is not declared finished. Current limits include richer individually sourced histories, independently attributable condition evidence and feedback from people reviewing actual packets. The native file-picker integration has a separately recorded verification gap; paste import is a distinct tested path.
+The local evidence workflow is usable, but the entire anti-redlining product is not declared finished. Current limits include richer individually sourced histories, independently attributable condition evidence and feedback from people reviewing actual packets. Windows Chromium/Edge automation now verifies HTML file inputs and completed downloads; native OS Open/Save dialog clicks remain a separately recorded gap. Paste import is a distinct tested path.
 
 Monthly public downloads and daily latest-per-parcel observations do not create a verified instantaneous, complete sales ledger. Current neighborhood mortgage quotes, public hosting, broader geographic coverage and any defensible valuation model remain separate work. A deployed service would need its own privacy, operational and access design; changing a local port binding is not a complete deployment plan.
 
@@ -282,3 +282,12 @@ The current feature set is frozen for the first local beta candidate. [The Windo
 The release checks now cross the actual process boundary: one test starts the documented server command; another sends HTTP requests to a real loopback AppServer and downloads a packet built from invented checked snapshots. It reconciles every ZIP/manifest member, exact original report files and notes bytes, and checks failure preservation. This caught a Windows-specific double-binding problem that local Mac/Linux checks missed. `AppServer.server_bind` now establishes exclusive Windows port ownership before delegating to the standard server. Code CI verifies that behavior; it still cannot prove a native browser dialog or practical usefulness of a packet.
 
 A beta source tag contains code, templates, rules, tests and documentation. Each computer installs its own dependencies and obtains/copies its own ignored data and outputs. The tag does not include reports, notes, snapshots or a Python environment and does not deploy a public service. The larger live-data, research and hosting goals remain separate from this local candidate.
+
+
+## Follow the Windows browser checks
+
+The optional browser workflow runs the actual app and notes editor in Windows Chromium and Edge, using temporary invented sources. It clicks the HTML file input, handles the browser chooser event, imports real JSON files and verifies keep/replace/repeat/rejection. It saves actual browser downloads, compares exact notes/original-report/manifest bytes, opens an extracted packet from disk and follows its relative report link. These checks passed in both channels; [the Windows browser guide](windows-browser-checks.md) records the observed versions and limits.
+
+That work exposed a decoder bug: File.text can replace an invalid UTF-8 byte with a valid replacement character before JSON parsing. A structurally valid document could therefore enter the form with altered text. The editor now reads bytes and uses a fatal UTF-8 decoder before JSON validation. A valid encoding mark, CRLF, emoji and a legitimately encoded replacement character remain supported. Imported notes remain supplied observations. Rebuild an editor to obtain its new embedded script.
+
+The browser run is headless on Windows Server, with chooser selection and saving handled by automation. It proves those browser/file boundaries, separately from a person clicking a desktop Open/Save dialog. That remaining distinction is kept in the beta checklist rather than being hidden under the broad label Windows tested.

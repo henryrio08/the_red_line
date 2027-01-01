@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Added and verified fourteen scenarios in each Windows Chromium/Edge browser: actual notes-file imports, completed JSON/ZIP downloads, extracted links and packet/note preservation. Observed versions and native-dialog limits are recorded in the [browser guide](docs/windows-browser-checks.md).
+- Fixed invalid UTF-8 file imports being accepted after permissive text decoding replaced bad bytes. Newly prepared editors now reject them while preserving current notes.
+
 ## 0.1.0-beta.1 — local beta candidate
 
 First tagged source candidate for the local Milwaukee property-evidence workflow. Its release gates and verification record are in [the beta checklist](docs/beta-checklist.md) and [release status](docs/release-status.md).

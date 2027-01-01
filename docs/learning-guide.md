@@ -285,7 +285,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 272 tests across 36 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 273 tests across 37 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -310,6 +310,7 @@ The current suite has 272 tests across 36 modules. The main checks are listed be
 - `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, transfer failures/races/size boundaries, and the download JSON payload through packet export.
 - `test_notes_editor.py`: fixed report/subset context, exact reference copies, safe JSON embedding, draft isolation, old-file preservation, and unsupported subjects.
 - `test_local_app.py`: exact search context, immutable builds, source status, file boundaries, real editor/packet bytes, refresh failure, map preparation, saved library, national-rate scope and optional Node checks for notes-preserving report switching.
+- `test_browser_fixture.py`: invented checked sources, owner-free geometry, disabled publisher acquisition and temporary report boundaries for optional browser runs.
 - `test_app_http.py`: real loopback HTTP from empty installation/search to report/editor/ZIP download, exact manifest/notes bytes and failure preservation.
 - `test_serve_cli.py`: documented command startup, missing paths, invalid options and occupied-port handling with an owned subprocess.
 - `test_serve.py`: host/origin/body boundaries, routes, errors, query decoding, restricted files and automatic-mode status.
@@ -688,7 +689,7 @@ The reader's digest identifies the entire original statewide file, while its aud
 
 `download_retr_monthly.py` separates an operator decision from repeatable browser actions. It opens the public historical tool and waits for its heading after the person using it has decided whether to accept DOR's agreement. There is no Agree click, stored consent, session replay or vendor credential. It then scopes the month link to the selected year's group, verifies XML is checked and uses the browser's download object rather than inventing a file URL.
 
-The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The current inventory is 143 top-level Python functions (including async functions), 40 class methods and eighteen app helpers, alongside seven notes-editor helpers and eighteen notes-editor methods.
+The asynchronous `download_month` function waits for a bounded download, verifies its filename and runs the full streaming validation before retaining an immutable local raw archive. An acquisition audit keeps exact hash/size and actual request/completion times, separately from source dates. The city import rechecks the archived file before publishing. Failed staging is cleaned up; a valid archive survives a later publication failure. The optional requirements file adds Playwright; the normal app needs no browser dependency. Fake-browser tests exercise file/publication failures without accepting an agreement. They do not establish a real end-to-end run of this optional command. The complete current inventory is listed above: 157 top-level Python functions (including async functions), 55 class methods and nineteen app helpers, alongside seven notes-editor helpers and eighteen notes-editor methods.
 
 
 ## Lending map presentation helpers
@@ -797,7 +798,7 @@ The map's `selected` and `selectedHalo` layers contain the same exact-key browsi
 
 Selected address labels come from `PropertyMap.property`, which can be frozen report facts. Nearby labels come from the separately checked MPROP batch. The picker's selected summary and selected outline tooltip preserve the selected identity while nearby rows retain their own source-dated labels. `rowControls` holds references to the eight visible items/badges; `refreshControls` updates their states without replacing an active row. Selecting the active outline only recenters it, so it cannot silently replace frozen facts with current records.
 
-Show selected in list uses the current nearby ordering to choose a page after clearing the filter, then focuses the row. Hover/focus links already loaded layers and visible rows without a request. `loadView` refreshes the nearby list before any geometry read so slow/empty responses cannot leave the list tied to an old screen position. The 272-test suite includes the actual selected-label lifecycle, late/failed locations, current-selection action constraints and a covered pan with no HTTP.
+Show selected in list uses the current nearby ordering to choose a page after clearing the filter, then focuses the row. Hover/focus links already loaded layers and visible rows without a request. `loadView` refreshes the nearby list before any geometry read so slow/empty responses cannot leave the list tied to an old screen position. The 273-test suite includes the actual selected-label lifecycle, late/failed locations, current-selection action constraints and a covered pan with no HTTP.
 
 
 ## Learn the release checks
@@ -807,3 +808,12 @@ Show selected in list uses the current nearby ordering to choose a page after cl
 `test_serve_cli.py` starts a separate Python process with the documented command and empty explicit local paths. It verifies startup, missing sources, argument errors and an occupied port, then stops only that owned process. The Windows check exposed that standard address reuse can permit two listeners on one port there. The server override now disables Windows address reuse and establishes exclusive ownership before binding. This shows why independent platform checks and integration tests complement small unit tests.
 
 A clean-source archive test runs without the development computer's ignored data/reports/environment, while using installed dependencies. CI additionally installs pinned requirements on fresh Windows/Linux runners. Neither substitutes for completing a file save or native picker interaction in a browser. [The beta checklist](beta-checklist.md) keeps those evidence categories separate.
+
+
+## Follow an actual browser file transfer
+
+The optional `browser_windows.py` driver uses `browser_fixture.py` to run a real local app against three invented checked parcels. `choose_file` clicks an HTML file control and handles its FileChooser event with a real path. `save_download` waits for the browser's download event and persists its file. `check_packet` reconciles each archive member with its manifest, exact notes bytes and original report files before extraction. `exercise` runs the UI sequence; `run` owns the browser, diagnostics and result record; `main` validates the channel/output and requires a Windows host. The ordinary unit suite needs no installed browser.
+
+The editor's import now has an explicit byte boundary: read ArrayBuffer, decode strict UTF-8, parse JSON, then apply the existing notes schema/context and keep/replace rules. Strict decoding rejects invalid bytes before they can silently become replacement characters. Pasted input creates a UTF-8 Blob and follows the same path. ArrayBuffer is raw bytes; TextDecoder gives them text meaning; JSON.parse gives that text a structured value. Those three steps are different checks.
+
+Both headless Windows channels passed fourteen recorded scenarios, including actual completed JSON/ZIP files and opened extracted links. The trace/result files use invented evidence only. Native Open/Save dialog clicks remain outside the automation. [The browser guide](windows-browser-checks.md) explains how to repeat the run and interpret its evidence.

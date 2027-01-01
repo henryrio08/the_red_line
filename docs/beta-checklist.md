@@ -24,7 +24,7 @@ Public hosting, an unattended complete priced-sales feed, current neighborhood m
 | Report through packet download | Real HTTP requests and builders, saved-report lookup, frame policy and actual ZIP response bytes | Passed locally |
 | Evidence integrity | Every ZIP member/manifest size/hash, exact original report pair and UTF-8/BOM/CRLF notes bytes | Passed locally |
 | Failure preservation | Malformed/wrong-context notes, source failures, invalid geometry, stale responses and immutable earlier outputs | Passed locally |
-| Full regression suite | 272 tests across 36 modules, including optional Node browser-controller checks | Passed locally and on Windows/Linux CI |
+| Full regression suite | 273 tests across 37 modules, including optional Node browser-controller checks | Passed locally and on Windows/Linux CI |
 | Source-only package | Clean git archive without ignored data/reports or project environment, using installed dependencies | Passed all 272 tests at `c54dd2f`; see release status |
 | Dependency consistency | `python -m pip check` in the installed project environment | Passed locally |
 
@@ -35,12 +35,12 @@ The real HTTP tests use invented temporary sources on ephemeral loopback ports. 
 | Gate | Current evidence | Remaining work |
 | --- | --- | --- |
 | Mac map-to-evidence workflow | Real saved city records plus isolated invented notes; desktop and 390/320-pixel layouts, preview/switch preservation and earlier packet/editor checks | Record any regression before a stable release |
-| Native Windows browser | Windows code/HTTP/CLI checks run in CI; the browser interaction itself has not been observed | Run the checklist below on a Windows computer |
-| Native file-picker import | Controller, decoder, rejection/race and pasted-input paths pass; earlier native attachment attempts did not complete | Observe valid, repeated and rejected file imports in a supported browser/dialog environment |
-| Completed browser saves | Earlier Mac saved-notes-to-packet examples and current HTTP ZIP-byte checks | Observe Windows save and extracted links independently |
+| Windows browser automation | Fourteen scenarios passed in Windows Chromium and Edge: actual file inputs, saved downloads, extracted links, preserved notes and phone layouts; see [the browser guide](windows-browser-checks.md) | A person's Windows desktop session remains a separate follow-up |
+| File input / native picker | Browser FileChooser integration, keep/replace, repeated-file imports and rejection/preservation passed in both Windows channels | Native Open dialog selection and its Cancel button remain unobserved |
+| Completed browser downloads | Both Windows channels saved actual JSON/ZIP files, verified exact bytes/manifests and opened extracted relative links | A person's native Save As dialog and chosen local folder remain unobserved |
 | Practical packet review | Source definitions and audit rules are documented | Have a person review an invented packet for understandable facts, dates, comparisons, notes and limits |
 
-These unobserved gates remain explicit. They are not inferred from code tests. No Windows browser or new native-picker result is claimed.
+These unobserved gates remain explicit. They are not inferred from code tests. Automated Windows browser/file-control/download results are now observed. Native OS dialog clicks remain unverified.
 
 ## Windows acceptance procedure
 
