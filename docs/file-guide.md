@@ -1076,3 +1076,10 @@ The real occupied-port check passed locally and on Linux, then failed on Windows
 `src/serve.py` now disables port sharing explicitly and overrides `AppServer.server_bind`. Before the standard Windows bind, it disables address reuse and sets SO_EXCLUSIVEADDRUSE. Mac/Linux retain their existing address-reuse behavior. Microsoft documents this Windows distinction and exclusive binding in [the socket-option guide](https://learn.microsoft.com/en-us/windows/win32/winsock/using-so-reuseaddr-and-so-exclusiveaddruse). A second instance should now fail through the existing readable startup error while the first remains available.
 
 `tests/test_serve.py` checks the Windows option and ordering before delegation, and the Mac branch without a Windows socket option. The real command regression remains unchanged and will verify the behavior on the Windows runner. The full source inventory now has 157 functions and 55 Python methods; the new method is included in the learning guide.
+
+
+## Freezing the beta scope and simplifying the first run
+
+`docs/beta-checklist.md` fixes the candidate's scope, lists observed automated acceptance separately from native Windows/dialog/practical-review gates, and gives a repeatable Windows acceptance procedure. `docs/quickstart.md` is the short beginner path: choose the right folder/interpreter, install once, start, obtain missing sources, select a parcel, keep notes and extract a packet. It explains the existing local backup boundary without copying private material into Git. `CHANGELOG.md` summarizes the first candidate and its known limits.
+
+README now points to that short path and corrects the older CLI-search description to include common written words and exact parcel IDs. The app/resume/finder guides have current test counts; the project breakdown explains release scope and process boundaries. The learning guide inventories the new bind method and explains the real HTTP/subprocess tests. Release status records the initial clean-archive pass and the Windows failure/fix while awaiting the final runner result. No new product feature is introduced by these guides.

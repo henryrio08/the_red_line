@@ -1,6 +1,6 @@
 # Learn the current code
 
-Updated December 31, 2026. This guide describes the local property-evidence app and the separate lending-map pipeline: versioned city snapshots, address lookup, historical cards, physical comparison homes, location/condition review, notes and evidence ZIPs. The app adds saved reports, map preparation, snapshot changes, optional publisher checks, public monthly state-price imports and a dated national mortgage benchmark. The comparison cohort covers one-unit residential parcels. D5 remains the individually reviewed local archival description; other areas retain their geographic coverage and scoped broader context. The full product's remaining source, hosting and research work is recorded in [release status](release-status.md).
+Updated January 1, 2027. This guide describes the local property-evidence app and the separate lending-map pipeline: versioned city snapshots, address lookup, historical cards, physical comparison homes, location/condition review, notes and evidence ZIPs. The app adds saved reports, map preparation, snapshot changes, optional publisher checks, public monthly state-price imports and a dated national mortgage benchmark. The comparison cohort covers one-unit residential parcels. D5 remains the individually reviewed local archival description; other areas retain their geographic coverage and scoped broader context. The full product's remaining source, hosting and research work is recorded in [release status](release-status.md).
 
 Start with the [complete project breakdown](project-breakdown.md) for a connected explanation without the chronological detail. Use this guide as the function/concept reference and keep the [file walkthrough](file-guide.md) beside the source when studying a specific change.
 
@@ -285,7 +285,7 @@ Edit the template or builder rather than the generated report, because rebuildin
 
 ## What the tests establish
 
-The current suite has 267 tests across 34 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
+The current suite has 272 tests across 36 modules. The main checks are listed below; the monthly-import/download and local-intake sections explain their newer checks.
 
 - `test_hmda.py`: shared cohort rules, headers, rows, IDs, and denominator behavior.
 - `test_pipeline.py`: preparation and aggregation, exclusions, thresholds, missing locations, and preserving prior outputs after failure.
@@ -310,6 +310,8 @@ The current suite has 267 tests across 34 modules. The main checks are listed be
 - `test_notes_validation.py`: mutation-free shared rules, real integer versions/calendar cutoffs, Unicode/date parity with browser validation, partial drafts, controller preservation, transfer failures/races/size boundaries, and the download JSON payload through packet export.
 - `test_notes_editor.py`: fixed report/subset context, exact reference copies, safe JSON embedding, draft isolation, old-file preservation, and unsupported subjects.
 - `test_local_app.py`: exact search context, immutable builds, source status, file boundaries, real editor/packet bytes, refresh failure, map preparation, saved library, national-rate scope and optional Node checks for notes-preserving report switching.
+- `test_app_http.py`: real loopback HTTP from empty installation/search to report/editor/ZIP download, exact manifest/notes bytes and failure preservation.
+- `test_serve_cli.py`: documented command startup, missing paths, invalid options and occupied-port handling with an owned subprocess.
 - `test_serve.py`: host/origin/body boundaries, routes, errors, query decoding, restricted files and automatic-mode status.
 - `test_snapshot_changes.py`: row-total reconciliation, repeated parcels, source identities, explicit versions, corruption and immutable audits.
 - `test_mortgage_rates.py`: visible labeled values, dates, changed/ambiguous source rejection, cache integrity and failed refresh.
@@ -522,7 +524,7 @@ A Python **class** groups state and methods for one object. `LocalApp(...)` cons
 
 A `Lock` serializes builds/refreshes so two requests do not publish competing app operations at once. The server can still accept browser connections while a build is working. The optional worker uses an `Event` to stop its wait on shutdown. It checks publisher timestamps, records failures separately, and retains old evidence. It runs only with the local process; there is no OS task or Codex reminder behind it.
 
-The complete source inventory is 157 top-level Python functions plus the following 54 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
+The complete source inventory is 157 top-level Python functions plus the following 55 Python class methods. Notes-editor browser functions are inventoried above; the app helpers follow below.
 
 | File | Method | Responsibility |
 | --- | --- | --- |
@@ -560,6 +562,7 @@ The complete source inventory is 157 top-level Python functions plus the followi
 | `local_app.py` | `LocalApp.library` | Verify and offer the ten most recent frozen report pairs. |
 | `local_app.py` | `LocalApp.local_rates_status` | Expose verified historical aggregates and an exact audit copy, or missing/stale states. |
 | `local_app.py` | `LocalApp.build_historical_rates` | Build the fixed 2024 product from local raw data without a publisher request. |
+| `serve.py` | `AppServer.server_bind` | Use exclusive Windows port ownership before the standard bind, with port sharing disabled. |
 | `serve.py` | `AppServer.__init__` | Bind loopback, hold the service, and initialize build/update state. |
 | `serve.py` | `AppHandler.allowed_host` | Limit requests to the expected local host/port. |
 | `serve.py` | `AppHandler.send_bytes` | Return typed bytes and bounded-response metadata. |
@@ -794,4 +797,13 @@ The map's `selected` and `selectedHalo` layers contain the same exact-key browsi
 
 Selected address labels come from `PropertyMap.property`, which can be frozen report facts. Nearby labels come from the separately checked MPROP batch. The picker's selected summary and selected outline tooltip preserve the selected identity while nearby rows retain their own source-dated labels. `rowControls` holds references to the eight visible items/badges; `refreshControls` updates their states without replacing an active row. Selecting the active outline only recenters it, so it cannot silently replace frozen facts with current records.
 
-Show selected in list uses the current nearby ordering to choose a page after clearing the filter, then focuses the row. Hover/focus links already loaded layers and visible rows without a request. `loadView` refreshes the nearby list before any geometry read so slow/empty responses cannot leave the list tied to an old screen position. The 267-test suite includes the actual selected-label lifecycle, late/failed locations, current-selection action constraints and a covered pan with no HTTP.
+Show selected in list uses the current nearby ordering to choose a page after clearing the filter, then focuses the row. Hover/focus links already loaded layers and visible rows without a request. `loadView` refreshes the nearby list before any geometry read so slow/empty responses cannot leave the list tied to an old screen position. The 272-test suite includes the actual selected-label lifecycle, late/failed locations, current-selection action constraints and a covered pan with no HTTP.
+
+
+## Learn the release checks
+
+`test_app_http.py` uses an ephemeral loopback port: the operating system selects an unused local port rather than a fixed test address. A real client requests the same routes the browser uses. Invented catalog responses seed real checked snapshots; report, editor and packet builders then run normally. Packet bytes come back through HTTP and are checked against their manifest and original inputs. Mocking the unavailable external geometry keeps this check independent of the city's availability.
+
+`test_serve_cli.py` starts a separate Python process with the documented command and empty explicit local paths. It verifies startup, missing sources, argument errors and an occupied port, then stops only that owned process. The Windows check exposed that standard address reuse can permit two listeners on one port there. The server override now disables Windows address reuse and establishes exclusive ownership before binding. This shows why independent platform checks and integration tests complement small unit tests.
+
+A clean-source archive test runs without the development computer's ignored data/reports/environment, while using installed dependencies. CI additionally installs pinned requirements on fresh Windows/Linux runners. Neither substitutes for completing a file save or native picker interaction in a browser. [The beta checklist](beta-checklist.md) keeps those evidence categories separate.

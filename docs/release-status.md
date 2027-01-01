@@ -1,8 +1,10 @@
 # Release status and remaining work
 
-Updated December 31, 2026.
+Updated January 1, 2027.
 
 The interactive parcel map is now the main app, with property/evidence tools alongside it on desktop and below it on phones. The local property-evidence workflow is implemented: address search, exact parcel selection, separate annual sales, sourced historical coverage, transparent physical comparisons, map preparation, recorded-fact review, notes, frozen evidence packets, immutable updates and national-rate context. The HMDA lending map remains reproducible separately. The [local app guide](local-app.md) is the quickest route to using the software, and the [learning guide](learning-guide.md) explains the code.
+
+The [fixed beta checklist](beta-checklist.md) separates automated acceptance from unobserved native Windows/browser gates. Use [the short Windows guide](quickstart.md) for first setup; new features are frozen for this candidate.
 
 ## Checked now
 
@@ -20,7 +22,7 @@ The interactive parcel map is now the main app, with property/evidence tools alo
 | Automatic local price intake | Real exported files accumulated automatically; isolated no-reload arrival/error/recovery/conflict browser checks | State downloading is separate; this is not a fully unattended live feed. |
 | Public monthly DOR route | Actual November download, full-file validation, 899 city returns and real accumulation into 900 observed groups | Monthly delayed observations, not a live feed; December was inactive when checked. |
 | Optional browser downloader | Full live Mac/Chrome command, original archive/hash, city import and replay verified; six simulated failure-flow tests | Operator agreement decision required; Windows/Edge browser interaction remains separate. |
-| Code verification | 267 local tests across 34 modules; final selected-home code passed Windows and Linux CI | CI does not establish the optional helper's live browser run or native-picker behavior. |
+| Code verification | 272 local tests across 36 modules, including real HTTP/CLI release checks; CI results are recorded below | CI does not establish the optional helper's live browser run or native-picker behavior. |
 
 ## External source/access work
 
@@ -235,3 +237,12 @@ All 267 local tests pass across 34 modules. Isolated Mac browser checks covered 
 
 
 The final selected-home code/guide checkpoint `8ddf2c9` passed all 267 tests, browser-script syntax and whitespace checks on both Windows and Linux in [GitHub run 53056314447](https://github.com/henryrio08/the_red_line/actions/runs/53056314447). Source inventory, all 316 local documentation links across 29 Markdown files and code fences were checked. All six frozen report pairs, three original hashes and the three-source/900-observation price history remain intact. The isolated test tabs/server were closed; the real map is left at its selected subject row. This documentation-only change records those observed results.
+
+
+## Local beta acceptance work
+
+New feature work is frozen under [the beta checklist](beta-checklist.md). The new real HTTP tests check empty-install assets/status, exact search/labels, unavailable geometry with facts retained, actual report/editor generation and downloaded ZIP bytes. Every manifest size/hash, original report file and UTF-8/BOM/CRLF notes byte reconciles. Malformed/wrong-context notes preserve the completed packet and reports. The CLI tests exercise the documented startup command, invalid options and an occupied port.
+
+The first clean source archive (`f7a1b4c`) passed all 271 tests without ignored data/reports or a project environment, using the installed dependencies. Dependency consistency also passed. Linux CI passed, but Windows [run 53199161662](https://github.com/henryrio08/the_red_line/actions/runs/53199161662) exposed that a second server could keep running on the same port. The fix establishes exclusive Windows ownership before the standard bind and disables port sharing. The unchanged actual-command check and an additional option-order test now bring the local suite to 272 tests across 36 modules. Final cross-platform results are recorded separately before tagging.
+
+[The short Windows guide](quickstart.md) covers setup, first evidence packet, portable notes, local backups and common startup problems. [The changelog](../CHANGELOG.md) records the candidate scope. Native Windows browser/file-picker/completed-save and practical packet review remain unobserved gates; no CI or HTTP check is relabeled as those results. Public hosting and the full live-data/research vision remain later work.

@@ -1,6 +1,6 @@
 # Run the local property-evidence app
 
-Updated December 31, 2026. The local app opens on an interactive parcel map with an adjacent property/evidence panel. It connects address search, frozen property/history/comparison reports, map preparation, embedded notes editors and summaries, evidence ZIPs, source changes and mortgage context. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
+Updated January 1, 2027. The local app opens on an interactive parcel map with an adjacent property/evidence panel. It connects address search, frozen property/history/comparison reports, map preparation, embedded notes editors and summaries, evidence ZIPs, source changes and mortgage context. It uses the existing Python environment and a modern browser. No account, database, API key, `.env` or Node installation is required to run it.
 
 ## Windows start
 
@@ -73,7 +73,7 @@ If a publisher changes its schema, year label, reuse conditions or source struct
 
 ## Verification checkpoint
 
-The local suite passes 267 tests across 34 modules. Node enables optional browser-controller checks; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
+The local suite passes 272 tests across 36 modules. Node enables optional browser-controller checks; the app itself does not need it. GitHub CI ran successfully with Python 3.13/Node 24 on both Windows and Linux at the app checkpoint. This checks code with synthetic fixtures; it does not establish a native browser/picker result on Windows.
 
 December 28 Mac browser checks covered real address search, exact parcel selection, separate 2025/2026 reports, notes-editor generation, a six-comparison evidence packet, reopening a saved report, a separate geography-prepared rebuild, and a 390-pixel layout without page overflow. Source refresh acquired the December 28 MPROP version and reconciled all 159,950 selected-field records as unchanged from the previous snapshot; source modification and retrieval dates still changed. The official national benchmark refresh parsed the December 24 publication. No app console warnings/errors were captured during those checks. Native file-picker import and a Windows native browser run remain separate checks.
 

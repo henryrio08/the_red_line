@@ -55,7 +55,7 @@ The [learning inventory](learning-guide.md#learn-property-discovery) explains ev
 
 ## Verification
 
-Invented-data tests cover matching, exact IDs, source changes, duplicate/missing records, bounded caches, complete-response validation, paging, filtering, delayed replies, plain-text labels, preview versus selection, focus return and disabled-control restoration. The full local suite passes 267 tests across 34 modules.
+Invented-data tests cover matching, exact IDs, source changes, duplicate/missing records, bounded caches, complete-response validation, paging, filtering, delayed replies, plain-text labels, preview versus selection, focus return and disabled-control restoration. The full local suite passes 272 tests across 36 modules.
 
 The isolated Mac browser check covered twelve invented parcels, paging/filtering, keyboard outline selection, shared-address ambiguity and keep/cancel/confirmed switching. An unsaved invented note survived locating another parcel and cancelling selection. The preview fit both 390- and 320-pixel layouts without page overflow; selection opened the intended parcel.
 

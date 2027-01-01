@@ -2,9 +2,13 @@
 
 The lending map, property snapshots, address lookup, history cards, and physical comparison homes with separate 2024/2025/2026 periods are implemented. Read the [learning guide](learning-guide.md) for architecture and practice changes, then the [file-by-file walkthrough](file-guide.md) beside the code. The [product vision](product-vision.md) records the anti-redlining purpose.
 
+## Finish the local beta
+
+Use [the beta checklist](beta-checklist.md) as the fixed release scope. New feature work is on hold. The real HTTP/CLI release checks cover startup, missing sources, report/editor/ZIP bytes and failure preservation. Native Windows browser/file-picker/save and practical packet review remain explicit gates; do not infer them from CI. Start using the app with [the Windows quickstart](quickstart.md).
+
 ## Start with the local app
 
-**Map workspace checkpoint:** 267 local tests pass across 34 modules. Final property-finder code passed Windows/Linux CI; results are recorded in release status. The interactive parcel map is now the main screen. Select an address-labeled outline, search an address/exact parcel ID, or expand Browse this area. Locate previews loaded outlines while keeping the report/notes open; Select uses the protected property switch. The selected home keeps an address label/halo and return control. Browse this area marks selected/preview rows, links hover/focus to outlines and can jump to a filtered or later-page selected row. See [the finder guide](property-finder.md), then build evidence in the adjacent panel. History folds; shortcuts reach comparisons, notes and packet tools. Notes and summaries open beside the map, and an open editor activates the keep/switch choice. Optional historical/lending overlays preserve their separate meanings. Main-map libraries are local. Saved enclosing areas survive restart with dates; nearby pans/zoom-ins reuse prepared coverage without HTTP. Unchanged parcel paths stay in place, while new/expired areas use one background city worker. See [map reliability](parcel-map-reliability.md) for cooldowns, retention and the isolated outage preview. See [the app guide](local-app.md#map-browsing-and-context-layers) and [release status](release-status.md).
+**Map workspace checkpoint:** 272 local tests pass across 36 modules. Final property-finder code passed Windows/Linux CI; results are recorded in release status. The interactive parcel map is now the main screen. Select an address-labeled outline, search an address/exact parcel ID, or expand Browse this area. Locate previews loaded outlines while keeping the report/notes open; Select uses the protected property switch. The selected home keeps an address label/halo and return control. Browse this area marks selected/preview rows, links hover/focus to outlines and can jump to a filtered or later-page selected row. See [the finder guide](property-finder.md), then build evidence in the adjacent panel. History folds; shortcuts reach comparisons, notes and packet tools. Notes and summaries open beside the map, and an open editor activates the keep/switch choice. Optional historical/lending overlays preserve their separate meanings. Main-map libraries are local. Saved enclosing areas survive restart with dates; nearby pans/zoom-ins reuse prepared coverage without HTTP. Unchanged parcel paths stay in place, while new/expired areas use one background city worker. See [map reliability](parcel-map-reliability.md) for cooldowns, retention and the isolated outage preview. See [the app guide](local-app.md#map-browsing-and-context-layers) and [release status](release-status.md).
 
 **Notes-editor checkpoint:** newly prepared editors now match the field-guide design, with a direct writing shortcut, grouped observation fields, Unicode-aware counts and clearer draft/download controls. Keep/replace choices return focus to the form. Generate a fresh editor to get the new embedded script; older editors remain intact. See [the editor guide](notes-editor.md#writing-in-the-editor).
 
@@ -12,7 +16,7 @@ The lending map, property snapshots, address lookup, history cards, and physical
 
 **Monthly-download checkpoint:** the public historical XML route is now verified. November's 75 MB file supplied 899 city-containing returns; the real app accumulated 900 groups from three source hashes. [The Windows guide](monthly-prices.md) covers the new streaming importer and optional browser helper. The helper waits for operator agreement acceptance and takes one month per run; its full Mac/Chrome command run now passes, including archived source identity and replay without duplicate observations. Start the app with the local intake flag to accumulate each new selected snapshot, and wait for it to appear before importing a different month. The vendor API is a separate credentialed interface; no anonymous endpoint was invented.
 
-Updated December 31, 2026. From the repository folder in Windows PowerShell:
+Updated January 1, 2027. From the repository folder in Windows PowerShell:
 
 ```powershell
 git pull --ff-only
@@ -22,7 +26,7 @@ git pull --ff-only
 
 Open [the local workspace](http://127.0.0.1:8767/). Its source controls can obtain missing city snapshots, then you can search, build/reopen a report, prepare map context, open a notes editor and export a packet. Add `--check-updates-hours 24` at startup for optional publisher checks while the server runs. Old reports and packets remain frozen. Read [the full app guide](local-app.md) and [release status](release-status.md).
 
-The current local suite has 267 tests across 34 modules. The final monthly code/guide checkpoint passed Windows/Linux CI, as recorded in [release status](release-status.md). The downloader also passed a full live Mac/Chrome command run. Windows native-browser and file-picker proof remain separate from code tests. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
+The current local suite has 272 tests across 36 modules. The final monthly code/guide checkpoint passed Windows/Linux CI, as recorded in [release status](release-status.md). The downloader also passed a full live Mac/Chrome command run. Windows native-browser and file-picker proof remain separate from code tests. The Mac browser path covered search-to-packet, saved reports, map preparation, source/rate refresh and a 390-pixel layout. Native picker automation is still blocked separately, as recorded in [the transfer log](notes-transfer-checks.md).
 
 ## Reproduce the separate lending map
 
@@ -62,7 +66,7 @@ After pulling and installing requirements on Windows:
 Start-Process .\reports\property_0730430000.html
 ```
 
-The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The current full suite has 267 tests.
+The taxkey is a checked example; choose another from your address results when reviewing another property. Search lists candidates in the terminal. A report includes recorded property facts, assessment year, 2024 sales, physical comparison candidates, source dates, and an accompanying audit. It does not estimate value. The current full suite has 272 tests.
 
 Expected property reference: 159,950 MPROP records, 5,690 sales rows, and five sales rows without a current parcel match. Snapshots are local and ignored, so download them separately on Windows. Downloads reuse a checked cache unless `--refresh` is supplied; refreshing retains earlier snapshots. Read the [source audit](property-data.md) for incomplete fields and coverage.
 

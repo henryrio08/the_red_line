@@ -273,3 +273,12 @@ Nearby map movement now reuses one checked surrounding rectangle, normally with 
 
 
 Property discovery now has its own small browser component. Global search accepts familiar written address forms or an exact parcel ID. A nearby list groups loaded geometry, pages and filters labels and offers Locate separately from Select. Labels use a checked city-record snapshot; outlines use the city's geometry service. Their dates remain independent. The amber preview reads only loaded paths and cannot change a report or notes; choosing Select reaches the same protected exact-key flow as a map click. The [finder guide](property-finder.md) walks through the controls, and the learning reference inventories the new helpers and methods.
+
+
+## Finish and use the local beta
+
+The current feature set is frozen for the first local beta candidate. [The Windows quickstart](quickstart.md) is the shortest path to running it; [the fixed beta checklist](beta-checklist.md) records acceptance checks and remaining native Windows/browser and practical-review gates. The changelog summarizes the candidate without replacing the code explanations.
+
+The release checks now cross the actual process boundary: one test starts the documented server command; another sends HTTP requests to a real loopback AppServer and downloads a packet built from invented checked snapshots. It reconciles every ZIP/manifest member, exact original report files and notes bytes, and checks failure preservation. This caught a Windows-specific double-binding problem that local Mac/Linux checks missed. `AppServer.server_bind` now establishes exclusive Windows port ownership before delegating to the standard server. Code CI verifies that behavior; it still cannot prove a native browser dialog or practical usefulness of a packet.
+
+A beta source tag contains code, templates, rules, tests and documentation. Each computer installs its own dependencies and obtains/copies its own ignored data and outputs. The tag does not include reports, notes, snapshots or a Python environment and does not deploy a public service. The larger live-data, research and hosting goals remain separate from this local candidate.
