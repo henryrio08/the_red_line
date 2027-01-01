@@ -22,6 +22,8 @@ Modern Edge can host its file dialog in a broker process with a different proces
 
 Before each action it records the native title, ownership proof and control metadata and captures a nonblank dialog screenshot. It addresses the filename Edit and Open/Save/Cancel buttons using their observed Windows control IDs. There is no `FileChooser.set_files`, `Download.save_as`, headless fallback or desktop-unlocking workaround. Ordinary page controls still use Playwright.
 
+Filename entry sends the full Unicode string to the actual Edit control and reads it back using WM_GETTEXT before confirming. This avoids the [pinned tool's character-sized buffer](https://github.com/pywinauto/pywinauto/blob/0.6.9/pywinauto/controls/win32_controls.py#L799), which can be too short for an emoji's Windows UTF-16 representation. The readback deliberately avoids [GetWindowText](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtextw), which Microsoft says cannot read another application's Edit text. The exact entered value is saved in the control record; a mismatch stops the action.
+
 The browser runs in a new temporary profile with download prompting enabled. It is launched externally and attached with Playwright's documented `no_defaults=True` CDP option so the browser retains its normal download behavior. Destination filenames must be inside the fresh invented artifact folder and must not exist already; the check does not approve overwriting a file.
 
 ## Files to learn
