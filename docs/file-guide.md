@@ -1051,3 +1051,12 @@ The renderer driver additionally activates an already selected invented outline 
 
 
 The final selected-home code/guide checkpoint `8ddf2c9` passed all 267 tests, browser-script syntax and whitespace checks on both Windows and Linux in [GitHub run 53056314447](https://github.com/henryrio08/the_red_line/actions/runs/53056314447). Source inventory, all 316 local documentation links across 29 Markdown files and code fences were checked. All six frozen report pairs, three original hashes and the three-source/900-observation price history remain intact. The isolated test tabs/server were closed; the real map is left at its selected subject row. This documentation-only change records those observed results.
+
+
+## Checking a complete release workflow through the real local server
+
+`tests/test_app_http.py` starts an actual AppServer on a temporary loopback port with fresh temporary data/output paths. Its empty-install check loads every referenced app asset, reconciles real response lengths, verifies missing-source/empty-library states and rejects foreign-host/origin requests without producing files. It uses no real notes, user reports, publisher requests or fixed local port.
+
+The complete-flow check seeds tiny invented sources through the real checked snapshot downloader, then performs address/parcel search, labels, unavailable exact geometry, real report generation, saved-report lookup, editor generation and an HTTP ZIP download. It verifies every manifest size/hash, the exact original report pair and original UTF-8/BOM/CRLF notes bytes. Wrong-context and malformed notes return readable errors while preserving the earlier packet and all completed files. A second build retains the first immutable report. This extends the existing route doubles and exporter tests by checking how their real response framing, headers, URLs and file bytes fit together.
+
+The server stops and joins its thread before its temporary files are removed, including on test failure. The checks run in the same Windows/Linux CI suite. They establish loopback HTTP integration and downloaded response bytes, separately from browser save dialogs and a native Windows file picker.
