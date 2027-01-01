@@ -1,0 +1,52 @@
+name: windows native dialog checks
+
+on:
+  push:
+    paths-ignore: ['docs/**', 'README.md', 'CHANGELOG.md']
+  pull_request:
+    paths-ignore: ['docs/**', 'README.md', 'CHANGELOG.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-native-dialogs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [msedge]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Record desktop capability
+        shell: pwsh
+        run: |
+          Write-Host "UserInteractive: $([Environment]::UserInteractive)"
+          Write-Host "Runner session: $((Get-Process -Id $PID).SessionId)"
+      - name: Install optional native-dialog test requirements
+        run: python -m pip install -r requirements-native-windows.txt
+      - name: Install Chromium when requested
+        if: matrix.browser == 'chromium'
+        run: python -m playwright install chromium
+      - name: Check actual headed Windows Open and Save As dialogs
+        run: python tests/native_windows_dialogs.py --browser ${{ matrix.browser }} --output-dir reports/native-dialog-checks/${{ matrix.browser }}
+      - name: Keep invented native-dialog evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-native-dialogs-${{ matrix.browser }}
+          path: reports/native-dialog-checks/${{ matrix.browser }}/
+          retention-days: 7
+          if-no-files-found: warn
