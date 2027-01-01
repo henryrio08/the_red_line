@@ -76,14 +76,14 @@ def exercise(page, fixture, output, report, expect):
     page.get_by_role('button',name='Prepare notes editor',exact=True).click()
     frame=page.frame_locator('#notes-frame')
     expect(frame.locator('#purpose')).to_be_visible()
-    purpose='INVENTED Windows browser import U0001f600 <b>plain text</b>'
+    purpose='INVENTED Windows browser import 😀 <b>plain text</b>'
     frame.locator('#purpose').fill(purpose)
     frame.get_by_role('button',name='Add observation',exact=True).click()
     frame.locator('#observation-0-taxkey').select_option(OTHER)
     frame.locator('#observation-0-observed_on').fill('2026-12-01')
     frame.locator('#observation-0-time_context').select_option('current')
     frame.locator('#observation-0-reference').fill('INVENTED browser-test reference, page 2')
-    frame.locator('#observation-0-statement').fill('INVENTED statement U0001f600 with <b>plain text</b>.')
+    frame.locator('#observation-0-statement').fill('INVENTED statement 😀 with <b>plain text</b>.')
     frame.get_by_role('button',name='Check notes',exact=True).click()
     expect(frame.locator('#status')).to_contain_text('Ready to download')
     downloaded=output/'downloaded-notes.json'
@@ -91,6 +91,7 @@ def exercise(page, fixture, output, report, expect):
     assert suggested==f'notes_{SUBJECT}_sales_2026.json'
     notes=json.loads(downloaded.read_bytes())
     assert notes['purpose']==purpose and notes['observations'][0]['taxkey']==OTHER
+    assert chr(0x1f600) in notes['purpose'] and chr(0x1f600) in notes['observations'][0]['statement']
     expect(frame.locator('#save-state')).to_contain_text('unconfirmed changes')
     assert frame.locator('#observations b').count()==0
     report['notes_download']={'bytes':downloaded.stat().st_size,'sha256':hashlib.sha256(downloaded.read_bytes()).hexdigest()}

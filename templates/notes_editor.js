@@ -269,7 +269,7 @@ class NotesEditor {
 
   importPasted(raw) {
     const blob = new Blob([raw], {type: "application/json;charset=utf-8"});
-    return this.importNotes({name: "pasted JSON", size: blob.size, text: () => blob.text()});
+    return this.importNotes({name: "pasted JSON", size: blob.size, arrayBuffer: () => blob.arrayBuffer()});
   }
 
   async importNotes(file) {
@@ -278,7 +278,8 @@ class NotesEditor {
     this.pending = null; document.getElementById("replacement").hidden = true;
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error("Notes files must be at most 2 MiB.");
-      const incoming = JSON.parse(await file.text());
+      const raw = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
+      const incoming = JSON.parse(raw);
       if (ticket !== this.importTicket) return;
       const errors = validateNotes(incoming, this.context);
       if (!this.showErrors(errors)) { this.say("Import rejected; current form kept."); return; }
