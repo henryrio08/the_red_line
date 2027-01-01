@@ -106,7 +106,15 @@ def native_action(pid, output, name, trigger, action='cancel', path=None, downlo
                 assert path is not None
                 assert path.resolve().is_relative_to(output.resolve()),'Only invented artifact paths may be selected'
                 assert path.is_file() if not download else not path.exists(),'Unexpected source or destination'
-                dialog.child_window(control_id=1001 if download else 1148,class_name='Edit').set_edit_text(str(path))
+                # pywinauto 0.6.9 sizes its edit buffer by Python characters;
+                # a supplementary Unicode character needs two Windows UTF-16 units.
+                # Let pywin32 marshal the full Unicode string, then read it back.
+                import win32con,win32gui
+                edit=dialog.child_window(control_id=1001 if download else 1148,class_name='Edit').wrapper_object()
+                win32gui.SendMessage(edit.handle,win32con.WM_SETTEXT,0,str(path))
+                assert win32gui.GetWindowText(edit.handle)==str(path),'Native filename field differs from the intended path'
+                record['filename_entered']=str(path)
+                (output/(name+'-controls.json')).write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
                 dialog.child_window(control_id=1,class_name='Button').click_input()
             dialog.wait_not('visible',timeout=10)
             events.append({key:value for key,value in record.items() if key!='controls'})
