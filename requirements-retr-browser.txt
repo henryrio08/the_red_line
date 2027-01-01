@@ -1,3 +1,3 @@
-# Optional public monthly-download helper; the local app needs only requirements.txt.
+# Optional monthly-download helper and Windows browser checks; normal app use needs only requirements.txt.
 -r requirements.txt
 playwright==1.66.1
