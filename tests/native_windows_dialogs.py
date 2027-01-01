@@ -30,6 +30,26 @@ def edge_executable():
     raise RuntimeError('Installed Microsoft Edge was not found')
 
 
+def ownership(window, browser_pid):
+    """Accept only the launched browser, an owned window or its descendant process."""
+    import win32con,win32gui,win32process
+    handle=window.handle;owners=[];seen=set()
+    while handle and handle not in seen:
+        seen.add(handle);owners.append(win32process.GetWindowThreadProcessId(handle)[1])
+        if owners[-1]==browser_pid:return {'browser_pid':browser_pid,'owner_pids':owners,'relation':'window_owner'}
+        handle=win32gui.GetWindow(handle,win32con.GW_OWNER)
+    raw=subprocess.check_output(['pwsh','-NoProfile','-Command',
+        'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId | ConvertTo-Json -Compress'],text=True,timeout=8)
+    rows=json.loads(raw);rows=rows if isinstance(rows,list) else [rows]
+    parents={row['ProcessId']:row['ParentProcessId'] for row in rows}
+    chain=[];current=window.process_id()
+    while current and current not in chain:
+        chain.append(current)
+        if current==browser_pid:return {'browser_pid':browser_pid,'owner_pids':owners,'process_chain':chain,'relation':'process_descendant'}
+        current=parents.get(current)
+    return None
+
+
 def native_action(pid, output, name, trigger, action='cancel', path=None):
     """Handle only a visible common dialog owned by this test's browser process."""
     events=[];failures=[]
@@ -38,27 +58,36 @@ def native_action(pid, output, name, trigger, action='cancel', path=None):
         comtypes.CoInitializeEx(0)
         try:
             from pywinauto import Desktop
-            dialog=Desktop(backend='uia').window(process=pid,class_name='#32770')
-            dialog.wait('visible enabled',timeout=20)
-            window=dialog.wrapper_object()
+            deadline=time.monotonic()+20;matches=[]
+            while not matches:
+                for candidate in Desktop(backend='win32').windows(class_name='#32770',visible_only=True):
+                    if candidate.window_text() not in ('Open','Save As') or not candidate.is_enabled():continue
+                    proof=ownership(candidate,pid)
+                    if proof:matches.append((candidate,proof))
+                if matches:break
+                if time.monotonic()>=deadline:raise TimeoutError('No visible native file dialog belongs to the owned browser')
+                time.sleep(.2)
+            assert len(matches)==1,'Multiple owned native dialogs need review'
+            window,proof=matches[0]
+            dialog=Desktop(backend='win32').window(handle=window.handle)
             title=window.window_text()
             assert title in ('Open','Save As'),repr(title)
             controls=[]
             for control in window.descendants()[:150]:
                 info=control.element_info
-                controls.append({'name':info.name,'type':info.control_type,'automation_id':info.automation_id,'class':info.class_name})
+                controls.append({'name':info.name,'type':getattr(info,'control_type',''),'control_id':control.control_id(),
+                    'automation_id':getattr(info,'automation_id',''),'class':info.class_name})
             record={'name':name,'action':action,'title':title,'handle':int(window.handle),'pid':window.process_id(),
-                    'visible':window.is_visible(),'enabled':window.is_enabled(),'controls':controls}
+                    'visible':window.is_visible(),'enabled':window.is_enabled(),'ownership':proof,'controls':controls}
             image=window.capture_as_image()
             assert image is not None and any(high>low for low,high in image.convert('RGB').getextrema()),'Native dialog capture was blank'
             image.save(output/(name+'.png'))
             (output/(name+'-controls.json')).write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
-            assert record['pid']==pid
-            if action=='cancel':dialog.child_window(auto_id='2',control_type='Button').click_input()
+            if action=='cancel':dialog.child_window(control_id=2,class_name='Button').click_input()
             else:
                 assert path is not None
-                dialog.child_window(auto_id='1148',control_type='Edit').set_edit_text(str(path))
-                dialog.child_window(auto_id='1',control_type='Button').click_input()
+                dialog.child_window(control_id=1148,class_name='Edit').set_edit_text(str(path))
+                dialog.child_window(control_id=1,class_name='Button').click_input()
             dialog.wait_not('visible',timeout=10)
             events.append({key:value for key,value in record.items() if key!='controls'})
         except Exception:
